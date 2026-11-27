@@ -59,8 +59,8 @@ const userInfoRows = computed(() => [
                 <FolderInfoRow title="Files" :value="stateFolder.file_count" />
 
                 <FolderInfoRow title="Total Size" :value="formatFileSize(stateFolder.total_size)" />
-                <FolderInfoRow title="Total Duration" :value="toFormattedDuration(totalDuration)" />
-                <FolderInfoRow title="Avg Duration" :value="toFormattedDuration(avgDuration)" />
+                <FolderInfoRow title="Total Duration" :value="totalDuration > 0 ? toFormattedDuration(totalDuration) : undefined" />
+                <FolderInfoRow title="Avg Duration" :value="avgDuration > 0 ? toFormattedDuration(avgDuration) : undefined" />
 
                 <!-- Metadata -->
                 <FolderInfoRow v-if="stateFolder.series?.rating !== null" title="Average Score" :value="`${stateFolder.series?.rating}%`" />
