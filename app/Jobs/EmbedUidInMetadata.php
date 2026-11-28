@@ -7,6 +7,7 @@ use App\Models\SubTask;
 use App\Models\Video;
 use App\Services\Server\ServerConfigService;
 use App\Services\TaskService;
+use Carbon\Carbon;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -67,7 +68,7 @@ class EmbedUidInMetadata extends ManagedSubTask {
             $status = $task->sub_tasks_complete < $task->sub_tasks_total ? TaskStatus::INCOMPLETE : TaskStatus::COMPLETED;
             $ended_at = now();
 
-            $started_at = $task->started_at ? \Carbon\Carbon::parse($task->started_at) : null;
+            $started_at = $task->started_at ? Carbon::parse($task->started_at) : null;
             $duration = $started_at ? (int) $ended_at->diffInSeconds($started_at) : 0;
 
             $taskService->updateTask($task->id, [

@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Enums\SubtitleSource;
+use App\Models\Subtitle;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Subtitle>
+ * @extends Factory<Subtitle>
  */
 class SubtitleFactory extends Factory {
     /**

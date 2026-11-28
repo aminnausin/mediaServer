@@ -1,10 +1,12 @@
 <?php
 
+use Denniseilander\LogFiles\Recorders\LogFiles;
 use Laravel\Pulse\Http\Middleware\Authorize;
 use Laravel\Pulse\Pulse;
 use Laravel\Pulse\Recorders;
 use Laravel\Reverb\Pulse\Recorders\ReverbConnections;
 use Laravel\Reverb\Pulse\Recorders\ReverbMessages;
+use PauloHortelan\RequestsGraphPulse\Recorders\RequestsGraphRecorder;
 
 return [
 
@@ -233,7 +235,7 @@ return [
             ],
         ],
 
-        \PauloHortelan\RequestsGraphPulse\Recorders\RequestsGraphRecorder::class => [
+        RequestsGraphRecorder::class => [
             'enabled' => env('PULSE_REQUESTS_GRAPH_ENABLED', true),
             'sample_rate' => env('PULSE_REQUESTS_GRAPH_SAMPLE_RATE', 10),
             'record_informational' => env('PULSE_REQUESTS_GRAPH_RECORD_INFORMATIONAL', false),
@@ -246,7 +248,7 @@ return [
             ],
         ],
 
-        \Denniseilander\LogFiles\Recorders\LogFiles::class => [
+        LogFiles::class => [
             'run_every_seconds' => 1800, // 30 minutes
         ],
         ReverbConnections::class => [

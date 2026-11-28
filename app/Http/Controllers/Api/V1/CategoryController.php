@@ -10,6 +10,7 @@ use App\Models\Folder;
 use App\Traits\HasModelHelpers;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -46,7 +47,7 @@ class CategoryController extends Controller {
      * Display the specified resource.
      * Get Category with count of folders with the category id
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Category $category) {
         if (! Gate::allows('admin') && $category->is_private) {

@@ -20,7 +20,7 @@ class PulseResource extends JsonResource {
      * Retrieve values for the given type.
      *
      * @param  list<string>  $keys
-     * @return \Illuminate\Support\Collection<string, object{
+     * @return Collection<string, object{
      *     timestamp: int,
      *     key: string,
      *     value: string
@@ -35,7 +35,7 @@ class PulseResource extends JsonResource {
      *
      * @param  list<string>  $types
      * @param  'count'|'min'|'max'|'sum'|'avg'  $aggregate
-     * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<string, int|null>>>
+     * @return Collection<string, Collection<string, Collection<string, int|null>>>
      */
     protected function graph(array $types, string $aggregate): Collection {
         return Pulse::graph($types, $aggregate, $this->periodAsInterval());
@@ -45,7 +45,7 @@ class PulseResource extends JsonResource {
      * Retrieve aggregate values for the given type.
      *
      * @param  'count'|'min'|'max'|'sum'|'avg'|list<'count'|'min'|'max'|'sum'|'avg'>  $aggregates
-     * @return \Illuminate\Support\Collection<int, mixed>
+     * @return Collection<int, mixed>
      */
     protected function aggregate(
         string $type,
@@ -62,7 +62,7 @@ class PulseResource extends JsonResource {
      *
      * @param  string|list<string>  $types
      * @param  'count'|'min'|'max'|'sum'|'avg'  $aggregate
-     * @return \Illuminate\Support\Collection<int, mixed>
+     * @return Collection<int, mixed>
      */
     protected function aggregateTypes(
         string|array $types,
@@ -79,7 +79,7 @@ class PulseResource extends JsonResource {
      *
      * @param  string|list<string>  $types
      * @param  'count'|'min'|'max'|'sum'|'avg'  $aggregate
-     * @return float|\Illuminate\Support\Collection<string, int>
+     * @return float|Collection<string, int>
      */
     protected function aggregateTotal(
         array|string $types,

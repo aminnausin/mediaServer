@@ -10,6 +10,7 @@ use App\Models\Record;
 use App\Models\Video;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
@@ -62,7 +63,7 @@ class VideoController extends Controller {
     /**
      * Update view counter
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function watch(Request $_, Video $video) {
         $metadata = $video->metadata;

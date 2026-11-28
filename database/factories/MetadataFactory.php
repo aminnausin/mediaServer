@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Metadata;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Metadata>
+ * @extends Factory<Metadata>
  */
 class MetadataFactory extends Factory {
     /**

@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Metadata;
+use App\Models\Record;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Record>
+ * @extends Factory<Record>
  */
 class RecordFactory extends Factory {
     /**

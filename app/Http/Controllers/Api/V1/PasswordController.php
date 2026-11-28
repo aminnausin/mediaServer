@@ -29,7 +29,7 @@ class PasswordController extends Controller {
     /**
      * Handle an incoming new password request. (Starter Pack Demo Code)
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): Response {
         $request->validate([

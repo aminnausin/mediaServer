@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class EmailControllerTest extends TestCase {
@@ -30,7 +31,7 @@ class EmailControllerTest extends TestCase {
         ]);
     }
 
-    private function act(array $payload = []): \Illuminate\Testing\TestResponse {
+    private function act(array $payload = []): TestResponse {
         return $this->actingAs($this->user)
             ->putJson(self::API_ENDPOINT, [...self::PAYLOAD, ...$payload]);
     }

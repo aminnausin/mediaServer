@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Services\TaskService;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ class TaskController extends Controller {
     /**
      * Remove the specified resource from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Task $task) {
         if ($res = $this->isNotAuthorised()) {

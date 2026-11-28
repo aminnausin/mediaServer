@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\UserLastActive;
+use App\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -31,10 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts(at: fn () => config('app.trusted_hosts'));
         $middleware->web(
             replace: [
-                \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfToken::class,
+                Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => ValidateCsrfToken::class,
             ],
             append: [
-                \App\Http\Middleware\UserLastActive::class,
+                UserLastActive::class,
             ],
         );
         $middleware->api(prepend: []);

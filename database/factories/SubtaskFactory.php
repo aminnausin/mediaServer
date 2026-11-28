@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Subtask;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Subtask>
+ * @extends Factory<Subtask>
  */
 class SubtaskFactory extends Factory {
     /**

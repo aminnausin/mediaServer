@@ -7,6 +7,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -21,10 +22,10 @@ class ValidateCsrfToken extends VerifyCsrfToken {
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return mixed
      *
-     * @throws \Illuminate\Session\TokenMismatchException
+     * @throws TokenMismatchException
      */
     public function handle($request, Closure $next) {
         if (
@@ -46,7 +47,7 @@ class ValidateCsrfToken extends VerifyCsrfToken {
     /**
      * Get the CSRF token from the request.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return string|null
      */
     protected function getTokenFromRequest($request) {
@@ -66,9 +67,9 @@ class ValidateCsrfToken extends VerifyCsrfToken {
     /**
      * Create a new "{app.name}_XSRF-TOKEN" cookie that contains the CSRF token.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @param  array  $config
-     * @return \Symfony\Component\HttpFoundation\Cookie
+     * @return Cookie
      */
     protected function newCookie($request, $config) {
         return new Cookie(
