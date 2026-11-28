@@ -64,13 +64,6 @@
       0 => 'Laravel\\Octane\\OctaneServiceProvider',
     ),
   ),
-  'laravel/pail' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Pail\\PailServiceProvider',
-    ),
-  ),
   'laravel/pulse' => 
   array (
     'aliases' => 
@@ -88,13 +81,6 @@
     array (
       0 => 'Laravel\\Reverb\\ApplicationManagerServiceProvider',
       1 => 'Laravel\\Reverb\\ReverbServiceProvider',
-    ),
-  ),
-  'laravel/sail' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Sail\\SailServiceProvider',
     ),
   ),
   'laravel/sanctum' => 
@@ -116,13 +102,6 @@
     'providers' => 
     array (
       0 => 'Laravel\\Tinker\\TinkerServiceProvider',
-    ),
-  ),
-  'laravel/wayfinder' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Laravel\\Wayfinder\\WayfinderServiceProvider',
     ),
   ),
   'livewire/livewire' => 

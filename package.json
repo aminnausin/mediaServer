@@ -4,7 +4,6 @@
     "scripts": {
         "dev": "vite",
         "php:serve": "php artisan serve",
-        "php:pail": "php artisan pail",
         "php:test": "php artisan test",
         "php:queue": "php artisan queue:listen --queue=default,encode --timeout=3600",
         "php:queue-high": "php artisan queue:listen --queue=high",
@@ -14,7 +13,6 @@
         "php:reverb": "php artisan reverb:start ",
         "php:reverb-debug": "php artisan reverb:start --debug",
         "vite:dev": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold,red.bold\" \"npm:php:serve\" \"npm:php:queue\" \"npm:dev\"",
-        "vite:dev2": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold,red.bold\" \"npm:php:serve\" \"npm:php:pail\" \"npm:dev\"",
         "vite:cron": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold,red.bold,white.bold\" \"npm:php:queue\" \"npm:php:scheduler\" \"npm:dev\" \"npm:php:pulse\"",
         "vite:cronws": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold,red.bold,white.bold,magenta.bold,yellow.bold\" \"npm:php:queue\" \"npm:php:scheduler\" \"npm:dev\" \"npm:php:pulse\" \"npm:php:reverb\" \"npm:php:queue-high\"",
         "vite:cronwsd": "concurrently -k -p \"[{name}]\" -c \"blue.bold,green.bold,red.bold,white.bold,magenta.bold,yellow.bold\" \"npm:php:queue\" \"npm:php:scheduler\" \"npm:dev\" \"npm:php:pulse\" \"npm:php:reverb-debug\" \"npm:php:queue-high\"",
