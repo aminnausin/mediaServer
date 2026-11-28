@@ -52,7 +52,7 @@ class TranscriptionIngestController extends Controller {
             );
 
             return response()->noContent(202);
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             if ($data['task_id']) {
                 $this->failTask((int) $data['task_id'], $th);
             }

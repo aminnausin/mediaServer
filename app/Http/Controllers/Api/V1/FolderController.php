@@ -11,6 +11,7 @@ use App\Models\Font;
 use App\Models\Subtitle;
 use App\Services\Auth\GuestIdentity;
 use App\Traits\HttpResponses;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class FolderController extends Controller {
@@ -49,7 +50,7 @@ class FolderController extends Controller {
      * Display the specified resource.
      * Get Folder with video count from folder ID
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Folder $folder) {
         $folder->load([

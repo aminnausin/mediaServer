@@ -27,6 +27,7 @@ use App\Models\SubTask;
 use App\Models\Task;
 use App\Models\Video;
 use Illuminate\Bus\Batch;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -199,7 +200,7 @@ class FileJobService {
      * Unused?
      *
      * @param  array<array{path: string, uuid: string}>  $files
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function embedUIDs(int $taskId, string $name, array $files) {
         $description = 'Embeds UIDs in file metadata.';
@@ -225,7 +226,7 @@ class FileJobService {
      * Regenerate open graph preview images
      *
      * @param  array<array{data: array, path: string}>  $rows
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function regeneratePreviewImages(array $rows, ?int $userId = null) {
         $name = 'Regenerate Preview Images';

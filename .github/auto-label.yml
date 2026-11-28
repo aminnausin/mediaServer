@@ -33,3 +33,9 @@ docker:
     - 'docker-compose.yaml'
     - 'Dockerfile'
     - 'startDocker.*'
+
+dependencies:
+- changed-files:
+  - any-glob-to-any-file:
+    - 'composer.*'
+    - 'package-lock.json'

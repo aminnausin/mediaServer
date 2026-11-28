@@ -7,6 +7,7 @@ use App\Http\Resources\SubTasksResource;
 use App\Models\SubTask;
 use App\Models\Task;
 use App\Traits\HttpResponses;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -25,7 +26,7 @@ class SubTaskController extends Controller {
     /**
      * Remove the specified resource from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(SubTask $subTask) {
         $taskId = $subTask->task_id;

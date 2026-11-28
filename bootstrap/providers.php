@@ -1,8 +1,13 @@
 <?php
 
+use App\Providers\Api\RouteServiceProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
+use App\Providers\PathResolverServiceProvider;
+
 return [
-    App\Providers\Api\RouteServiceProvider::class,
-    App\Providers\AppServiceProvider::class,
-    App\Providers\HorizonServiceProvider::class,
-    App\Providers\PathResolverServiceProvider::class,
+    RouteServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
+    PathResolverServiceProvider::class,
 ];

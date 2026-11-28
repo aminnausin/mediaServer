@@ -5,7 +5,7 @@
 $thumbnail_url = str_replace('http://', config('app.scheme'). '://', $thumbnail_url ?? '');
 $raw = str_replace('http://', config('app.scheme'). '://', $raw ?? '');
 
-function highlight_json($json) {
+$highlight_json = function ($json) {
 $json = e($json); // escape for HTML safety
 
 // Highlight keys
@@ -22,7 +22,7 @@ $json = preg_replace('/\bnull\b/', '<span class="text-gray-400">null</span>', $j
 $json = preg_replace('/([{}\[\]\(\)])/','<span class="text-yellow-400">$1</span>', $json);
 
 return $json;
-}
+};
 @endphp
 
 <head>
@@ -86,7 +86,7 @@ return $json;
     <img src="{{ $thumbnail_url ?: $raw }}" width="1200" class="rounded-xl overflow-clip" alt="open graph preview" />
     @if (app()->environment('local'))
     <pre class="max-w-full whitespace-pre-wrap bg-neutral-900 text-white p-2 overflow-x-auto text-sm leading-tight">
-{!! highlight_json(json_encode(get_defined_vars(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) !!}
+{!! $highlight_json(json_encode(get_defined_vars(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) !!}
     </pre>
     @endif
 </body>

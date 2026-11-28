@@ -38,8 +38,12 @@ use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\Proxy\PlausibleProxyController;
 use App\Http\Middleware\AuthenticateTranscriptionService;
 use App\Support\AppManifest;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Robertogallea\PulseApi\Http\Controllers\DashboardController;
 
 //
@@ -181,10 +185,10 @@ Route::get('/setup-status', [SetupController::class, 'setupStatus']);
 // Analytics
 
 Route::withoutMiddleware([
-    \Illuminate\Session\Middleware\StartSession::class,
-    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-    \Illuminate\Cookie\Middleware\EncryptCookies::class,
-    \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+    StartSession::class,
+    AddQueuedCookiesToResponse::class,
+    EncryptCookies::class,
+    EnsureFrontendRequestsAreStateful::class,
 ])->group(function () {
     Route::post('/event', [PlausibleProxyController::class, 'event'])->middleware('throttle:120,1')->name('analytics.event');
 });

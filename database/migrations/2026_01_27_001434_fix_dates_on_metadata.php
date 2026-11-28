@@ -64,7 +64,7 @@ return new class extends Migration {
             ]);
 
             DB::commit();
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             DB::rollBack();
             throw $th;
         }

@@ -66,7 +66,7 @@ class FontExtractionService {
 
                 $verifyStart = microtime(true);
                 if (! $disk->exists($relativePath)) {
-                    throw new \RuntimeException("Font attachment was not extracted: {$attachment->fileName}");
+                    throw new RuntimeException("Font attachment was not extracted: {$attachment->fileName}");
                 }
                 $timings['verify_output'] = microtime(true) - $verifyStart;
 

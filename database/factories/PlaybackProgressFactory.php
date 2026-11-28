@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Metadata;
+use App\Models\PlaybackProgress;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PlaybackProgress>
+ * @extends Factory<PlaybackProgress>
  */
 class PlaybackProgressFactory extends Factory {
     /**

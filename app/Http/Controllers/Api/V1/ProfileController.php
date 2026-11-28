@@ -18,7 +18,7 @@ class ProfileController extends Controller {
      * Display the specified resource.
      * Get user by id
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(string $id) {
         try {

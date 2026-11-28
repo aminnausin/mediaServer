@@ -10,7 +10,7 @@ MediaServer
 
 <p  align="center">
     <img src="https://img.shields.io/badge/vue-v3.5.27-white" alt="Vue">
-    <img src="https://img.shields.io/badge/laravel-v11.47-F9322C" alt="Laravel">
+    <img src="https://img.shields.io/badge/laravel-v12.74-F9322C" alt="Laravel">
     <img src="https://img.shields.io/github/license/aminnausin/mediaserver?color=purple" alt="License">
     <img src="https://sonarcloud.io/api/project_badges/measure?project=aminnausin_mediaServer&metric=ncloc" alt="Lines of Code">
     <a href="https://hub.docker.com/r/aminnausin/mediaserver"><img src="https://img.shields.io/docker/pulls/aminnausin/mediaserver?label=pulls&color=white&logo=docker&logoColor=white" alt="Docker Pulls"></a>
@@ -500,8 +500,13 @@ npm run vite:php
 
 ![Repobeats Analytics](https://repobeats.axiom.co/api/embed/fece6050fc62da0ebd2d200f904abaa3d09900dd.svg)
 
-<a href="https://www.star-history.com/?repos=aminnausin%2Fmediaserver&type=date&legend=top-left">
-   <img alt="Star History Chart" width=814 src="./doc/img/star-history-202682.png" />
+<a href="https://www.star-history.com/?repos=aminnausin%2Fmediaserver&type=timeline&logscale=&legend=bottom-right">
+    <!-- <img alt="Star History Chart" width=814 src="./doc/img/star-history-202682.png" /> -->
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=timeline&theme=dark&legend=bottom-right" />
+        <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=timeline&legend=bottom-right" />
+        <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=timeline&legend=bottom-right" />
+    </picture>
 </a>
 
 ## Similar Projects

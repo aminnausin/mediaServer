@@ -48,7 +48,7 @@ return new class extends Migration {
                 $table->dropColumn(['image_type_str', 'image_source_str']);
             });
 
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 "Migration aborted: {$unmappedType} unmapped image_type rows, {$unmappedSource} unmapped image_source rows."
             );
         }
