@@ -77,7 +77,7 @@ const scrollIntoView = (e: FocusEvent) => {
         </RouterLink>
         <RouterLink :class="cn('flex w-full flex-col text-xs', { 'px-2 pb-2': !FLAGS.USE_TRANSPARENT_HOME_CARDS })" :to="`/${folder.category_id}/${folder.id}`">
             <slot name="title">
-                <p class="truncate group-hover:underline">{{ folder.title }}</p>
+                <p class="truncate group-hover:underline">{{ folder.title ?? folder.name }}</p>
             </slot>
             <slot />
         </RouterLink>
