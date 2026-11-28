@@ -501,7 +501,12 @@ npm run vite:php
 ![Repobeats Analytics](https://repobeats.axiom.co/api/embed/fece6050fc62da0ebd2d200f904abaa3d09900dd.svg)
 
 <a href="https://www.star-history.com/?repos=aminnausin%2Fmediaserver&type=date&legend=top-left">
-   <img alt="Star History Chart" width=814 src="./doc/img/star-history-202682.png" />
+    <!-- <img alt="Star History Chart" width=814 src="./doc/img/star-history-202682.png" /> -->
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=date&theme=dark&legend=top-left" />
+        <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=date&legend=top-left" />
+        <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=aminnausin/mediaserver&type=date&legend=top-left" />
+    </picture>
 </a>
 
 ## Similar Projects
