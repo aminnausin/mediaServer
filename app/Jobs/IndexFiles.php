@@ -13,6 +13,7 @@ use App\Models\Video;
 use App\Services\Server\ServerConfigService;
 use App\Services\TaskService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -197,33 +198,35 @@ class IndexFiles extends ManagedSubTask {
                 throw new BatchCancelledException;
             }
 
-            Video::destroy($videoDeletions);
-            Folder::destroy($folderDeletions);
-            Category::destroy($categoryDeletions);
+            DB::transaction(function () use ($videoDeletions, $folderDeletions, $categoryDeletions, $categoryTransactions, $folderTransactions, $seriesTransactions, $videoTransactions, $metadataTransactions) {
+                Video::destroy($videoDeletions);
+                Folder::destroy($folderDeletions);
+                Category::destroy($categoryDeletions);
 
-            Category::insert($categoryTransactions);
-            Folder::insert($folderTransactions);
-            Series::upsert($seriesTransactions, 'composite_id', ['folder_id', 'uuid']);
-            Video::insert($videoTransactions);
-            Metadata::upsert($metadataTransactions, 'uuid', [
-                'video_id',
-                'composite_id',
-                'file_size',
-                'duration',
-                'mime_type',
-                'media_type',
-                'file_scanned_at',
-                'file_modified_at',
-                // Resets the following
-                'subtitles_scanned_at',
-                'codec',
-                'bitrate',
-                'resolution_width',
-                'resolution_height',
-                'frame_rate',
-                // Fills once
-                'raw_metadata',
-            ]);
+                Category::insert($categoryTransactions);
+                Folder::insert($folderTransactions);
+                Series::upsert($seriesTransactions, 'composite_id', ['folder_id', 'uuid']);
+                Video::insert($videoTransactions);
+                Metadata::upsert($metadataTransactions, 'uuid', [
+                    'video_id',
+                    'composite_id',
+                    'file_size',
+                    'duration',
+                    'mime_type',
+                    'media_type',
+                    'file_scanned_at',
+                    'file_modified_at',
+                    // Resets the following
+                    'subtitles_scanned_at',
+                    'codec',
+                    'bitrate',
+                    'resolution_width',
+                    'resolution_height',
+                    'frame_rate',
+                    // Fills once
+                    'raw_metadata',
+                ]);
+            });
 
             // One day logging should be put in the database
 
@@ -402,6 +405,7 @@ class IndexFiles extends ManagedSubTask {
 
         $logicalCompositeIds = [];
         $embeddedUuids = [];
+        $claimedUuids = [];
 
         $metadataChanges = [];
 
@@ -581,6 +585,15 @@ class IndexFiles extends ManagedSubTask {
             ] = $file;
 
             ['uuid' => $uuid, 'willEmbedUuid' => $willEmbedUuid, 'willReplaceMissing' => $willReplaceMissing] = $this->resolveExistingUuid($embeddedUuid, $compositeId, $logicalCompositeId, $deletedVideoIds, $metadataByUuid, $metadataByComposite);
+
+            // handles collisions between uuids on new files
+            if (isset($claimedUuids[$uuid])) {
+                $uuid = Str::uuid()->toString();
+                $willEmbedUuid = true;
+                $willReplaceMissing = false;
+            }
+
+            $claimedUuids[$uuid] = true;
 
             if ($willEmbedUuid) {
                 if ($this->config->get('uuid_embed', true)) {
