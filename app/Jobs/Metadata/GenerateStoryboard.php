@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Metadata;
 
+use App\Enums\HardwareType;
 use App\Enums\TaskStatus;
 use App\Exceptions\FFmpegException;
 use App\Exceptions\StoryboardNotSupportedException;
@@ -10,6 +11,8 @@ use App\Models\Metadata;
 use App\Models\Storyboard;
 use App\Models\SubTask;
 use App\Services\FFmpeg\FFmpegCommandBuilder;
+use App\Services\FFmpeg\FFmpegService;
+use App\Services\Hardware\HardwareDecodeSupport;
 use App\Services\Images\Storyboard\StoryboardOptions;
 use App\Services\TaskService;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
@@ -17,8 +20,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Process\Exception\ProcessFailedException;
-use Symfony\Component\Process\Process;
 
 class GenerateStoryboard extends ManagedSubTask {
     protected string $filePath;
@@ -53,13 +54,13 @@ class GenerateStoryboard extends ManagedSubTask {
     /**
      * Execute the job.
      */
-    public function handle(TaskService $taskService, FFmpegCommandBuilder $builder): void {
+    public function handle(TaskService $taskService, FFmpegCommandBuilder $builder, FFmpegService $ffmpeg): void {
         if (! $this->beginSubTask($taskService, "Generating storyboard for $this->filePath")) {
             return;
         }
 
         try {
-            $summary = $this->handleGenerateStoryboard($builder);
+            $summary = $this->handleGenerateStoryboard($builder, $ffmpeg);
             $this->completeSubTask($taskService, $summary);
         } catch (StoryboardNotSupportedException $th) {
             $this->skipSubTask($taskService, 'Skipped: ' . $th->getMessage());
@@ -81,7 +82,7 @@ class GenerateStoryboard extends ManagedSubTask {
         }
     }
 
-    private function handleGenerateStoryboard(FFmpegCommandBuilder $builder): string {
+    private function handleGenerateStoryboard(FFmpegCommandBuilder $builder, FFmpegService $ffmpeg): string {
         $metadata = Metadata::with('video')->where('uuid', $this->uuid)->firstOrFail();
 
         if (! $metadata->video) {
@@ -99,31 +100,29 @@ class GenerateStoryboard extends ManagedSubTask {
             throw new FileNotFoundException("File not found: {$filePath}");
         }
 
-        $options = StoryboardOptions::fromMetadata($metadata);
-
-        $command = $builder->storyboard(
-            filePath: $filePath,
-            outputPattern: $publicDisk->path($outputDir) . '/%d.jpg',
-            options: $options,
-        );
-
         $start = microtime(true);
 
-        $process = new Process($command);
-        $process->setTimeout(2400);
-        $rawCommand = str_replace('"^%"d.jpg', '%d.jpg', $process->getCommandLine());
+        $options = StoryboardOptions::fromMetadata($metadata);
+        $hw = $builder->resolveStoryboardHardware($options);
+
+        $outputPattern = $publicDisk->path($outputDir) . '/%d.jpg';
 
         try {
-            $process->mustRun();
-        } catch (ProcessFailedException $th) {
-            Log::error('Storyboard command failed', [
+            $rawCommand = $ffmpeg->run($builder->storyboard($filePath, $outputPattern, $options), 2400, 'Storyboard')->command;
+        } catch (FFmpegException $th) {
+            if ($hw === HardwareType::CPU) {
+                throw $th;
+            }
+
+            Log::warning('Hardware accelerated storyboard generation failed, retrying on CPU', [
                 'uuid' => $this->uuid,
                 'file' => basename($this->filePath),
-                'command' => $rawCommand,
-                'error' => $process->getErrorOutput(),
-                'th' => $th->getMessage(),
+                'hardware' => $hw->label(),
             ]);
-            throw new FFmpegException('FFmpeg failed: ' . $process->getErrorOutput());
+
+            $rawCommand = $ffmpeg->run($builder->storyboard($filePath, $outputPattern, $options, true), 2400, 'Storyboard')->command;
+
+            HardwareDecodeSupport::markUnsupported($hw, $options->stream);
         }
 
         $timeElapsed = round(microtime(true) - $start, 2);
@@ -152,7 +151,7 @@ class GenerateStoryboard extends ManagedSubTask {
             $this->updateStoryboardScannedAt(now());
         });
 
-        return "Generated storyboard for {$this->uuid} in {$timeElapsed}s";
+        return "Generated storyboard for {$this->uuid} in {$timeElapsed}s on " . $hw->label();
     }
 
     /**

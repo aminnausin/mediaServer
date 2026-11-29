@@ -3,6 +3,7 @@
 namespace App\Services\FFmpeg;
 
 use App\Enums\HardwareType;
+use App\Services\Hardware\HardwareDecodeSupport;
 use App\Services\Hardware\HardwareDetectionService;
 use App\Services\Images\Storyboard\StoryboardOptions;
 
@@ -11,9 +12,22 @@ class FFmpegCommandBuilder {
         private HardwareDetectionService $hardware,
     ) {}
 
-    public function storyboard(string $filePath, string $outputPattern, StoryboardOptions $options): array {
+    /**
+     * Determines if hardware acceleration can be used to generate a storyboard
+     */
+    public function resolveStoryboardHardware(StoryboardOptions $options, bool $cpuOnly = false): HardwareType {
+        if ($cpuOnly) {
+            return HardwareType::CPU;
+        }
+
+        $hw = $this->hardware->detect()->best();
+
+        return HardwareDecodeSupport::supports($hw, $options->stream) ? $hw : HardwareType::CPU;
+    }
+
+    public function storyboard(string $filePath, string $outputPattern, StoryboardOptions $options, bool $cpuOnly = false): array {
         $profile = $this->hardware->detect();
-        $hw = $profile->best();
+        $hw = $this->resolveStoryboardHardware($options, $cpuOnly);
 
         $defaultEncode = ['mjpeg'];
         $w = $options->width;
