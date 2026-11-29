@@ -79,24 +79,26 @@ class SubtitleScanner {
                 $filename = basename($file);
                 $parts = explode('.', $filename);
 
-                // Parse: movie.en.forced.srt
-                // parts: [movie, en, forced, srt]
-                $media_filename = array_shift($parts); // remove related media file name
+                // Parse: movie.1080p.x264.en.forced.srt from right to left
+                // parts: [movie.1080p.x264, en, forced, srt]
                 $extension = array_pop($parts); // remove extension
+                $flags = [];
 
-                if (empty($parts)) {
+                // Need at least a media filename and language
+                if (count($parts) < 2) {
                     continue;
                 }
 
-                $language = $parts[0];
-                $flags = array_slice($parts, 1);
+                while (count($parts) > 2 && in_array(strtolower(end($parts)), ['forced', 'default'])) {
+                    $flags[] = strtolower(array_pop($parts));
+                }
 
-                $isForced = in_array('forced', $flags);
-                $isDefault = in_array('default', $flags);
+                $language = array_pop($parts);
+                $mediaFilename = implode('.', $parts);
 
                 // Build ffprobe output
                 $externalStreams[] = [
-                    'media_filename' => $media_filename,
+                    'media_filename' => $mediaFilename,
                     'index' => 0,
                     'codec_type' => 'subtitle',
                     'codec_name' => $this->getCodecFromExtension($extension),
@@ -105,8 +107,8 @@ class SubtitleScanner {
                         'title' => null,
                     ],
                     'disposition' => [
-                        'forced' => $isForced ? 1 : 0,
-                        'default' => $isDefault ? 1 : 0,
+                        'forced' => in_array('forced', $flags) ? 1 : 0,
+                        'default' => in_array('default', $flags) ? 1 : 0,
                     ],
                     'external_path' => str_replace(str_replace('\\', '/', Storage::disk('public')->path('')), '', $file), // store relative location
                 ];
