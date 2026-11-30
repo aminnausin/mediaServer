@@ -25,6 +25,7 @@ class SubtitleResolver {
     public function resolveSubtitles(Metadata $metadata, int $track, string $format, ?string $language = null): BinaryFileResponse {
         try {
             $format = ltrim(strtolower($format), '.');
+            $language = $language === 'und' ? null : $language;
             $subtitle = $this->findSubtitle($metadata, $track, $language);
             $requestedPath = $subtitle->getFilePath($format, $language);
 
