@@ -9,6 +9,7 @@ import { cn } from '@aminnausin/cedar-ui';
 import SvgSpinners90RingWithBg from '@/components/cedar-ui/icons/SvgSpinners90RingWithBg.vue';
 import ProIconsCheckmark from '@/components/icons/ProIconsCheckmark.vue';
 import ProiconsCalendar from '~icons/proicons/calendar';
+import ProiconsCancel from '~icons/proicons/cancel';
 
 const props = defineProps<{ status: TaskStatus }>();
 
@@ -20,6 +21,9 @@ const icon = computed(() => {
             return ProiconsCalendar;
         case 'completed':
             return ProIconsCheckmark;
+        case 'cancelled':
+        case 'failed':
+            return ProiconsCancel;
         default:
             return null;
     }

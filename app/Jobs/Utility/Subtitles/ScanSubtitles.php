@@ -24,7 +24,8 @@ class ScanSubtitles extends ManagedSubTask {
 
     /** @param SubtitleScanTarget[] $targets */
     public function __construct(int $taskId, array $targets, string $folderPath, bool $scanExternal) {
-        $subTask = SubTask::create(['task_id' => $taskId, 'status' => TaskStatus::PENDING, 'name' => 'Scan ' . count($targets) . ' Files for Subtitles']);
+        $targetCount = count($targets);
+        $subTask = SubTask::create(['task_id' => $taskId, 'status' => TaskStatus::PENDING, 'name' => 'Scan ' . $targetCount . ' File' . ($targetCount === 1 ? '' : 's') . ' for Subtitles']);
 
         $this->taskId = $taskId;
         $this->subTaskId = $subTask->id;
@@ -35,12 +36,13 @@ class ScanSubtitles extends ManagedSubTask {
     }
 
     public function handle(TaskService $taskService, SubtitleScanner $subtitleScanner, SubtitleManager $manager): void {
-        if (! $this->beginSubTask($taskService, 'Scanning for subtitle tracks in folder ' . $this->folderPath)) {
+        $runningTitle = 'Scanning for internal ' . ($this->scanExternal ? ' and external ' : '') . 'subtitle tracks in folder ' . $this->folderPath;
+        if (! $this->beginSubTask($taskService, $runningTitle)) {
             return;
         }
 
         try {
-            $summary = 'Scanning for subtitle tracks in folder ' . $this->folderPath . "\n" . $this->handleScanSubtitles($subtitleScanner, $manager);
+            $summary = $runningTitle . $this->handleScanSubtitles($subtitleScanner, $manager);
             $this->completeSubTask($taskService, $summary);
         } catch (\Throwable $th) {
             $this->failSubTask($taskService, $th);
@@ -73,10 +75,7 @@ class ScanSubtitles extends ManagedSubTask {
         $batchTransactions = [];
         $scannedUuids = [];
 
-        $metadataMap = Metadata::with('video')
-            ->whereIn('uuid', array_map(fn ($t) => $t->uuid, $this->targets))
-            ->get()
-            ->keyBy('uuid');
+        $metadataMap = Metadata::with('video')->whereIn('uuid', array_map(fn ($t) => $t->uuid, $this->targets))->get()->keyBy('uuid');
 
         $externalSubtitles = $this->scanExternal
             ? $subtitleScanner->findExternalSubtitlesInDirectory($this->folderPath)
