@@ -4,6 +4,7 @@ namespace Tests\Unit\Services\FFmpeg;
 
 use App\Enums\HardwareType;
 use App\Services\FFmpeg\FFmpegCommandBuilder;
+use App\Services\FFmpeg\VideoStreamInfo;
 use App\Services\Hardware\HardwareDetectionService;
 use App\Services\Hardware\HardwareProfile;
 use App\Services\Images\Storyboard\StoryboardOptions;
@@ -29,6 +30,8 @@ class FFmpegCommandBuilderTest extends TestCase {
     }
 
     private function makeOptions(): StoryboardOptions {
+        $stream = new VideoStreamInfo('h264', 8, true);
+
         return new StoryboardOptions(
             width: 320,
             height: 180,
@@ -41,6 +44,7 @@ class FFmpegCommandBuilderTest extends TestCase {
             duration: 600,
             tileCount: 10,
             skipFrameNokey: true,
+            stream: $stream,
         );
     }
 

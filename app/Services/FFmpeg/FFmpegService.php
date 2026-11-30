@@ -30,7 +30,7 @@ class FFmpegService {
         }
     }
 
-    private function run(array $command, int $timeout): FFmpegLog {
+    public function run(array $command, int $timeout, string $commandName = 'FFmpeg'): FFmpegLog {
         $process = new Process($command);
         $process->setTimeout($timeout);
 
@@ -40,7 +40,7 @@ class FFmpegService {
         try {
             $process->mustRun();
         } catch (ProcessFailedException $e) {
-            Log::error('FFmpeg command failed', [
+            Log::error("{$commandName} command failed", [
                 'command' => $rawCommand,
                 'error' => $process->getErrorOutput(),
                 'th' => $e->getMessage(),

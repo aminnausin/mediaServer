@@ -24,7 +24,7 @@ class FolderResource extends JsonResource {
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'title' => $this->series?->title,
+            'title' => $this->series?->title ?? $this->name,
             'path' => $this->path,
             'episodes' => $this->series?->episodes ?? 0,
             'file_count' => $this->series?->file_count ?? 0,

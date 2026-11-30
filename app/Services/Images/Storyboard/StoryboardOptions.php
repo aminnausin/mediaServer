@@ -6,6 +6,7 @@ use App\Exceptions\StoryboardNotSupportedException;
 use App\Jobs\VerifyFiles;
 use App\Models\Metadata;
 use App\Services\FFmpeg\FFprobeService;
+use App\Services\FFmpeg\VideoStreamInfo;
 
 class StoryboardOptions {
     public function __construct(
@@ -20,6 +21,7 @@ class StoryboardOptions {
         public int $duration,
         public int $tileCount,
         public bool $skipFrameNokey,
+        public VideoStreamInfo $stream,
     ) {}
 
     public static function fromMetadata(Metadata $metadata): self {
@@ -72,7 +74,8 @@ class StoryboardOptions {
             sourceHeight: $sourceH,
             duration: $metadata->duration,
             skipFrameNokey: $skipFrameNokey,
-            tileCount: $expectedFrames
+            tileCount: $expectedFrames,
+            stream: VideoStreamInfo::fromMetadata($metadata)
         );
     }
 

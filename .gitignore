@@ -52,3 +52,5 @@ stats.html
 **/caddy
 frankenphp
 frankenphp-worker.php
+
+*.dump*
