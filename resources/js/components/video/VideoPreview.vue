@@ -12,7 +12,10 @@ import { cn } from '@aminnausin/cedar-ui';
 
 import VideoControlWrapper from '@/components/video/VideoControlWrapper.vue';
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
 import LazyImage from '@/components/lazy/LazyImage.vue';
+
+const USE_BLUR_HASH = true;
 
 const PREVIEW_FRAME_COUNT = 10;
 
@@ -188,17 +191,37 @@ defineExpose({ hovered });
         @touchend="handleLeave"
     >
         <div v-if="posterUrl" :class="cn(isFolderMajorityAudio ? 'aspect-square' : 'aspect-video', 'size-full', $attrs.class)">
-            <div class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
+            <!-- A -->
+            <template v-if="USE_BLUR_HASH">
+                <div v-if="!data.metadata?.poster_image?.blur_hash" class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
 
-            <LazyImage
-                alt="poster"
-                :loading="eagerLoad ? 'eager' : 'lazy'"
-                :fetchPriority="eagerLoad ? 'high' : 'auto'"
-                :src="posterUrl"
-                :animate="false"
-                :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
-                :class="cn('absolute inset-0 size-full object-contain')"
-            />
+                <BlurhashImage
+                    :alt="`poster`"
+                    :loading="eagerLoad ? 'eager' : 'lazy'"
+                    :fetchPriority="eagerLoad ? 'high' : 'auto'"
+                    :src="posterUrl"
+                    :animate="false"
+                    :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
+                    :class="cn('absolute inset-0 size-full')"
+                    :image-class="'object-contain'"
+                    :blurhash="data.metadata?.poster_image?.blur_hash"
+                />
+            </template>
+
+            <!-- B -->
+            <template v-else>
+                <div class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
+
+                <LazyImage
+                    alt="poster"
+                    :loading="eagerLoad ? 'eager' : 'lazy'"
+                    :fetchPriority="eagerLoad ? 'high' : 'auto'"
+                    :src="posterUrl"
+                    :animate="false"
+                    :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
+                    :class="cn('absolute inset-0 size-full object-contain')"
+                />
+            </template>
 
             <Transition name="fade">
                 <div
