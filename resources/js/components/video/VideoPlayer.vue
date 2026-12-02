@@ -654,7 +654,7 @@ const handleInitMediaSession = () => {
     const artworkURL = posterUrl.value ?? handleStorageURL(stateFolder.value.series?.thumbnail_url) ?? new URL('/storage/thumbnails/default.webp', globalThis.location.origin).href;
 
     const studioName = stateVideo.value.metadata?.artist ?? stateFolder.value?.series?.studio;
-    const folderName = stateVideo.value.metadata?.album ?? stateFolder.value.series?.title ?? stateFolder.value.name;
+    const folderName = (isAudio.value ? stateVideo.value.metadata?.album : null) ?? stateFolder.value.series?.title ?? stateFolder.value.name;
     const artist = `${studioName ? studioName + ' · ' : ''}${folderName}`; //OLD CODE: (studioName ? `${studioName} · ${folderName}` : null) || (isAudio.value ? folderName : null);
 
     const newMediaSession = new MediaMetadata({
