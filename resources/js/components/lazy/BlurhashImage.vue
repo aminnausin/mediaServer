@@ -15,7 +15,9 @@ const props = withDefaults(
         src?: string;
         alt?: string;
         fetchPriority?: ImgHTMLAttributes['fetchpriority'];
+        blurhashClass?: HTMLAttributes['class'];
         wrapperClass?: HTMLAttributes['class'];
+        imageClass?: HTMLAttributes['class'];
         animate?: boolean;
         blurhash?: string;
         rootMargin?: string;
@@ -151,7 +153,7 @@ onBeforeUnmount(() => {
             :fetchpriority="fetchPriority"
             :alt="isError || !isLoaded ? '' : alt"
             :src="activeSrc"
-            :class="['lazy-image relative', { 'lazy-image transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }]"
+            :class="cn('lazy-image relative', { 'lazy-image transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }, imageClass)"
             :style="style"
             @load="
                 isLoading = false;
