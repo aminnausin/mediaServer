@@ -122,7 +122,6 @@ onMounted(async () => {
     if (blurhash.value) drawBlurhash();
 
     await nextTick();
-    setupObserver();
 });
 
 onBeforeUnmount(() => {
@@ -153,7 +152,7 @@ onBeforeUnmount(() => {
             :fetchpriority="fetchPriority"
             :alt="isError || !isLoaded ? '' : alt"
             :src="activeSrc"
-            :class="cn('lazy-image relative', { 'lazy-image transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }, imageClass)"
+            :class="cn('lazy-image relative', { 'transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }, imageClass)"
             :style="style"
             @load="
                 isLoading = false;
@@ -174,6 +173,7 @@ onBeforeUnmount(() => {
 
 .lazy-image.loaded {
     opacity: 1;
-    z-index: 1;
+    /* What was this z-index for I have no clue */
+    /* z-index: 1; */
 }
 </style>
