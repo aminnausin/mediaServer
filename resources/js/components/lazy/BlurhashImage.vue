@@ -22,6 +22,7 @@ const props = withDefaults(
         blurhash?: string;
         rootMargin?: string;
         style?: HTMLAttributes['style'];
+        eager?: boolean;
     }>(),
     {
         rootMargin: '144px',
@@ -122,6 +123,8 @@ onMounted(async () => {
     if (blurhash.value) drawBlurhash();
 
     await nextTick();
+    if (props.eager) isVisible.value = true;
+    else setupObserver();
 });
 
 onBeforeUnmount(() => {
