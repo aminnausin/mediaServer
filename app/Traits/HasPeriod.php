@@ -8,7 +8,7 @@ trait HasPeriod {
     /**
      * The usage period.
      *
-     * @var '1_hour'|'6_hours'|'24_hours'|'7_days'|null| any valid text
+     * @var '1_hour'|'6_hours'|'24_hours'|'7_days'|string|null
      */
     public ?string $period = '1_hour';
 
@@ -20,7 +20,7 @@ trait HasPeriod {
             return CarbonInterval::hours(24);
         }
         // Extract the value and unit from the period string
-        [$fullMatch, $value, $unit] = $matches;
+        [$_, $value, $unit] = $matches;
 
         return match ($unit) {
             'hour', 'hours' => CarbonInterval::hours($value),
@@ -41,7 +41,7 @@ trait HasPeriod {
             '24_hours' => '24 hours',
             '7_days' => '7 days',
             '1_hour' => 'hour',
-            default => str_replace($this->period, '_', ' '),
+            default => str_replace('_', ' ', $this->period),
         };
     }
 }

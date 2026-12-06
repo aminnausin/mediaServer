@@ -5,14 +5,15 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\MediaType;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Folder;
+use App\Models\Metadata;
 use App\Models\Record;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\User;
-use App\Models\Video;
 use App\Traits\HasPeriod;
 use App\Traits\HttpResponses;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -35,43 +36,32 @@ class AnalyticsController extends Controller {
     }
 
     private function generateStats(Carbon $startDate) {
-        $mediaCount = fn (MediaType $type, bool $previous = false) => Video::whereHas('metadata', fn ($query) => $query->where('media_type', $type))
-            ->when($previous, fn ($query) => $query->where('created_at', '<', $startDate))
-            ->count();
+        $createdBefore = fn (Builder $q) => $q->where('created_at', '<', $startDate);
+        $existedBefore = fn (Builder $q, string $column) => $createdBefore($q)
+            ->where(fn ($q) => $q->whereNotNull($column)->orWhere('updated_at', '>=', $startDate));
 
-        $currentCounts = [
-            'libraries' => Category::count(),
-            'folders' => Folder::count(),
-            'videos' => $mediaCount(MediaType::VIDEO),
-            'songs' => $mediaCount(MediaType::AUDIO),
-            'users' => User::count(),
-            'tags' => Tag::count(),
-            'views' => Record::count(),
+        $media = fn (MediaType $type) => Metadata::where('media_type', $type);
+
+        $stats = [
+            'libraries' => [Category::query(), $createdBefore(Category::query())],
+            'folders' => [Series::whereNotNull('folder_id'), $existedBefore(Series::query(), 'folder_id')],
+            'videos' => [$media(MediaType::VIDEO)->whereNotNull('video_id'), $existedBefore($media(MediaType::VIDEO), 'video_id')],
+            'songs' => [$media(MediaType::AUDIO)->whereNotNull('video_id'), $existedBefore($media(MediaType::AUDIO), 'video_id')],
+            'users' => [User::query(), $createdBefore(User::query())],
+            'tags' => [Tag::query(), $createdBefore(Tag::query())],
+            'views' => [Record::query(), $createdBefore(Record::query())],
         ];
 
-        $previousCounts = [
-            'libraries' => Category::where('created_at', '<', $startDate)->count(),
-            'folders' => Folder::where('created_at', '<', $startDate)->count(),
-            'videos' => $mediaCount(MediaType::VIDEO, true),
-            'songs' => $mediaCount(MediaType::AUDIO, true),
-            'users' => User::where('created_at', '<', $startDate)->count(),
-            'tags' => Tag::where('created_at', '<', $startDate)->count(),
-            'views' => Record::where('created_at', '<', $startDate)->count(),
-        ];
+        return collect($stats)->map(function (array $queries, string $title) {
+            [$count, $prev] = [$queries[0]->count(), $queries[1]->count()];
 
-        $changes = [];
-        foreach ($currentCounts as $key => $currentCount) {
-            $previousCount = $previousCounts[$key];
-            $changePercentage = $previousCount > 0 ? (($currentCount - $previousCount) / $previousCount) * 100 : 0;
-            $changes[] = [
-                'title' => $key,
-                'count' => $currentCount,
-                'change' => $currentCount - $previousCounts[$key],
-                'change_pct' => round($changePercentage, 2),
-                'prev' => $previousCount,
+            return [
+                'title' => $title,
+                'count' => $count,
+                'change' => $count - $prev,
+                'change_pct' => $prev > 0 ? round((($count - $prev) / $prev) * 100, 2) : 0,
+                'prev' => $prev,
             ];
-        }
-
-        return $changes;
+        })->values()->all();
     }
 }
