@@ -37,8 +37,10 @@ const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
                 </div>
 
                 <div class="text-centre flex flex-1 animate-pulse flex-wrap items-end justify-center gap-1 sm:justify-between sm:pb-2">
-                    <div class="xs:mx-10 h-8 w-full rounded bg-white/80 text-2xl text-balance capitalize sm:mx-0 sm:max-w-1/3 sm:flex-1 sm:text-left"></div>
-                    <div class="h-5 w-20 rounded bg-neutral-200/80 sm:w-12"></div>
+                    <div
+                        class="xs:mx-10 dark:bg-foreground-3/60 h-8 w-full rounded-md bg-white/80 text-2xl text-balance capitalize sm:mx-0 sm:max-w-40 sm:flex-1 sm:text-left"
+                    ></div>
+                    <div class="bg-foreground-4/60 dark:bg-foreground-3/80 h-4 w-20 rounded-full sm:h-3 sm:w-12"></div>
                 </div>
             </div>
         </div>
