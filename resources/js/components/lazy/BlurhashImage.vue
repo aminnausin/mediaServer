@@ -34,67 +34,60 @@ const attrs = useAttrs();
 
 const containerRef = useTemplateRef<HTMLDivElement>('imageContainer');
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas');
+const imgRef = useTemplateRef<HTMLImageElement>('img');
 
-const isLoading = ref(false);
+const isVisible = ref(props.eager);
+const isLoading = ref(props.eager && !!props.src);
 const isLoaded = ref(false);
 const isError = ref(false);
-const isVisible = ref(false);
+const isSettled = ref(false); // fade finished, the blurhash canvas is no longer needed
+const hashFailed = ref(false);
 
 let observer: IntersectionObserver | null = null;
 
 const activeSrc = computed(() => (isVisible.value ? props.src : undefined));
 
-const blurhash = ref(props.blurhash);
+const SIZE = 16;
 
 const drawBlurhash = () => {
-    if (!blurhash.value || !canvasRef.value) return;
+    const canvas = canvasRef.value;
+    if (!canvas || !props.blurhash) return;
 
     try {
-        const w = 32;
-        const h = 32;
-        const pixels = decode(blurhash.value, w, h);
-        const ctx = canvasRef.value.getContext('2d');
-
+        const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Blurhash canvas failed to load');
 
-        canvasRef.value.width = w;
-        canvasRef.value.height = h;
+        canvas.width = SIZE;
+        canvas.height = SIZE;
 
-        const imageData = ctx.createImageData(w, h);
+        const pixels = decode(props.blurhash, SIZE, SIZE);
+        const imageData = ctx.createImageData(SIZE, SIZE);
         imageData.data.set(pixels);
         ctx.putImageData(imageData, 0, 0);
     } catch {
         // fall back to spinner
-        blurhash.value = undefined;
+        hashFailed.value = true;
     }
 };
 
-const startLoadingIfVisible = () => {
-    if (isVisible.value) isLoading.value = !!props.src;
+const reveal = () => {
+    isVisible.value = true;
+    isLoading.value = !!props.src;
 };
 
 const setupObserver = () => {
     observer?.disconnect();
     observer = null;
 
-    if (!containerRef.value || typeof IntersectionObserver === 'undefined') {
-        isVisible.value = true;
-        startLoadingIfVisible();
-        return;
-    }
+    if (!containerRef.value || typeof IntersectionObserver === 'undefined') return reveal();
 
     // starts loading image when within {rootMargin} of the viewport and kills observer
     observer = new IntersectionObserver(
         (entries) => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) {
-                    isVisible.value = true;
-                    startLoadingIfVisible();
-                    observer?.disconnect();
-                    observer = null;
-                    break;
-                }
-            }
+            if (!entries.some((e) => e.isIntersecting)) return;
+            reveal();
+            observer?.disconnect();
+            observer = null;
         },
         { rootMargin: props.rootMargin },
     );
@@ -102,29 +95,37 @@ const setupObserver = () => {
     observer.observe(containerRef.value);
 };
 
+const onLoaded = () => {
+    isLoading.value = false;
+    isError.value = false;
+    isLoaded.value = true;
+    if (!props.animate) isSettled.value = true;
+};
+
+const onTransitionEnd = (e: TransitionEvent) => {
+    if (e.propertyName === 'opacity' && isLoaded.value) isSettled.value = true;
+};
+
+watch([canvasRef, () => props.blurhash], drawBlurhash, { flush: 'post' });
+
 watch(
     () => props.src,
     () => {
         isError.value = false;
         isLoaded.value = false;
-        startLoadingIfVisible();
+        isSettled.value = false;
+        if (isVisible.value) isLoading.value = !!props.src;
     },
 );
 
-watch(
-    () => props.blurhash,
-    (val) => {
-        blurhash.value = val;
-        if (val) drawBlurhash();
-    },
-);
+onMounted(() => {
+    if (!props.eager) setupObserver();
 
-onMounted(async () => {
-    if (blurhash.value) drawBlurhash();
-
-    await nextTick();
-    if (props.eager) isVisible.value = true;
-    else setupObserver();
+    const img = imgRef.value;
+    if (img?.complete && img.naturalWidth) {
+        onLoaded();
+        isSettled.value = true;
+    }
 });
 
 onBeforeUnmount(() => {
@@ -143,13 +144,14 @@ onBeforeUnmount(() => {
             tabindex="-1"
             :style="style"
         />
-        <div v-else v-show="src && isLoading && !isError" class="absolute inset-0 flex items-center justify-center">
+        <div v-else-if="!blurhash || hashFailed" v-show="src && isLoading && !isError" class="absolute inset-0 flex items-center justify-center">
             <SvgSpinners90RingWithBg class="size-4" />
         </div>
         <div v-show="isError && !isLoading" class="absolute inset-0 flex flex-wrap items-center justify-center gap-1 p-2 pb-6 text-center text-xs">
             <ProIconsPhotoOff class="size-5" /><span> Image failed to load ({{ alt }}) </span>
         </div>
         <img
+            ref="img"
             v-bind="attrs"
             decoding="async"
             :fetchpriority="fetchPriority"
@@ -157,15 +159,12 @@ onBeforeUnmount(() => {
             :src="activeSrc"
             :class="cn('lazy-image relative', { 'transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }, imageClass)"
             :style="style"
-            @load="
-                isLoading = false;
-                isError = false;
-                isLoaded = true;
-            "
+            @load="onLoaded"
             @error="
                 isError = true;
                 isLoading = false;
             "
+            @transitionend="onTransitionEnd"
         />
     </div>
 </template>
