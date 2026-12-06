@@ -2,7 +2,8 @@
 import type { SwipeDirection } from '@aminnausin/cedar-ui';
 import type { SpotlightItem } from '@/service/explore/useSpotlightItems';
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { useElementVisibility, useDocumentVisibility } from '@vueuse/core';
 import { handleStorageURL, toPlural } from '@/service/util';
 import { cn, useSwipeHandler } from '@aminnausin/cedar-ui';
 import { ButtonBase } from '@/components/cedar-ui/button';
@@ -32,13 +33,26 @@ const hasMounted = ref(false);
 const hasPaused = ref(false);
 const isPaused = ref(false);
 
-const bannerSrc = computed(
-    () =>
-        activeFolder.value?.series?.banner_image?.path ??
-        activeFolder.value?.series?.poster_image?.path ??
-        handleStorageURL(activeFolder.value?.series?.thumbnail_url) ??
-        '/storage/thumbnails/default.webp',
-);
+const getBanner = (f?: SpotlightItem['folder'] | null) =>
+    f?.series?.banner_image?.path ?? f?.series?.poster_image?.path ?? handleStorageURL(f?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp';
+const getPoster = (f?: SpotlightItem['folder'] | null) => f?.series?.poster_image?.path ?? handleStorageURL(f?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp';
+
+const bannerSrc = computed(() => getBanner(activeFolder.value));
+const posterSrc = computed(() => getPoster(activeFolder.value));
+
+const root = useTemplateRef<HTMLElement>('root');
+const inView = useElementVisibility(root);
+const docVisibility = useDocumentVisibility();
+const isRunning = computed(() => inView.value && docVisibility.value === 'visible' && !isPaused.value);
+
+const warmed = new Map<string, HTMLImageElement>();
+const warm = (src: string) => {
+    if (warmed.has(src)) return;
+    const img = new Image();
+    img.src = src;
+    warmed.set(src, img);
+    img.decode().catch(() => warmed.delete(src));
+};
 
 const folderInfoTags = computed(() => {
     if (!activeFolder.value) return [];
@@ -89,7 +103,7 @@ const previousFolder = () => {
 };
 
 function startTimer() {
-    if (timer || isPaused.value || props.items.length <= 1) return;
+    if (timer || !isRunning.value || props.items.length <= 1) return;
 
     startedAt = performance.now();
 
@@ -123,10 +137,26 @@ const goTo = (index: number) => {
     activeIndex.value = index;
 };
 
-watch(isPaused, (paused) => (paused ? pauseTimer() : startTimer()));
-watch([activeIndex, () => props.items.length], () => {
-    if (hasMounted.value) resetTimer();
-});
+watch(isRunning, (running) => (running ? startTimer() : pauseTimer()));
+watch(
+    [activeIndex, () => props.items.length],
+    () => {
+        const n = props.items.length;
+        if (!n) return;
+
+        const wanted = new Set<string>();
+        for (const d of [0, 1, -1]) {
+            const folder = props.items[(activeIndex.value + d + n) % n]?.folder;
+            wanted.add(getBanner(folder));
+            wanted.add(getPoster(folder));
+        }
+        wanted.forEach(warm);
+        for (const key of warmed.keys()) if (!wanted.has(key)) warmed.delete(key);
+
+        if (hasMounted.value) resetTimer();
+    },
+    { immediate: true },
+);
 
 onMounted(() => {
     hasMounted.value = true;
@@ -158,7 +188,14 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     </div>
     <div
         v-else
-        :class="cn('ring-r-default/5 group relative block h-96 w-full ring-1 sm:h-[clamp(200px,28vw,380px)]', 'content-auto rounded-xl [contain-intrinsic-size:auto_300px]')"
+        ref="root"
+        :class="
+            cn(
+                'ring-r-default/5 group relative block h-96 w-full rounded-xl ring-1 sm:h-[clamp(200px,28vw,380px)]',
+                // 'content-auto  [contain-intrinsic-size:auto_300px]',
+                'isolate overflow-clip',
+            )
+        "
         @mouseenter="isPaused = true"
         @mouseleave="if (!hasPaused) isPaused = false;"
         @pointerdown="onPointerDown"
@@ -169,6 +206,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
         <Transition :name="hasMounted ? 'banner-fade' : ''">
             <div :key="activeFolder?.id" class="absolute inset-0 -z-10">
                 <BlurhashImage
+                    eager
                     loading="eager"
                     decoding="async"
                     fetch-priority="high"
@@ -179,7 +217,6 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                 />
             </div>
         </Transition>
-
         <div :class="cn('size-full bg-linear-to-b from-transparent to-neutral-950/40 text-white', '@container relative flex p-3')">
             <div class="flex w-full flex-1 flex-col items-center justify-center gap-x-4 gap-y-2 @md:flex-row @md:items-end @lg:flex-nowrap @lg:gap-x-12">
                 <div :class="cn('swipe relative flex w-full flex-1 @md:w-auto')" :data-swiping="isSwiping">
@@ -195,9 +232,10 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                         >
                             <RouterLink :to="activeUrl" class="peer" title="View folder details">
                                 <BlurhashImage
+                                    eager
                                     :alt="`${activeFolder.title} poster`"
                                     :class="cn('aspect-2-3 duration-input w-full rounded-lg object-cover shadow-sm transition-shadow')"
-                                    :src="activeFolder?.series?.poster_image?.path ?? handleStorageURL(activeFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
+                                    :src="posterSrc"
                                     :wrapper-class="cn('shrink-0 relative', 'w-32 sm:w-24 2xl:w-30 3xl:w-36 opacity-100 ease-in h-fit select-none ')"
                                     :blurhash="activeFolder.series?.poster_image?.blur_hash"
                                 />
@@ -250,7 +288,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                                         'hero-fill': index === activeIndex,
                                     })
                                 "
-                                :style="index === activeIndex ? { animationDuration: `${intervalMs}ms`, animationPlayState: isPaused ? 'paused' : 'running' } : undefined"
+                                :style="index === activeIndex ? { animationDuration: `${intervalMs}ms`, animationPlayState: !isRunning ? 'paused' : 'running' } : undefined"
                             />
                         </div>
                     </ButtonBase>
