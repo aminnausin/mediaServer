@@ -121,7 +121,7 @@ function preloadSprite(url: string) {
 //#region Input Events
 
 function onTouchStart(e: TouchEvent) {
-    if (props.isAudio) return;
+    if (props.isAudio || !props.data.storyboard) return;
     hovered.value = true;
     updateProgressFromX(e.touches[0].clientX);
 }
@@ -141,6 +141,7 @@ function onMouseMove(e: MouseEvent) {
 }
 
 function onMouseEnter() {
+    if (props.isAudio || !props.data.storyboard) return;
     hovered.value = true;
     hasHovered.value = true;
 
