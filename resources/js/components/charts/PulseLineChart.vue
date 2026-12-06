@@ -12,7 +12,7 @@ const props = withDefaults(
     }>(),
     {
         class: 'dark:bg-primary-dark-800 w-full rounded-md bg-white shadow-xs ring-1 ring-gray-900/5',
-        fallbackClass: 'suspense block size-full rounded-md shadow-xs ring-1 ring-gray-900/5',
+        fallbackClass: 'suspense block size-full rounded-md shadow-xs ring-1 ring-gray-900/5 bg-surface-2/80',
     },
 );
 
