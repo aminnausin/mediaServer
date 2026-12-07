@@ -2,15 +2,24 @@ import type { SortDir, SortKey } from '@/service/sort/types';
 
 import { CompareStrategies } from '@/service/sort/strategies';
 
+let collator: Intl.Collator | undefined;
+
+function getCollator() {
+    return (collator ??= new Intl.Collator(undefined, {
+        sensitivity: 'base',
+    }));
+}
+
 export function sortObject<T>(column: keyof T, direction: SortDir = 1, dateColumns: string[] = ['updated_at', 'released_at']) {
+    const isDateColumn = dateColumns.includes(String(column));
     return (a: T, b: T): number => {
         const valueA = a[column];
         const valueB = b[column];
 
-        if ((valueA instanceof Date && valueB instanceof Date) || dateColumns.includes(String(column))) {
-            const dateA = new Date(String(valueA));
-            const dateB = new Date(String(valueB));
-            return (dateB.getTime() - dateA.getTime()) * direction;
+        if (valueA instanceof Date && valueB instanceof Date) {
+            return (valueB.getTime() - valueA.getTime()) * direction;
+        } else if (isDateColumn) {
+            return (new Date(String(valueB)).getTime() - new Date(String(valueA)).getTime()) * direction;
         }
 
         const numA = Number.parseFloat(valueA as any);
@@ -19,7 +28,8 @@ export function sortObject<T>(column: keyof T, direction: SortDir = 1, dateColum
         if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
             return (numA - numB) * direction;
         }
-        return String(valueA).toLowerCase().replace(/\s+/g, ' ').localeCompare(String(valueB).toLowerCase().replace(/\s+/g, ' ')) * direction;
+
+        return getCollator().compare(String(valueA), String(valueB)) * direction;
     };
 }
 
