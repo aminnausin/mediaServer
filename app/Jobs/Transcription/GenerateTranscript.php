@@ -58,7 +58,21 @@ class GenerateTranscript extends ManagedSubTask {
 
         try {
             $summary = $this->handleQueueTranscript($audio);
-            $this->completeSubTask($taskService, $summary);
+            if (! $this->batch()) {
+                $this->completeSubTask($taskService, $summary);
+
+                return;
+            }
+
+            $taskCountUpdates = [
+                'sub_tasks_complete' => '++',
+                'sub_tasks_total' => '++',
+                'sub_tasks_pending' => '++',
+                'sub_tasks_current' => '++',
+            ];
+
+            $this->completeSubTask($taskService, $summary, $taskCountUpdates);
+            $this->batch()->add(new SaveTranscript($this->filePath, $this->uuid, $this->taskId));
         } catch (\Throwable $th) {
             Log::warning('Failed to generate transcript', [
                 'uuid' => $this->uuid,
