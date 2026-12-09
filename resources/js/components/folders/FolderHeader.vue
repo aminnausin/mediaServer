@@ -4,8 +4,8 @@ import { useContentStore } from '@/stores/ContentStore';
 import { storeToRefs } from 'pinia';
 
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
 import FolderTab from '@/components/folders/FolderTab.vue';
-import LazyImage from '@/components/lazy/LazyImage.vue';
 
 const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
 </script>
@@ -20,11 +20,12 @@ const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
             }"
         >
             <div v-if="!isLoadingContent && stateFolder.id" class="flex w-full flex-wrap items-end gap-4 bg-linear-to-b from-transparent to-neutral-950/40 p-3 text-center">
-                <LazyImage
-                    :wrapper-class="'relative h-fit w-fit mx-auto'"
-                    class="aspect-2-3 mx-auto w-24 min-w-24 rounded-md object-cover 2xl:w-32"
-                    :src="stateFolder?.series?.poster_image?.path ?? handleStorageURL(stateFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
+                <BlurhashImage
                     alt="poster"
+                    class="aspect-2-3 mx-auto w-24 min-w-24 rounded-md object-cover 2xl:w-32"
+                    :wrapper-class="'relative h-fit w-fit mx-auto'"
+                    :src="stateFolder?.series?.poster_image?.path ?? handleStorageURL(stateFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
+                    :blurhash="stateFolder?.series?.poster_image?.blur_hash"
                 />
                 <div class="text-centre flex flex-1 flex-wrap items-end justify-center gap-1 sm:pb-2">
                     <h2 class="w-full text-2xl font-semibold text-balance capitalize sm:flex-1 sm:text-left">{{ stateFolder.title }}</h2>
