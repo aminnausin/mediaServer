@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes, ImgHTMLAttributes } from 'vue';
 
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue';
 import { SvgSpinners90RingWithBg } from '@/components/cedar-ui/icons';
 import { decode } from 'blurhash';
 import { cn } from '@aminnausin/cedar-ui';
@@ -40,7 +40,7 @@ const isVisible = ref(props.eager);
 const isLoading = ref(props.eager && !!props.src);
 const isLoaded = ref(false);
 const isError = ref(false);
-const isSettled = ref(false); // fade finished, the blurhash canvas is no longer needed
+const isSettled = ref(false);
 const hashFailed = ref(false);
 
 let observer: IntersectionObserver | null = null;
@@ -56,9 +56,6 @@ const drawBlurhash = () => {
     try {
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Blurhash canvas failed to load');
-
-        canvas.width = SIZE;
-        canvas.height = SIZE;
 
         const pixels = decode(props.blurhash, SIZE, SIZE);
         const imageData = ctx.createImageData(SIZE, SIZE);
@@ -124,10 +121,9 @@ onMounted(() => {
     const img = imgRef.value;
     if (img?.complete && img.naturalWidth) {
         onLoaded();
-        isSettled.value = true;
+        isSettled.value = true; // does this cause the pop in?
     }
 });
-
 onBeforeUnmount(() => {
     observer?.disconnect();
     observer = null;
@@ -137,11 +133,13 @@ onBeforeUnmount(() => {
     <div ref="imageContainer" :class="cn('relative block h-full w-full', wrapperClass)">
         <canvas
             v-if="blurhash"
-            ref="canvas"
             v-show="!isError"
-            :class="cn('absolute inset-0 z-0 h-full w-full object-cover', $attrs.class)"
-            aria-hidden="true"
+            ref="canvas"
             tabindex="-1"
+            aria-hidden="true"
+            :width="SIZE"
+            :height="SIZE"
+            :class="cn('absolute inset-0 z-0 h-full w-full object-cover', $attrs.class)"
             :style="style"
         />
         <div v-else-if="!blurhash || hashFailed" v-show="src && isLoading && !isError" class="absolute inset-0 flex items-center justify-center">
