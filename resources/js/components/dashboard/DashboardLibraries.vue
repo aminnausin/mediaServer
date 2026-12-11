@@ -3,11 +3,11 @@ import type { CategoryResource, FolderResource } from '@/types/resources';
 import type { BreadCrumbItem } from '@/types/types';
 
 import { folderSortingOptions, librarySortingOptions } from '@/constants/sortingOptions';
+import { useReactiveBreakpoints } from '@/service/breakpoints/useReactiveBreakpoints';
 import { computed, ref, watch } from 'vue';
 import { startScanFilesTask } from '@/service/siteAPI';
 import { useDashboardStore } from '@/stores/DashboardStore';
 import { useModalStore } from '@/stores/ModalStore';
-import { useWindowSize } from '@vueuse/core';
 import { BreadCrumbs } from '@/components/cedar-ui/breadcrumbs';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
@@ -29,8 +29,8 @@ import ProiconsAdd from '~icons/proicons/add';
 import IconFolder from '@/components/icons/IconFolder.vue';
 
 const { stateLibraries, isLoadingLibraries, stateLibraryId, stateLibraryFolders, isLoadingLibraryFolders } = storeToRefs(useDashboardStore());
+const { isHighResolution } = useReactiveBreakpoints();
 const { pageTitle } = storeToRefs(useAppStore());
-const { width } = useWindowSize();
 
 const confirmModal = useModal({ title: 'Delete Library?', submitText: 'Confim' });
 const searchQuery = ref('');
@@ -38,7 +38,7 @@ const cachedID = ref<null | number>(null);
 
 const modal = useModalStore();
 
-const itemsPerPage = computed(() => (width.value >= 2000 ? 15 : 12));
+const itemsPerPage = computed(() => (isHighResolution.value ? 15 : 12));
 
 const currentLibrary = computed<CategoryResource | undefined>(() => stateLibraries.value.find((lib) => lib.id == stateLibraryId.value));
 
