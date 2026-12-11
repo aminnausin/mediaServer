@@ -46,6 +46,8 @@ export function toTimeSpan(rawDate: Date | string, timeZoneName = ' EST', short?
     return timeDiff < 0 ? `in ${timeSpan}` : `${timeSpan} ago`;
 }
 
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function toFormattedDate(
     rawDate?: Date | string,
     toUpperCase: boolean = true,
@@ -59,23 +61,18 @@ export function toFormattedDate(
     },
 ) {
     if (!rawDate) return 'Unknown';
-    if (typeof rawDate === 'string') {
-        rawDate = new Date(rawDate);
+
+    const key = JSON.stringify(format);
+
+    let formatter = dateFormatters.get(key);
+
+    if (!formatter) {
+        formatter = new Intl.DateTimeFormat(undefined, format);
+        dateFormatters.set(key, formatter);
     }
 
-    const result = rawDate
-        .toLocaleString(
-            ['en-CA'],
-            format ?? {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true,
-            },
-        )
-        .replaceAll('.', '');
+    const result = formatter.format(rawDate instanceof Date ? rawDate : new Date(rawDate)).replaceAll('.', '');
+
     return toUpperCase ? result.toLocaleUpperCase() : result;
 }
 
