@@ -1,5 +1,6 @@
 import '@/bootstrap';
 
+import { toFormattedDate } from '@/service/util';
 import { VueQueryPlugin } from '@tanstack/vue-query';
 import { queryClient } from '@/service/vue-query';
 import { createPinia } from 'pinia';
@@ -27,3 +28,13 @@ application.use(pinia);
 application.use(VueQueryPlugin, { queryClient });
 
 application.mount('#app');
+
+if (FLAGS.PRE_WARM_DATE_FORMATTERS) {
+    const warmDateFormatters = () => {
+        toFormattedDate(new Date(), false, { year: 'numeric', month: '2-digit', day: '2-digit' });
+        toFormattedDate(new Date());
+    };
+
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(warmDateFormatters);
+    else setTimeout(warmDateFormatters, 0);
+}

@@ -16,6 +16,8 @@ export const FLAGS = {
 
     USE_NPROGRESS: true,
 
+    PRE_WARM_DATE_FORMATTERS: true,
+
     CONFIG: {
         USE_MEDIA_EXTENSION_CONFIG: true, // Allow setting supported extensions
         USE_SUBTITLE_EXTENSION_CONFIG: false, // Allow setting supported subtitle extensions
