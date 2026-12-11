@@ -15,3 +15,6 @@ Fix broken merge to main
 
 
 192.168.1.1 - - \[.*\] "GET /apps/\d+/connections\?auth_key=mlynf9fmqazebunus8f8&auth_timestamp=\d+&auth_version=1.0&auth_signature=.*
+
+Get-ChildItem Env:*
+powershell -NoProfile -Command "Get-ChildItem Env:*"
