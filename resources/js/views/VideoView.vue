@@ -125,7 +125,7 @@ const setVideoAsDocumentTitle = async () => {
 onMounted(async () => {
     if (getScreenSizeRank() >= 3 && selectedSideBar.value !== 'folders') useAppStore().cycleSideBar('folders', 'list-card');
     await reload();
-    setVideoAsDocumentTitle(); // Load folder and potential media data before setting first title
+    await setVideoAsDocumentTitle(); // Load folder and potential media data before setting first title
 });
 
 watch(
@@ -135,7 +135,7 @@ watch(
 
         playlistFind(id);
 
-        setVideoAsDocumentTitle();
+        void setVideoAsDocumentTitle();
     },
     { immediate: false },
 );
