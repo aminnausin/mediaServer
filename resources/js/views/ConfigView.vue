@@ -22,7 +22,7 @@ if (!isAdmin.value) {
     router.replace('/settings');
 }
 
-onMounted(async () => {
+onMounted(() => {
     const screenSize = getScreenSize();
 
     if (screenSize === 'default' || screenSize === 'sm' || screenSize === 'md') return;

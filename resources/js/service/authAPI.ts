@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { queryClient } from '@/service/vue-query';
 import { WEB, API } from '@/service/api';
 
-export const getCSRF = async () => {
+export const getCSRF = () => {
     return WEB.get(`/sanctum/csrf-cookie`);
 };
 
@@ -23,7 +23,7 @@ export function resetPassword(credentials: { token: string; email: string; passw
     return API.post(`/reset-password/${credentials.token}`, credentials);
 }
 
-export const register = async (credentials: any) => {
+export const register = (credentials: any) => {
     return API.post('/register', credentials);
 };
 
@@ -32,7 +32,7 @@ export const logout = async () => {
     return { response: response.data };
 };
 
-export const authenticate = async (): Promise<AxiosResponse<{ user: UserResource | null; isAuthenticated: boolean }>> => {
+export const authenticate = (): Promise<AxiosResponse<{ user: UserResource | null; isAuthenticated: boolean }>> => {
     return API.get('/auth', {
         headers: {
             'X-Skip-Toast': 'true',

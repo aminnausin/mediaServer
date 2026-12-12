@@ -79,7 +79,7 @@ const spriteStyle = computed<HTMLAttributes['style']>(() => {
     const c = activeCue.value;
     const storyboard = props.data.storyboard;
 
-    if (!c || c.x === undefined || !storyboard || !scrubContainer.value) return undefined;
+    if (c?.x === undefined || !storyboard || !scrubContainer.value) return undefined;
 
     const { width: maxWidth, height: maxHeight } = containerRect.value ?? scrubContainer.value.getBoundingClientRect();
 

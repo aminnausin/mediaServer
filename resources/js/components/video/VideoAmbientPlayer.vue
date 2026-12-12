@@ -60,8 +60,8 @@ const preloadDraw = () => {
     prevFrame.value = ctx.value.getImageData(0, 0, width, height);
 };
 
-const drawStart = async () => {
-    if (!(canUseAmbient.value ?? (await checkCanUseAmbient()))) {
+const drawStart = () => {
+    if (!(canUseAmbient.value ?? checkCanUseAmbient())) {
         return;
     }
 
@@ -146,11 +146,11 @@ const onLoadedMetadata = async () => {
     }, 100);
 };
 
-const checkCanUseAmbient = async (): Promise<boolean> => {
+const checkCanUseAmbient = (): boolean => {
     // detect firefox incompatibility
     if (canUseAmbient.value !== null) return canUseAmbient.value;
 
-    if (!player.value || !player.value.readyState || player.value.readyState < 2) return false;
+    if (!player.value?.readyState || player.value.readyState < 2) return false;
 
     if (/Android.*Firefox/.test(navigator.userAgent)) {
         canUseAmbient.value = false;
@@ -271,7 +271,7 @@ defineExpose({
             @loaded-metadata="onLoadedMetadata"
         />
 
-        <svg class="h-0 w-0" v-if="!ambientMode && false">
+        <svg class="h-0 w-0" v-if="!ambientMode && false" aria-hidden="true">
             <filter id="blur-and-scale" color-interpolation-filters="sRGB" y="-50%" x="-50%" width="200%" height="200%">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blurred" />
                 <feComposite in="SourceGraphic" in2="blurred" operator="over" />

@@ -269,7 +269,7 @@ onMounted(() => {
     window.addEventListener('resize', debouncedResetOctopusCache);
 });
 
-onUnmounted(async () => {
+onUnmounted(() => {
     window.removeEventListener('resize', debouncedResetOctopusCache);
     player?.value?.querySelector('track[kind="subtitles"]')?.remove();
     clearSubtitles();

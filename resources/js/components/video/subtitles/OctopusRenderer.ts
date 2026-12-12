@@ -96,7 +96,7 @@ export default function useOctopusRenderer() {
         blobUrl = null;
     };
 
-    const resetOctopusCache = async () => {
+    const resetOctopusCache = () => {
         assInstance?.resetRenderAheadCache();
     };
 

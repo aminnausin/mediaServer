@@ -37,7 +37,7 @@ function toggleScale() {
     else spectrograph?.setLogScale();
 }
 
-onMounted(async () => {
+onMounted(() => {
     if (!player?.value || !canvas.value) return;
 
     spectrograph = new AudioSpectrograph(canvas.value, player.value);
