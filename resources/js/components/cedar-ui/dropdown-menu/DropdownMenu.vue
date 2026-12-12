@@ -18,7 +18,7 @@ const manualPosition = ref(0);
 const route = useRoute();
 
 const adjustDropdownPosition = async () => {
-    if (!dropdown.value || !dropdown.value.parentElement) return;
+    if (!dropdown.value?.parentElement) return;
 
     const parentRect = dropdown.value.parentElement.getBoundingClientRect();
 

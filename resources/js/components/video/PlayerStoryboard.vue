@@ -36,7 +36,7 @@ const activeCue = computed<StoryboardCue | undefined>(() => storyboardCues.value
 
 const spriteStyle = computed<HTMLAttributes['style']>(() => {
     const c = activeCue.value;
-    if (!c || c.x === undefined || !storyboard.value) return undefined;
+    if (c?.x === undefined || !storyboard.value) return undefined;
 
     const maxWidth = isDesktop.value ? 160 : 80;
 
