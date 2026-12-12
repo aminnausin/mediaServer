@@ -35,7 +35,7 @@ watch(
     () => props.dropdownOpen,
     (value) => {
         if (!value) return;
-        adjustDropdownPosition();
+        void adjustDropdownPosition();
     },
 );
 

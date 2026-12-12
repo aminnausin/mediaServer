@@ -119,7 +119,7 @@ export function useDropdownMenuItems() {
                     title: 'Search for changes in all media',
                     icon: LucideFolderSearch,
                     action: () => {
-                        handleStartTask('index');
+                        void handleStartTask('index');
                     },
                 },
                 {
@@ -130,7 +130,7 @@ export function useDropdownMenuItems() {
                     hidden: true,
                     icon: LucideFolderSync,
                     action: () => {
-                        handleStartTask('sync');
+                        void handleStartTask('sync');
                     },
                 },
                 {
@@ -142,7 +142,7 @@ export function useDropdownMenuItems() {
                     title: 'Search for changes and verify metadata for all media', // (titles, descriptions, duration, filesize, thumbnails, audio metadata, external metadata)',
                     icon: LucideFolderCheck,
                     action: () => {
-                        handleStartTask('scan');
+                        void handleStartTask('scan');
                     },
                 },
 
@@ -156,7 +156,7 @@ export function useDropdownMenuItems() {
                     shortcut: taskIcons.value.verify,
                     shortcutTitle: 'Estimated Time',
                     action: () => {
-                        handleStartTask('verifyFolders');
+                        void handleStartTask('verifyFolders');
                     },
                 },
             ],
@@ -170,7 +170,7 @@ export function useDropdownMenuItems() {
                     hidden: !stateDirectory.value || stateDirectory.value.id < 1,
                     action: () => {
                         if ((stateDirectory.value?.id ?? 0) < 1) return;
-                        handleStartTask('scan', stateDirectory.value?.id);
+                        void handleStartTask('scan', stateDirectory.value?.id);
                     },
                 },
                 {
@@ -181,7 +181,7 @@ export function useDropdownMenuItems() {
                     hidden: true,
                     icon: LucideFolderSync,
                     action: () => {
-                        handleStartTask('verify');
+                        void handleStartTask('verify');
                     },
                 },
             ],

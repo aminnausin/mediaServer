@@ -105,7 +105,7 @@ const handleUpdateEvent = () => {
     handleUpdate();
 };
 
-const handleUpdate = async (scrollOverride: boolean = false) => {
+const handleUpdate = (scrollOverride: boolean = false) => {
     /**
      * Find index ...
      * Find Lyric ...

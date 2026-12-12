@@ -13,8 +13,9 @@ const emit = defineEmits({
     handleClose: () => true,
 });
 
-const handleClose = (job: 'index' | 'sync' | 'verify' | 'scan' | 'verifyFolders') => {
-    handleStartTask(job).then(() => emit('handleClose'));
+const handleClose = async (job: 'index' | 'sync' | 'verify' | 'scan' | 'verifyFolders') => {
+    await handleStartTask(job);
+    emit('handleClose');
 };
 </script>
 

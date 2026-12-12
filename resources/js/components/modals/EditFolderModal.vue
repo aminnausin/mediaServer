@@ -21,7 +21,7 @@ const handleSeriesUpdate = async (data: SeriesResource) => {
     modal.close();
 
     if (modalProps.queryKeys) {
-        invalidateQueries();
+        await invalidateQueries();
     }
 };
 

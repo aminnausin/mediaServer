@@ -20,11 +20,11 @@ const queryClient = useQueryClient();
 const modal = useModalStore();
 const modalProps = modal.getProps<FolderImageEditorProps>();
 
-const handleSeriesUpdate = (data: SeriesResource) => {
+const handleSeriesUpdate = async (data: SeriesResource) => {
     updateFolderData(data);
     modal.close();
 
-    invalidateQueries();
+    await invalidateQueries();
 };
 
 const invalidateQueries = async () => {

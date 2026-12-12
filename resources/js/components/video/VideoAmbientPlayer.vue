@@ -192,7 +192,7 @@ watch(
             return;
         }
 
-        drawStart();
+        void drawStart();
     },
 );
 
@@ -206,7 +206,7 @@ watch(
 
 watch(
     () => videoPlayer?.value?.viewMode,
-    async (value, old) => {
+    async (value, _) => {
         if (value !== 'normal') {
             drawPause();
             return;
@@ -215,7 +215,7 @@ watch(
         // Reset to normal when exit from fullscreen or theatre
         await nextTick();
         adjustOverlayDiv();
-        drawStart();
+        void drawStart();
     },
 );
 
