@@ -1,14 +1,27 @@
-import type { SubtitlesOctopusOptions } from '@jellyfin/libass-wasm';
 import type { SubtitleResource } from '@/contracts/media';
-import type SubtitlesOctopus from '@jellyfin/libass-wasm';
+
+import type SubtitlesOctopusInstance from '@jellyfin/libass-wasm';
 
 import { debounce } from 'lodash-es';
 import { toast } from '@aminnausin/cedar-ui';
-import { ref } from 'vue';
 
 export default function useOctopusRenderer() {
-    const assInstance = ref<SubtitlesOctopus | null>(null);
-    const abortController = ref<AbortController | null>(null);
+    const baseFonts = ['/fonts/rubik/rubik-v31-regular.woff2', '/fonts/klee-one/klee-one-v13-regular.woff2']; // Latin, Arabic, Cyrillic
+
+    let assInstance: SubtitlesOctopusInstance | null = null;
+    let abortController: AbortController | null = null;
+    let blobUrl: string | null = null;
+
+    const loadSubs = async (url: string, signal: AbortSignal) => {
+        try {
+            const res = await fetch(url, { signal });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.blob();
+        } catch (e) {
+            if (signal.aborted) return null; // cancelled on purpose (such as when switching to another video)
+            throw e;
+        }
+    };
 
     const instantiateOctopus = async (
         nextTrack: SubtitleResource,
@@ -18,57 +31,55 @@ export default function useOctopusRenderer() {
         extendedDescription?: string,
         showToast = false,
     ) => {
+        clearOctopus();
+
         const video = document.getElementById('video-source') as HTMLVideoElement;
         if (!video) return;
-        if (assInstance.value) clearOctopus();
 
-        abortController.value?.abort();
-        abortController.value = new AbortController();
-        const signal = abortController.value.signal;
+        const controller = new AbortController();
+        abortController = controller;
+        const { signal } = controller;
 
         const languageTag = nextTrack.track_id === 0 ? `.${nextTrack.language}` : '';
         const subUrl = `/data/subtitles/${nextTrack.metadata_uuid}/${nextTrack.track_id}${languageTag}.ass`;
-
-        const baseFonts = ['/fonts/rubik/rubik-v31-regular.woff2', '/fonts/klee-one/klee-one-v13-regular.woff2']; // Latin, Arabic, Cyrillic
-        const supplementalFonts = generateLanguageFonts(nextTrack.language);
-
         const trackTitle = nextTrack.title ? `Title: ${nextTrack.title}` : `Track: ${nextTrack.track_id}`;
 
         try {
-            const response = showToast
-                ? await toast.promise(fetch(subUrl, { signal }), {
-                      loading: `Loading track ${nextTrack.track_id}...`,
-                      loadingDescription: 'Initial load may take a few seconds',
-                      success: `Loaded subtitles`,
-                      successDescription: [trackTitle, extendedDescription].filter(Boolean).join('\n\n'),
-                      error: 'Failed to load subtitles',
-                      errorDescription: trackTitle,
-                  })
-                : await fetch(subUrl, { signal });
+            const [subBlob, { default: SubtitlesOctopus }] = await Promise.all([
+                showToast
+                    ? toast.promise(loadSubs(subUrl, signal), {
+                          loading: `Loading track ${nextTrack.track_id}...`,
+                          loadingDescription: 'Initial load may take a few seconds',
+                          success: 'Loaded subtitles',
+                          successDescription: [trackTitle, extendedDescription].filter(Boolean).join('\n\n'),
+                          error: 'Failed to load subtitles',
+                          errorDescription: trackTitle,
+                      })
+                    : loadSubs(subUrl, signal),
+                import('@jellyfin/libass-wasm'),
+            ]);
 
-            if (!response.ok || signal.aborted) return;
+            if (signal.aborted || subBlob == null) return;
+
+            blobUrl = URL.createObjectURL(subBlob);
 
             // This await continues even if this instance of octopus renderer is cancelled like if im loading subs for a video and go to another video, this is never cancelled
 
-            import('@jellyfin/libass-wasm').then(({ default: SubtitlesOctopus }) => {
-                if (signal.aborted) return;
-
-                const options: SubtitlesOctopusOptions = {
-                    video,
-                    subUrl,
-                    fonts: [...baseFonts, ...supplementalFonts, ...fonts],
-                    workerUrl: '/build/lib/subtitles-octopus/subtitles-octopus-worker.js',
-                    fallbackFont: '/fonts/noto-sans/NotoSans-V42-Regular.woff2',
-                    onError(e?: any) {
-                        toast.error('Subtitles Failed', { description: e?.message ?? undefined });
-                        clearOctopus();
-                    },
-                    targetFps: frameRate || 24,
-                    renderAhead: 90,
-                };
-                assInstance.value = new SubtitlesOctopus(options);
-                assInstance.value.setCurrentTime(getCurrentTime());
+            assInstance = new SubtitlesOctopus({
+                video,
+                subUrl: blobUrl,
+                fonts: [...baseFonts, ...generateLanguageFonts(nextTrack.language), ...fonts],
+                workerUrl: '/build/lib/subtitles-octopus/subtitles-octopus-worker.js',
+                fallbackFont: '/fonts/noto-sans/NotoSans-V42-Regular.woff2',
+                onError(e?: any) {
+                    toast.error('Subtitles Failed', { description: e?.message ?? undefined });
+                    clearOctopus();
+                },
+                targetFps: frameRate || 24,
+                renderAhead: 90,
             });
+
+            assInstance.setCurrentTime(getCurrentTime());
         } catch (e) {
             if (e instanceof DOMException && e.name === 'AbortError') return;
             console.error(e);
@@ -77,17 +88,21 @@ export default function useOctopusRenderer() {
 
     const clearOctopus = () => {
         // Supposedly the jellyfin version disposes itself on error?
-        assInstance.value?.dispose();
-        assInstance.value = null;
+        abortController?.abort();
+        abortController = null;
+        assInstance?.dispose();
+        assInstance = null;
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = null;
     };
 
     const resetOctopusCache = async () => {
-        assInstance.value?.resetRenderAheadCache();
+        assInstance?.resetRenderAheadCache();
     };
 
     const resizeOctopus = () => {
-        assInstance.value?.resetRenderAheadCache();
-        assInstance.value?.resize();
+        assInstance?.resetRenderAheadCache();
+        assInstance?.resize();
     };
 
     const debouncedResetOctopusCache = debounce(resetOctopusCache, 300);
