@@ -12,8 +12,8 @@ import FolderTab from '@/components/folders/FolderTab.vue';
 const folderDatesScrollContainer = useTemplateRef('folder-dates');
 const folderInfoScrollContainer = useTemplateRef('folder-info');
 
-const { hasScrollbar: folderDatesHasScrollbar } = useScrollbarDetection(folderDatesScrollContainer, 0, 'x');
-const { hasScrollbar: folderInfoHasScrollbar } = useScrollbarDetection(folderInfoScrollContainer, 0, 'x');
+const { hasScrollbar: folderDatesHasScrollbar } = useScrollbarDetection(folderDatesScrollContainer, true, 'x');
+const { hasScrollbar: folderInfoHasScrollbar } = useScrollbarDetection(folderInfoScrollContainer, true, 'x');
 const { stateFolder, isStateFolderAudio: isAudio } = storeToRefs(useContentStore());
 
 const totalViews = computed(() => stateFolder?.value.videos.reduce((acc, vid) => acc + (vid.view_count ?? 0), 0) ?? 0);

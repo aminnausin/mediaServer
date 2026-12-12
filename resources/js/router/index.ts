@@ -6,6 +6,7 @@ import { useContentStore } from '@/stores/ContentStore';
 import { useAuthStore } from '@/stores/AuthStore';
 import { toTitleCase } from '@/service/util';
 import { logout } from '@/service/authAPI';
+import { FLAGS } from '@/config/featureFlags';
 import { toast } from '@aminnausin/cedar-ui';
 
 import ErrorView from '@/views/ErrorView.vue';
@@ -238,7 +239,7 @@ const redirectGuest = async (to: RouteLocationNormalizedGeneric, from: RouteLoca
 router.beforeEach(async (to, from, next) => {
     const meta = to.meta as RouteMeta;
 
-    nProgress.start();
+    if (FLAGS.USE_NPROGRESS) nProgress.start();
 
     // If going to a route that isnt included in the list, set the page title to the route title
     if (to?.name && !['logout', 'root', 'home', 'folder-details'].includes(to.name.toString())) {
@@ -261,7 +262,7 @@ router.beforeEach(async (to, from, next) => {
 });
 
 router.afterEach((to) => {
-    nProgress.done(true);
+    if (FLAGS.USE_NPROGRESS) nProgress.done(true);
 
     try {
         if (typeof window.plausible === 'function') {

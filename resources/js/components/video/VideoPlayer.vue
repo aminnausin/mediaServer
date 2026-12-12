@@ -654,7 +654,7 @@ const handleInitMediaSession = () => {
     const artworkURL = posterUrl.value ?? handleStorageURL(stateFolder.value.series?.thumbnail_url) ?? new URL('/storage/thumbnails/default.webp', globalThis.location.origin).href;
 
     const studioName = stateVideo.value.metadata?.artist ?? stateFolder.value?.series?.studio;
-    const folderName = stateVideo.value.metadata?.album ?? stateFolder.value.series?.title ?? stateFolder.value.name;
+    const folderName = (isAudio.value ? stateVideo.value.metadata?.album : null) ?? stateFolder.value.series?.title ?? stateFolder.value.name;
     const artist = `${studioName ? studioName + ' · ' : ''}${folderName}`; //OLD CODE: (studioName ? `${studioName} · ${folderName}` : null) || (isAudio.value ? folderName : null);
 
     const newMediaSession = new MediaMetadata({
@@ -774,6 +774,7 @@ const onPlayerPause = () => {
     emit('pause');
 
     if (isMediaSession.value) navigator.mediaSession.playbackState = 'paused';
+    if (!isShowingControls.value) handlePlayerTimeUpdate({ target: player.value }, true);
 };
 
 const onPlayerEnded = () => {
@@ -1006,15 +1007,15 @@ const handleVisibilityChange = () => {
  * Updates timeElapsed
  *      -> Triggers a whole load of stuff
  */
-const handlePlayerTimeUpdate = (event: any) => {
+const handlePlayerTimeUpdate = (event: any, override: boolean = false) => {
     handleLoopWrap();
 
     // update time if showing controls or showing stats, or paused, or not seeking
-    if (!shouldUpdateUI.value) return;
+    if (!shouldUpdateUI.value && !override) return;
     getBufferHealth();
 
     // if playing or have not started playing yet, force seek (I do not remember what this is for)
-    if (isShowingControls.value && (!isPaused.value || currentId.value === null)) {
+    if (override || (isShowingControls.value && (!isPaused.value || currentId.value === null))) {
         timeElapsed.value = (event.target.currentTime / timeDuration.value) * 100;
     }
 };

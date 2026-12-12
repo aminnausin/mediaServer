@@ -58,7 +58,7 @@ const scrollIntoView = (e: FocusEvent) => {
                 :is-audio="media.metadata?.media_type === MediaType.AUDIO"
                 :is-folder-majority-audio="forceAudio"
                 :class="cn('size-full dark:bg-neutral-950/80')"
-                :wrapper-class="cn('peer content-auto ', forceAudio ? 'aspect-square [contain-intrinsic-size:160px_160px]' : 'aspect-video [contain-intrinsic-size:224px_126px]')"
+                :wrapper-class="cn('peer', forceAudio ? 'aspect-square' : 'aspect-video')"
             />
             <div
                 :class="

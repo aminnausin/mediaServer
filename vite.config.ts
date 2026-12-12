@@ -53,7 +53,7 @@ export default defineConfig({
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
             '@css': fileURLToPath(new URL('./resources/css', import.meta.url)),
-            vue: 'vue/dist/vue.esm-bundler.js',
+            vue: 'vue/dist/vue.runtime.esm-bundler.js',
         },
     },
     server: {
@@ -74,9 +74,8 @@ export default defineConfig({
             output: {
                 manualChunks(id) {
                     console.log('Building:', id); // Logs every local file
-
                     if (id.includes('unplugin-icons') || id.includes('~icons') || id.includes('/icons/')) {
-                        return 'icons-bundle';
+                        // icons-bundle
                     }
 
                     if (!id.includes('node_modules')) return;
@@ -86,14 +85,14 @@ export default defineConfig({
                     }
 
                     if (id.includes('axios') || id.includes('@tanstack') || id.includes('pusher') || id.includes('laravel-echo') || id.includes('nprogress')) {
-                        return 'vendor-bootstrap';
+                        // vendor-bootstrap
                     }
 
                     if (id.includes('chart')) {
                         return 'vendor-charts';
                     }
 
-                    if (id.includes('vue')) {
+                    if (id.includes('/node_modules/vue/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue-router/')) {
                         return 'vendor-core';
                     }
                 },

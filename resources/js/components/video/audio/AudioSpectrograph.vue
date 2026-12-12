@@ -28,7 +28,7 @@ const handlePause = () => {
 };
 
 function resizeSpectrograph() {
-    if (!spectrograph || !canvas.value || !player?.value) return;
+    if (!spectrograph || !canvas.value || !player?.value || !props.isEnabled) return;
     spectrograph.resize(player.value.offsetWidth, Math.floor(player.value.offsetHeight / 4));
 }
 

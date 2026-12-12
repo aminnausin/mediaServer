@@ -93,12 +93,8 @@ let resizeObserver: ResizeObserver | null = null;
 onMounted(() => {
     if (!progressContainer.value) return;
 
-    containerWidth.value = progressContainer.value.offsetWidth;
-
-    resizeObserver = new ResizeObserver(() => {
-        if (progressContainer.value) {
-            containerWidth.value = progressContainer.value.offsetWidth;
-        }
+    resizeObserver = new ResizeObserver(([entry]) => {
+        containerWidth.value = entry.contentRect.width;
     });
 
     resizeObserver.observe(progressContainer.value);

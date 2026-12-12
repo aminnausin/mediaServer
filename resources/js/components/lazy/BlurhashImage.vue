@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes, ImgHTMLAttributes } from 'vue';
 
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue';
 import { SvgSpinners90RingWithBg } from '@/components/cedar-ui/icons';
 import { decode } from 'blurhash';
 import { cn } from '@aminnausin/cedar-ui';
@@ -15,11 +15,14 @@ const props = withDefaults(
         src?: string;
         alt?: string;
         fetchPriority?: ImgHTMLAttributes['fetchpriority'];
+        blurhashClass?: HTMLAttributes['class'];
         wrapperClass?: HTMLAttributes['class'];
+        imageClass?: HTMLAttributes['class'];
         animate?: boolean;
         blurhash?: string;
         rootMargin?: string;
         style?: HTMLAttributes['style'];
+        eager?: boolean;
     }>(),
     {
         rootMargin: '144px',
@@ -31,67 +34,57 @@ const attrs = useAttrs();
 
 const containerRef = useTemplateRef<HTMLDivElement>('imageContainer');
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas');
+const imgRef = useTemplateRef<HTMLImageElement>('img');
 
-const isLoading = ref(false);
+const isVisible = ref(props.eager);
+const isLoading = ref(props.eager && !!props.src);
 const isLoaded = ref(false);
 const isError = ref(false);
-const isVisible = ref(false);
+const isSettled = ref(false);
+const hashFailed = ref(false);
 
 let observer: IntersectionObserver | null = null;
 
 const activeSrc = computed(() => (isVisible.value ? props.src : undefined));
 
-const blurhash = ref(props.blurhash);
+const SIZE = 16;
 
 const drawBlurhash = () => {
-    if (!blurhash.value || !canvasRef.value) return;
+    const canvas = canvasRef.value;
+    if (!canvas || !props.blurhash) return;
 
     try {
-        const w = 32;
-        const h = 32;
-        const pixels = decode(blurhash.value, w, h);
-        const ctx = canvasRef.value.getContext('2d');
-
+        const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Blurhash canvas failed to load');
 
-        canvasRef.value.width = w;
-        canvasRef.value.height = h;
-
-        const imageData = ctx.createImageData(w, h);
+        const pixels = decode(props.blurhash, SIZE, SIZE);
+        const imageData = ctx.createImageData(SIZE, SIZE);
         imageData.data.set(pixels);
         ctx.putImageData(imageData, 0, 0);
     } catch {
         // fall back to spinner
-        blurhash.value = undefined;
+        hashFailed.value = true;
     }
 };
 
-const startLoadingIfVisible = () => {
-    if (isVisible.value) isLoading.value = !!props.src;
+const reveal = () => {
+    isVisible.value = true;
+    isLoading.value = !!props.src;
 };
 
 const setupObserver = () => {
     observer?.disconnect();
     observer = null;
 
-    if (!containerRef.value || typeof IntersectionObserver === 'undefined') {
-        isVisible.value = true;
-        startLoadingIfVisible();
-        return;
-    }
+    if (!containerRef.value || typeof IntersectionObserver === 'undefined') return reveal();
 
     // starts loading image when within {rootMargin} of the viewport and kills observer
     observer = new IntersectionObserver(
         (entries) => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) {
-                    isVisible.value = true;
-                    startLoadingIfVisible();
-                    observer?.disconnect();
-                    observer = null;
-                    break;
-                }
-            }
+            if (!entries.some((e) => e.isIntersecting)) return;
+            reveal();
+            observer?.disconnect();
+            observer = null;
         },
         { rootMargin: props.rootMargin },
     );
@@ -99,30 +92,38 @@ const setupObserver = () => {
     observer.observe(containerRef.value);
 };
 
+const onLoaded = () => {
+    isLoading.value = false;
+    isError.value = false;
+    isLoaded.value = true;
+    if (!props.animate) isSettled.value = true;
+};
+
+const onTransitionEnd = (e: TransitionEvent) => {
+    if (e.propertyName === 'opacity' && isLoaded.value) isSettled.value = true;
+};
+
+watch([canvasRef, () => props.blurhash], drawBlurhash, { flush: 'post' });
+
 watch(
     () => props.src,
     () => {
         isError.value = false;
         isLoaded.value = false;
-        startLoadingIfVisible();
+        isSettled.value = false;
+        if (isVisible.value) isLoading.value = !!props.src;
     },
 );
 
-watch(
-    () => props.blurhash,
-    (val) => {
-        blurhash.value = val;
-        if (val) drawBlurhash();
-    },
-);
+onMounted(() => {
+    if (!props.eager) setupObserver();
 
-onMounted(async () => {
-    if (blurhash.value) drawBlurhash();
-
-    await nextTick();
-    setupObserver();
+    const img = imgRef.value;
+    if (img?.complete && img.naturalWidth) {
+        onLoaded();
+        isSettled.value = true; // does this cause the pop in?
+    }
 });
-
 onBeforeUnmount(() => {
     observer?.disconnect();
     observer = null;
@@ -132,36 +133,36 @@ onBeforeUnmount(() => {
     <div ref="imageContainer" :class="cn('relative block h-full w-full', wrapperClass)">
         <canvas
             v-if="blurhash"
-            ref="canvas"
             v-show="!isError"
-            :class="cn('absolute inset-0 z-0 h-full w-full object-cover', $attrs.class)"
-            aria-hidden="true"
+            ref="canvas"
             tabindex="-1"
+            aria-hidden="true"
+            :width="SIZE"
+            :height="SIZE"
+            :class="cn('absolute inset-0 z-0 h-full w-full object-cover', $attrs.class)"
             :style="style"
         />
-        <div v-else v-show="src && isLoading && !isError" class="absolute inset-0 flex items-center justify-center">
+        <div v-else-if="!blurhash || hashFailed" v-show="src && isLoading && !isError" class="absolute inset-0 flex items-center justify-center">
             <SvgSpinners90RingWithBg class="size-4" />
         </div>
         <div v-show="isError && !isLoading" class="absolute inset-0 flex flex-wrap items-center justify-center gap-1 p-2 pb-6 text-center text-xs">
             <ProIconsPhotoOff class="size-5" /><span> Image failed to load ({{ alt }}) </span>
         </div>
         <img
+            ref="img"
             v-bind="attrs"
             decoding="async"
             :fetchpriority="fetchPriority"
             :alt="isError || !isLoaded ? '' : alt"
             :src="activeSrc"
-            :class="['lazy-image relative', { 'lazy-image transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }]"
+            :class="cn('lazy-image relative', { 'transition-opacity duration-300 ease-in-out': animate }, { loaded: isLoaded }, imageClass)"
             :style="style"
-            @load="
-                isLoading = false;
-                isError = false;
-                isLoaded = true;
-            "
+            @load="onLoaded"
             @error="
                 isError = true;
                 isLoading = false;
             "
+            @transitionend="onTransitionEnd"
         />
     </div>
 </template>
@@ -172,6 +173,7 @@ onBeforeUnmount(() => {
 
 .lazy-image.loaded {
     opacity: 1;
-    z-index: 1;
+    /* What was this z-index for I have no clue */
+    /* z-index: 1; */
 }
 </style>

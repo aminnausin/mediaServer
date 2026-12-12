@@ -4,8 +4,8 @@ import { useContentStore } from '@/stores/ContentStore';
 import { storeToRefs } from 'pinia';
 
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
 import FolderTab from '@/components/folders/FolderTab.vue';
-import LazyImage from '@/components/lazy/LazyImage.vue';
 
 const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
 </script>
@@ -20,11 +20,12 @@ const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
             }"
         >
             <div v-if="!isLoadingContent && stateFolder.id" class="flex w-full flex-wrap items-end gap-4 bg-linear-to-b from-transparent to-neutral-950/40 p-3 text-center">
-                <LazyImage
-                    :wrapper-class="'relative h-fit w-fit mx-auto'"
-                    class="aspect-2-3 mx-auto w-24 min-w-24 rounded-md object-cover 2xl:w-32"
-                    :src="stateFolder?.series?.poster_image?.path ?? handleStorageURL(stateFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
+                <BlurhashImage
                     alt="poster"
+                    class="aspect-2-3 mx-auto w-24 min-w-24 rounded-md object-cover 2xl:w-32"
+                    :wrapper-class="'relative h-fit w-fit mx-auto'"
+                    :src="stateFolder?.series?.poster_image?.path ?? handleStorageURL(stateFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
+                    :blurhash="stateFolder?.series?.poster_image?.blur_hash"
                 />
                 <div class="text-centre flex flex-1 flex-wrap items-end justify-center gap-1 sm:pb-2">
                     <h2 class="w-full text-2xl font-semibold text-balance capitalize sm:flex-1 sm:text-left">{{ stateFolder.title }}</h2>
@@ -37,8 +38,10 @@ const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
                 </div>
 
                 <div class="text-centre flex flex-1 animate-pulse flex-wrap items-end justify-center gap-1 sm:justify-between sm:pb-2">
-                    <div class="xs:mx-10 h-8 w-full rounded bg-white/80 text-2xl text-balance capitalize sm:mx-0 sm:max-w-1/3 sm:flex-1 sm:text-left"></div>
-                    <div class="h-5 w-20 rounded bg-neutral-200/80 sm:w-12"></div>
+                    <div
+                        class="xs:mx-10 dark:bg-foreground-3/60 h-8 w-full rounded-md bg-white/80 text-2xl text-balance capitalize sm:mx-0 sm:max-w-40 sm:flex-1 sm:text-left"
+                    ></div>
+                    <div class="bg-foreground-4/60 dark:bg-foreground-3/80 h-4 w-20 rounded-full sm:h-3 sm:w-12"></div>
                 </div>
             </div>
         </div>

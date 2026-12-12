@@ -40,7 +40,7 @@ syncModel();
 
 const closeFocusOutTimeout = ref<number | null>(null);
 
-const { hasScrollbar } = useScrollbarDetection(selectableItemsList);
+const { hasScrollbar } = useScrollbarDetection(selectableItemsList, () => select.selectOpen, 'y');
 
 const handleItemClick = (item: any, setFocus = true) => {
     if (!item) return;

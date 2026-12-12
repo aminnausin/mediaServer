@@ -12,7 +12,10 @@ import { cn } from '@aminnausin/cedar-ui';
 
 import VideoControlWrapper from '@/components/video/VideoControlWrapper.vue';
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
 import LazyImage from '@/components/lazy/LazyImage.vue';
+
+const USE_BLUR_HASH = true;
 
 const PREVIEW_FRAME_COUNT = 10;
 
@@ -118,7 +121,7 @@ function preloadSprite(url: string) {
 //#region Input Events
 
 function onTouchStart(e: TouchEvent) {
-    if (props.isAudio) return;
+    if (props.isAudio || !props.data.storyboard) return;
     hovered.value = true;
     updateProgressFromX(e.touches[0].clientX);
 }
@@ -138,6 +141,7 @@ function onMouseMove(e: MouseEvent) {
 }
 
 function onMouseEnter() {
+    if (props.isAudio || !props.data.storyboard) return;
     hovered.value = true;
     hasHovered.value = true;
 
@@ -188,17 +192,37 @@ defineExpose({ hovered });
         @touchend="handleLeave"
     >
         <div v-if="posterUrl" :class="cn(isFolderMajorityAudio ? 'aspect-square' : 'aspect-video', 'size-full', $attrs.class)">
-            <div class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
+            <!-- A -->
+            <template v-if="USE_BLUR_HASH">
+                <div v-if="!data.metadata?.poster_image?.blur_hash" class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
 
-            <LazyImage
-                alt="poster"
-                :loading="eagerLoad ? 'eager' : 'lazy'"
-                :fetchPriority="eagerLoad ? 'high' : 'auto'"
-                :src="posterUrl"
-                :animate="false"
-                :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
-                :class="cn('absolute inset-0 size-full object-contain')"
-            />
+                <BlurhashImage
+                    :alt="`poster`"
+                    :loading="eagerLoad ? 'eager' : 'lazy'"
+                    :fetchPriority="eagerLoad ? 'high' : 'auto'"
+                    :src="posterUrl"
+                    :animate="false"
+                    :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
+                    :class="cn('absolute inset-0 size-full')"
+                    :image-class="'object-contain'"
+                    :blurhash="data.metadata?.poster_image?.blur_hash"
+                />
+            </template>
+
+            <!-- B -->
+            <template v-else>
+                <div class="absolute inset-0 scale-120 blur-sm" :style="generatePosterStyle(posterUrl)"></div>
+
+                <LazyImage
+                    alt="poster"
+                    :loading="eagerLoad ? 'eager' : 'lazy'"
+                    :fetchPriority="eagerLoad ? 'high' : 'auto'"
+                    :src="posterUrl"
+                    :animate="false"
+                    :wrapper-class="cn('transition-opacity duration-input', { 'opacity-0': hovered && activeCue })"
+                    :class="cn('absolute inset-0 size-full object-contain')"
+                />
+            </template>
 
             <Transition name="fade">
                 <div
@@ -231,7 +255,7 @@ defineExpose({ hovered });
                     {{ activeCue && hovered ? timestamp : toFormattedDuration(data.duration, false, 'digital') }}
                 </p>
             </VideoControlWrapper>
-            <div :class="cn('h-1 w-full bg-white/20 opacity-0 transition-opacity duration-150', { 'opacity-100': activeCue && hovered })">
+            <div :class="cn('h-1 w-full bg-white/20 opacity-0 transition-opacity duration-150', { 'opacity-100': activeCue && hovered }, { 'mb-0.5': dataActive })">
                 <div class="h-full bg-white" :style="{ width: `${(hoverProgress / data.duration) * 100}%` }" />
             </div>
         </div>

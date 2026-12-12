@@ -19,5 +19,6 @@ export function useReactiveBreakpoints(breakpointsMap: Record<string, number> = 
     return {
         breakpoints,
         isDesktop: breakpoints.greaterOrEqual('lg'),
+        isHighResolution: breakpoints.greaterOrEqual('3xl'),
     };
 }

@@ -119,18 +119,18 @@ onMounted(() => {
             :isLoading="pulseLoading"
             :period="period"
             :rows="1"
-            :class="['lg:col-span-6 2xl:col-span-2 2xl:col-start-5! 2xl:row-start-3', { '2xl:row-start-2!': serverCount === 0 }]"
+            :class="['lg:col-span-6 2xl:col-span-2 2xl:col-start-5! 2xl:row-start-3', { '2xl:row-start-2!': serverCount === 0 && !pulseLoading }]"
         />
         <StorageStatsCard :rows="1" cols="6" class="lg:col-span-6 2xl:col-span-4" />
-
         <PulseQueues :pulseData="pulseData" :isLoading="pulseLoading" :period="period" :rows="2" />
-        <PulseRequests v-if="pulseData" :pulseData="pulseData" :isLoading="pulseLoading" :period="period" :rows="2" />
-
-        <PulseSlowRequests v-if="pulseData" :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" cols="3" />
-        <PulseSlowJobs v-if="pulseData" :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
-        <PulseSlowQueries v-if="pulseData" :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
-        <PulseCache v-if="pulseData" :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
-        <PulseExceptions :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
-        <PulseSlowOutgoingRequests v-if="pulseData" :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+        <PulseRequests :pulseData="pulseData" :isLoading="pulseLoading" :period="period" :rows="2" />
+        <template v-if="pulseData">
+            <PulseSlowRequests :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" cols="3" />
+            <PulseSlowJobs :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+            <PulseSlowQueries :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+            <PulseCache :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+            <PulseExceptions :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+            <PulseSlowOutgoingRequests :pulse-data="pulseData" :is-loading="pulseLoading" :period="period" :rows="2" :cols="3" />
+        </template>
     </span>
 </template>

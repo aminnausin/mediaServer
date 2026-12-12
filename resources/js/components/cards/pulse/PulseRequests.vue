@@ -16,7 +16,7 @@ const props = withDefaults(
     defineProps<{
         cols?: number | string;
         rows?: number;
-        pulseData: PulseResponse;
+        pulseData?: PulseResponse;
         isLoading?: boolean;
         period: string;
     }>(),
@@ -31,11 +31,11 @@ const requests = computed(() => {
 });
 
 const config = computed(() => {
-    return props.pulseData.requests.config;
+    return props.pulseData?.requests.config;
 });
 
 function scale(data: { [key: string]: any }) {
-    return Object.values(data).map((value) => value * (1 / (config.value.sample_rate ?? 1)));
+    return Object.values(data).map((value) => value * (1 / (config.value?.sample_rate ?? 1)));
 }
 </script>
 <template>
@@ -48,7 +48,7 @@ function scale(data: { [key: string]: any }) {
         <template #icon>
             <IconArrowsLeftRight />
         </template>
-        <template #actions>
+        <template #actions v-if="config">
             <div class="flex flex-wrap gap-4">
                 <div v-if="config.record_informational" class="text-foreground-1 flex items-center gap-2 text-xs font-medium">
                     <div class="h-0.5 w-3 rounded-full" style="background-color: rgba(29, 153, 172, 0.5)"></div>
@@ -75,7 +75,7 @@ function scale(data: { [key: string]: any }) {
 
         <PulseScroll :expand="true" :loading="isLoading ?? true">
             <PulseNoResults :isLoading="isLoading" v-if="!requests || (Object.keys(requests)?.length ?? 0) == 0" />
-            <div v-else-if="requests" class="mx-px mb-px grid gap-3 pb-2">
+            <div v-else-if="requests && config && pulseData" class="mx-px mb-px grid gap-3 pb-2">
                 <div v-for="request in Object.keys(requests)" :key="request">
                     <div class="relative mt-3">
                         <div

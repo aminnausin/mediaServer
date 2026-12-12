@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/AuthStore';
 import { getCSRF } from '@/service/authAPI';
+import { FLAGS } from '@/config/featureFlags';
 import { toast } from '@aminnausin/cedar-ui';
 
 import axios, { AxiosError, type AxiosResponse } from 'axios';
@@ -31,10 +32,10 @@ function flushQueue(success: boolean) {
 }
 
 const completeNProgress = (force = false) => {
-    if (progressTimeout) {
-        clearTimeout(progressTimeout);
-        nProgress.done(force);
-    }
+    if (!progressTimeout || !FLAGS.USE_NPROGRESS) return;
+
+    clearTimeout(progressTimeout);
+    nProgress.done(force);
 };
 
 const handleResponse = (response: any) => {
@@ -135,7 +136,7 @@ API.interceptors.request.use((config) => {
 
     if (!hideProgressBar) {
         completeNProgress();
-        progressTimeout = setTimeout(() => nProgress.start(), 100);
+        progressTimeout = FLAGS.USE_NPROGRESS ? setTimeout(() => nProgress.start(), 100) : progressTimeout;
     }
     if (guestToken) config.headers['X-Guest-Token'] = guestToken;
 

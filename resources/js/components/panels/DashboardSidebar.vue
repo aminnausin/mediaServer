@@ -10,9 +10,9 @@ import SidebarHeader from '@/components/headers/SidebarHeader.vue';
 
 import ProiconsSettings from '~icons/proicons/settings';
 
-const { dashboardTabs, activeDashboardTab } = useDashboardTabs();
-
 const scrollContainer = useTemplateRef('scroll-container');
+
+const { dashboardTabs, activeDashboardTab } = useDashboardTabs();
 const { hasScrollbar } = useScrollbarDetection(scrollContainer);
 </script>
 
