@@ -173,7 +173,6 @@ onBeforeUnmount(() => {
 
 .lazy-image.loaded {
     opacity: 1;
-    /* What was this z-index for I have no clue */
-    /* z-index: 1; */
+    /* What was this z-index for I have no clue z-index: 1; */
 }
 </style>
