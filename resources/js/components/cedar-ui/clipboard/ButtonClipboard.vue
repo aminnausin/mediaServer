@@ -42,6 +42,7 @@ const clipboard = useClipboard(toRef(props.text));
             <template #icon>
                 <svg
                     v-if="clipboard.copyNotification.value"
+                    aria-hidden="true"
                     class="text-success size-4 stroke-current"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -53,7 +54,7 @@ const clipboard = useClipboard(toRef(props.text));
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
                 <slot v-else v-cloak>
-                    <svg class="size-4 stroke-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg aria-hidden="true" class="size-4 stroke-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <g fill="none" stroke="none">
                             <path
                                 d="M7.75 7.757V6.75a3 3 0 0 1 3-3h6.5a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-.992"
