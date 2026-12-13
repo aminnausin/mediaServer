@@ -21,6 +21,7 @@ import ProiconsLockOpen from '~icons/proicons/lock-open';
 import ProiconsDelete from '~icons/proicons/delete';
 import ProiconsLock from '~icons/proicons/lock';
 
+const emit = defineEmits<{ clickAction: [] }>();
 const props = withDefaults(
     defineProps<{
         data?: CategoryResource;
@@ -146,7 +147,7 @@ const { isAdmin } = useAuth();
                 </ButtonText>
             </template>
             <ButtonText
-                @click.stop.prevent="$emit('clickAction')"
+                @click.stop.prevent="emit('clickAction')"
                 class="text-danger dark:text-foreground-0 dark:bg-danger-3! dark:hocus:bg-danger!"
                 title="Remove From Server"
                 disabled
