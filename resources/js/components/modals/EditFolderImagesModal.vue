@@ -20,14 +20,14 @@ const queryClient = useQueryClient();
 const modal = useModalStore();
 const modalProps = modal.getProps<FolderImageEditorProps>();
 
-const handleSeriesUpdate = async (data: SeriesResource) => {
+const handleSeriesUpdate = (data: SeriesResource) => {
     updateFolderData(data);
     modal.close();
 
-    await invalidateQueries();
+    invalidateQueries();
 };
 
-const invalidateQueries = async () => {
+const invalidateQueries = () => {
     try {
         if (!modalProps.queryKeys) return;
         const QueriesToInvalidate: string[][] = modalProps.queryKeys;

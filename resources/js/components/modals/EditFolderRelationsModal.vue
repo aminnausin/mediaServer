@@ -21,12 +21,12 @@ const seriesId = computed(() => modalProps.seriesId);
 
 const { data: relations } = useGetSeriesRelations(seriesId);
 
-const handleSeriesUpdate = async (_?: SeriesResource) => {
+const handleSeriesUpdate = (_?: SeriesResource) => {
     modal.close();
-    await invalidateQueries();
+    invalidateQueries();
 };
 
-const invalidateQueries = async () => {
+const invalidateQueries = () => {
     try {
         const extraQueries = modalProps.queryKeys ?? [];
         const QueriesToInvalidate: string[][] = [...extraQueries, ['series-relations']];

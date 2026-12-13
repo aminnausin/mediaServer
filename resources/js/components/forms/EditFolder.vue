@@ -161,7 +161,7 @@ const form = useForm<SeriesUpdateRequest>({
 
 const handleSubmit = async () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             if (!props.folder?.series?.id) {
                 return mediaAPI.createSeries({ ...fields, folder_id: -1 });
             }
