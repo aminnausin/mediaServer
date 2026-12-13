@@ -5,7 +5,9 @@ export function getMaxReading(readings: { [key: string]: { [key: string]: string
 
     return (
         Math.max(
-            ...Object.values(readings).map((dataset) => Math.max(...Object.values(dataset).map((value) => (value !== null && !isNaN(Number(value)) ? Number(value) : -Infinity)))),
+            ...Object.values(readings).map((dataset) =>
+                Math.max(...Object.values(dataset).map((value) => (value !== null && !Number.isNaN(Number(value)) ? Number(value) : -Infinity))),
+            ),
         ) *
         (1 / sampleRate)
     );
@@ -61,10 +63,10 @@ export function format_number(value: any) {
 export function friendlyFileSize(mb: number, precision: number = 0) {
     if (!mb && mb !== 0) return '';
     if (mb >= 1024 * 1024) {
-        return `${parseFloat((mb / 1024 / 1024)?.toFixed(precision))}TB`;
+        return `${Number.parseFloat((mb / 1024 / 1024)?.toFixed(precision))}TB`;
     }
     if (mb >= 1024) {
-        return `${parseFloat((mb / 1024)?.toFixed(precision))}GB`;
+        return `${Number.parseFloat((mb / 1024)?.toFixed(precision))}GB`;
     }
     return `${mb?.toFixed(precision)}MB`;
 }

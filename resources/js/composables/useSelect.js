@@ -86,7 +86,7 @@ export default function useSelect(options, refs) {
         selectPositionUpdate() {
             if (!this.selectableItemsList || !this.selectButton) return;
             let selectDropdownBottomPos =
-                this.selectButton?.getBoundingClientRect().top + this.selectButton.offsetHeight + parseInt(window.getComputedStyle(this.selectableItemsList).maxHeight);
+                this.selectButton?.getBoundingClientRect().top + this.selectButton.offsetHeight + Number.parseInt(window.getComputedStyle(this.selectableItemsList).maxHeight);
             if (window.innerHeight < selectDropdownBottomPos) {
                 this.selectDropdownPosition = 'top';
             } else {
