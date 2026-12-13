@@ -133,7 +133,11 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
                         class="w-0 max-w-fit min-w-8 flex-1"
                     >
                         <template #trigger>
-                            <h3 class="truncate text-sm sm:text-base" :title="videoData.name === videoData.title ? `Title: ${videoData.title}` : ''">
+                            <h3
+                                class="truncate text-sm sm:text-base"
+                                :tabindex="videoData.name === videoData.title ? -1 : 0"
+                                :title="videoData.name === videoData.title ? `Title: ${videoData.title}` : ''"
+                            >
                                 {{ title }}
                             </h3>
                         </template>
@@ -149,15 +153,19 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
                             :hover-card-leave-delay="300"
                         >
                             <template #trigger>
-                                <ProiconsComment class="my-auto size-4 shrink-0 opacity-100 transition-opacity duration-300 hover:opacity-40 sm:size-5" title="Description" />
+                                <span tabindex="0" role="img" aria-label="Description">
+                                    <ProiconsComment aria-hidden="true" class="my-auto size-4 shrink-0 opacity-100 transition-opacity duration-300 hover:opacity-40 sm:size-5" />
+                                </span>
                             </template>
                         </HoverCard>
                         <HoverCard class="xs:block hidden" v-if="videoData.metadata?.lyrics" :content-title="'Has Lyrics'" :hover-card-delay="400" :hover-card-leave-delay="300">
                             <template #trigger>
-                                <TablerMicrophone2
-                                    class="size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
-                                    title="Has Lyrics"
-                                />
+                                <span tabindex="0" role="img" aria-label="Has lyrics">
+                                    <TablerMicrophone2
+                                        aria-hidden="true"
+                                        class="size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
+                                    />
+                                </span>
                             </template>
                         </HoverCard>
                         <HoverCard
@@ -168,10 +176,12 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
                             :hover-card-leave-delay="300"
                         >
                             <template #trigger>
-                                <IconCaptions
-                                    class="mb-0.5 size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
-                                    title="Has Subtitles"
-                                />
+                                <span tabindex="0" role="img" aria-label="Has subtitles">
+                                    <IconCaptions
+                                        aria-hidden="true"
+                                        class="mb-0.5 size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
+                                    />
+                                </span>
                             </template>
                         </HoverCard>
 
@@ -184,10 +194,12 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
                             :hover-card-leave-delay="300"
                         >
                             <template #trigger>
-                                <ProiconsCheckmark
-                                    class="size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
-                                    title="Completed"
-                                />
+                                <span tabindex="0" role="img" :aria-label="`Completed ${videoData.completion_count || 1} time${toPlural(videoData.completion_count || 1)}`">
+                                    <ProiconsCheckmark
+                                        aria-hidden="true"
+                                        class="size-4 shrink-0 opacity-100 transition-opacity duration-300 *:stroke-[1.4px] hover:opacity-40 sm:size-5"
+                                    />
+                                </span>
                             </template>
                         </HoverCard>
                     </div>
@@ -209,7 +221,9 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
                                     {{ videoData.metadata.resolution_height }}P{{ videoData.metadata.codec ? ` | ${videoData.metadata.codec}` : '' }}
                                 </span>
                             </div>
-                            <ProiconsInfoSquare v-else class="size-5" />
+                            <span v-else tabindex="0" role="img" aria-label="File information">
+                                <ProiconsInfoSquare aria-hidden="true" class="size-5" />
+                            </span>
                         </template>
                         <template #content>
                             <div class="text-foreground-1 flex gap-1 overflow-clip uppercase *:text-nowrap sm:min-w-fit">
@@ -252,7 +266,9 @@ const dateInformation = computed(() => getMediaDateDescription(videoData));
 
                     <HoverCard class="text-end text-nowrap" :hover-card-delay="400" :hover-card-leave-delay="300" :content="dateInformation">
                         <template #trigger>
-                            {{ toFormattedDate(videoData.file_modified_at) }}
+                            <span tabindex="0">
+                                {{ toFormattedDate(videoData.file_modified_at) }}
+                            </span>
                         </template>
                     </HoverCard>
                 </div>
