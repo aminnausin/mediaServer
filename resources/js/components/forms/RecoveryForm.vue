@@ -18,13 +18,13 @@ const form = useForm<{ email: string }>({
     email: '',
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             return recoverAccount(fields);
         },
         {
-            onSuccess: (response) => {
+            onSuccess: (_) => {
                 toast.success('A reset link will be sent if the account exists.');
                 form.reset('email');
             },

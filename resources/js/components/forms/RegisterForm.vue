@@ -31,7 +31,7 @@ const form = useForm({
     password_confirmation: '',
 });
 
-const handleRegister = async () => {
+const handleRegister = () => {
     form.submit(
         async (fields) => {
             return await register(fields);

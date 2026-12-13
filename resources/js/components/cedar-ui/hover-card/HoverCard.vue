@@ -24,7 +24,7 @@ const tooltip = useTemplateRef('tooltip');
 
 const init = ref(false);
 
-const hoverCardEnter = (event: MouseEvent) => {
+const hoverCardEnter = (elem: HTMLElement) => {
     if (props.content === '' || props.disabled) return;
 
     if (hoverCardLeaveTimeout.value) clearTimeout(hoverCardLeaveTimeout.value);
@@ -37,7 +37,7 @@ const hoverCardEnter = (event: MouseEvent) => {
 
     hoverCardTimout.value = globalThis.setTimeout(() => {
         hoverCardHovered.value = true;
-        updateTooltipPosition(event);
+        updateTooltipPosition(elem);
     }, props.hoverCardDelay);
 };
 
@@ -52,8 +52,7 @@ const hoverCardLeave = () => {
     }, props.hoverCardLeaveDelay);
 };
 
-const updateTooltipPosition = (event: MouseEvent) => {
-    const elem = event.target as HTMLElement;
+const updateTooltipPosition = (elem: HTMLElement) => {
     const parentRect = elem.parentElement?.getBoundingClientRect();
 
     let rect = elem.getBoundingClientRect();
@@ -88,15 +87,20 @@ watch(
 </script>
 
 <template>
-    <div @mouseover="hoverCardEnter" @mouseleave="hoverCardLeave">
+    <div
+        @pointerover="hoverCardEnter($event.target as HTMLElement)"
+        @pointerleave="hoverCardLeave"
+        @focusin="hoverCardEnter($event.target as HTMLElement)"
+        @focusout="hoverCardLeave"
+    >
         <slot name="trigger">
             <a href="#_" class="hover:underline">Trigger</a>
         </slot>
         <Teleport to="body" v-if="init">
             <Transition enter-from-class="opacity-0" enter-to-class="opacity-100" leave-from-class="opacity-100" leave-to-class="opacity-0">
                 <div
-                    @mouseover="hoverCardEnter"
-                    @mouseleave="hoverCardLeave"
+                    @pointerover="hoverCardEnter($event.target as HTMLElement)"
+                    @pointerleave="hoverCardLeave"
                     v-show="hoverCardHovered"
                     v-cloak
                     :class="
@@ -134,6 +138,6 @@ watch(
 </template>
 <style lang="css" scoped>
 .break-word {
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 </style>

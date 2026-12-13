@@ -8,6 +8,7 @@ import { computed } from 'vue';
 
 import CircumPlay1 from '~icons/circum/play-1';
 
+const emit = defineEmits<{ clickAction: [] }>();
 const props = defineProps<{
     data: RecordResource;
 }>();
@@ -48,7 +49,7 @@ const videoLink = computed(() => {
                     </template>
                 </ButtonCorner>
                 <ButtonCorner
-                    @click.stop.prevent="$emit('clickAction')"
+                    @click.stop.prevent="emit('clickAction')"
                     :useDefaultStyle="false"
                     :label="'Delete'"
                     class="text-danger-3/80 hover:text-danger-2 hover:dark:bg-surface-1 hover:bg-surface-6 size-7 transition-none *:size-5"

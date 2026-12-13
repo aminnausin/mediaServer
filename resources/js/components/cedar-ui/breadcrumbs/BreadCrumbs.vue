@@ -4,7 +4,7 @@ import type { BreadCrumbItem } from '@aminnausin/cedar-ui';
 import { ButtonBase } from '@/components/cedar-ui/button';
 import { cn } from '@aminnausin/cedar-ui';
 
-withDefaults(defineProps<{ breadCrumbs: BreadCrumbItem[] }>(), { breadCrumbs: () => [] });
+defineProps<{ breadCrumbs: BreadCrumbItem[] }>();
 </script>
 <template>
     <nav class="w-full min-w-1/2 flex-1 overflow-hidden" aria-label="Breadcrumb">

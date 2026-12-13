@@ -130,7 +130,7 @@ const handleUpdate = (scrollOverride: boolean = false) => {
 
     const current = lyricItems.value[index];
 
-    if (!current || current.time === undefined || (current.time === activeTime.value && isActiveLyricVisible.value)) return;
+    if (current?.time === undefined || (current.time === activeTime.value && isActiveLyricVisible.value)) return;
 
     activeTime.value = current.time;
     activeIndex.value = lyrics.value.findIndex((lyric) => lyric.time === current.time);

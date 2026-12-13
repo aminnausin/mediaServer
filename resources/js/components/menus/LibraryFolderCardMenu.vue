@@ -14,6 +14,7 @@ import ProiconsPhoto from '~icons/proicons/photo';
 import IconEdit from '@/components/icons/IconEdit.vue';
 import IconPlay from '@/components/icons/IconPlay.vue';
 
+const emit = defineEmits<{ clickAction: [] }>();
 const props = withDefaults(
     defineProps<{
         handleClosePopover?: () => void;
@@ -46,7 +47,7 @@ const { isAdmin, isAuthenticated } = useAuth();
                     @click.stop.prevent="
                         () => {
                             if (handleClosePopover) handleClosePopover();
-                            $emit('clickAction');
+                            emit('clickAction');
                         }
                     "
                 >

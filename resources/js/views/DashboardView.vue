@@ -42,7 +42,7 @@ const activeComponent = computed(() => {
     }
 });
 
-onMounted(async () => {
+onMounted(() => {
     const screenSize = getScreenSize();
 
     if (screenSize === 'default' || screenSize === 'sm' || screenSize === 'md') return;

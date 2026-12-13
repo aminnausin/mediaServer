@@ -50,7 +50,7 @@ const contextMenuToggle = async (event?: MouseEvent, override: boolean = true) =
     await nextTick();
 
     calculateContextMenuPosition(event);
-    calculateSubMenuPosition(event);
+    await calculateSubMenuPosition(event);
 };
 
 function calculateContextMenuPosition(event: MouseEvent) {

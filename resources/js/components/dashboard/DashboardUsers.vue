@@ -81,7 +81,7 @@ const filteredUsers = computed(() => {
     return tempList;
 });
 
-const handleSort = async (column: keyof UserResource = 'created_at', dir: -1 | 1 = 1) => {
+const handleSort = (column: keyof UserResource = 'created_at', dir: -1 | 1 = 1) => {
     const tempList = [...stateUsers.value]
         .map((user) => {
             return { ...user, last_active: user.last_active || 0 };
@@ -101,7 +101,7 @@ const submitDelete = async () => {
         try {
             await deleteUser(cachedID.value);
             toast.add('Success', { type: 'success', description: 'User deleted successfully!', life: 3000 });
-            loadData();
+            await loadData();
         } catch (error) {
             toast.add('Error', { type: 'warning', description: 'Unable to delete user. Please try again.', life: 3000 });
             console.log(error);

@@ -8,19 +8,13 @@ const emit = defineEmits<{ clicked: [play?: boolean] }>();
 
 const hideFocusOutline = ref(false);
 
-const props = withDefaults(
-    defineProps<{
-        index: number;
-        lyric: RawLyricItem;
-        isActive: boolean;
-        distance?: number;
-        isBlurEnabled?: boolean;
-    }>(),
-    {
-        index: 0,
-        isActive: false,
-    },
-);
+const props = defineProps<{
+    index: number;
+    lyric: RawLyricItem;
+    isActive: boolean;
+    distance?: number;
+    isBlurEnabled?: boolean;
+}>();
 
 function onClick(play = false) {
     const selection = globalThis.getSelection();

@@ -95,7 +95,7 @@ watch(
 
 onMounted(() => {
     globalThis.setTimeout(function () {
-        popoverHeightCalculate();
+        void popoverHeightCalculate();
     }, 100);
 });
 

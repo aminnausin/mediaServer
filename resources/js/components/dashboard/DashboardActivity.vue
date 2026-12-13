@@ -43,7 +43,7 @@ const filteredCategories = computed(() => {
     return tempList;
 });
 
-const handleSort = async (column: keyof CategoryResource = 'created_at', dir: -1 | 1 = 1) => {
+const handleSort = (column: keyof CategoryResource = 'created_at', dir: -1 | 1 = 1) => {
     const tempList = [...categories.value].sort(sortObject<CategoryResource>(column, dir, ['created_at']));
     categories.value = tempList;
     return tempList;

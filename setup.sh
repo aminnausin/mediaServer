@@ -6,7 +6,7 @@ set -e
 git pull
 
 echo "Installing Node.js dependencies"
-npm i
+npm i --ignore-scripts
 
 echo "Installing Composer (PHP) dependencies"
 composer install

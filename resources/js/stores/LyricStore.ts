@@ -35,7 +35,7 @@ export const useLyricStore = defineStore('Lyric', () => {
         modal.close();
     };
 
-    const handleOpenLyricsModal = async () => {
+    const handleOpenLyricsModal = () => {
         try {
             validateData(stateVideo.value.metadata);
             modal.open(EditLyricsModal, { mediaResource: stateVideo.value });

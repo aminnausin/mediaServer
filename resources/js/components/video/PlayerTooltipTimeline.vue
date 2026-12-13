@@ -21,7 +21,6 @@ const props = withDefaults(
         tooltipDelay: 200,
         tooltipLeaveDelay: 100,
         tooltipText: 'Tooltip Text',
-        tooltipTime: 0,
         tooltipArrow: false,
         offset: 2,
     },

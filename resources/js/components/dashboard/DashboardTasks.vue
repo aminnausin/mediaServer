@@ -124,13 +124,13 @@ const handleSort = async (column: keyof TaskResource = 'created_at', dir: -1 | 1
     return tempList;
 };
 
-const handleDelete = (id: number, type: '' | 'cancel' | 'subTask' = '', innerId?: number) => {
+const handleDelete = async (id: number, type: '' | 'cancel' | 'subTask' = '', innerId?: number) => {
     cachedID.value = id;
     if (type == 'cancel') cancelModal.toggleModal(true);
     else if (type == 'subTask') {
         if (!innerId && innerId !== 0) return;
-        submitSubTaskDelete(innerId);
-    } else submitDelete();
+        await submitSubTaskDelete(innerId);
+    } else await submitDelete();
 };
 
 const submitCancel = async () => {
@@ -142,7 +142,7 @@ const submitCancel = async () => {
     try {
         await cancelTask(cachedID.value);
         toast.add('Success', { type: 'success', description: 'Task cancelled successfully!', life: 3000 });
-        loadData();
+        await loadData();
     } catch (error) {
         toast.add('Error', { type: 'warning', description: 'Unable to cancel task. Please try again.', life: 3000 });
         console.error(error);
@@ -158,7 +158,7 @@ const submitDelete = async () => {
     try {
         await deleteTask(cachedID.value);
         toast.add('Success', { type: 'success', description: 'Task deleted successfully!', life: 3000 });
-        loadData();
+        await loadData();
     } catch (error) {
         toast.add('Error', { type: 'warning', description: 'Unable to delete task. Please try again.', life: 3000 });
         console.error(error);
@@ -174,7 +174,7 @@ const submitSubTaskDelete = async (id: number) => {
     try {
         await deleteSubTask(id);
         toast.add('Success', { type: 'success', description: `Sub Task ${id} deleted successfully!`, life: 3000 });
-        loadData();
+        await loadData();
         // This needs to reset subtasks for the card that owns the task
     } catch (error) {
         toast.add('Error', { type: 'warning', description: 'Unable to delete sub task. Please try again.', life: 3000 });

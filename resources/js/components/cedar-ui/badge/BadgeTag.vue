@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router';
 import { computed } from 'vue';
 import { cn } from '@aminnausin/cedar-ui';
 
+const emit = defineEmits<{ clickAction: [] }>();
 const props = defineProps<{
     label?: string;
     removeable?: boolean;
@@ -43,7 +44,7 @@ const wrapperProps = computed(() => (props.URL ? { to: props.URL } : {}));
                 )
             "
             :label="'Remove'"
-            @click.stop.prevent="$emit('clickAction')"
+            @click.stop.prevent="emit('clickAction')"
         />
     </component>
 </template>

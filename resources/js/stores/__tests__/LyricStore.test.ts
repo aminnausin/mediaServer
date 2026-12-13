@@ -32,7 +32,7 @@ describe('useLyricStore', () => {
         store.hasSearchedForLyrics = true;
 
         store.resetLyrics();
-        expect(store.dirtyLyric).toBe(null);
+        expect(store.dirtyLyric).toBeNull();
         expect(store.searchResults).toEqual([]);
         expect(store.hasSearchedForLyrics).toBe(false);
     });
@@ -44,7 +44,7 @@ describe('useLyricStore', () => {
         const store = useLyricStore();
         await store.handleGenerateLyrics();
 
-        expect(store.searchResults.length).toBe(1);
+        expect(store.searchResults).toHaveLength(1);
         expect(store.dirtyLyric?.syncedLyrics).toBe('some lyrics');
     });
 });

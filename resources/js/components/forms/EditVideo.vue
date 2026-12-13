@@ -175,7 +175,7 @@ const form = useForm<MetadataUpdateRequest>({
     intro_duration: props.video.intro_duration ?? null,
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
         (fields) =>
             props.video?.metadata?.id ? mediaAPI.updateMetadata(props.video.metadata.id, { ...fields }) : mediaAPI.createMetadata({ ...fields, video_id: props.video.id }),

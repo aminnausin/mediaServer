@@ -620,7 +620,7 @@ const initVideoPlayer = async (previousId: number) => {
         progressCache.value = [];
     }
 
-    metadataId.value = stateVideo.value?.metadata ? stateVideo.value?.metadata.id : NaN;
+    metadataId.value = stateVideo.value?.metadata ? stateVideo.value?.metadata.id : Number.NaN;
 
     initBrowserMetadata();
 
@@ -801,7 +801,7 @@ const onPlayerLoadStart = () => {
 
 const onPlayerLoadeddata = () => {
     if (!stateVideo.value || !player.value) return;
-    if (stateVideo.value.metadata && !stateVideo.value.metadata.duration && !isNaN(player.value.duration)) {
+    if (stateVideo.value.metadata && !stateVideo.value.metadata.duration && !Number.isNaN(player.value.duration)) {
         stateVideo.value.metadata.duration = player.value.duration ?? 0;
         timeElapsed.value = 0;
     }
@@ -842,7 +842,7 @@ const handleVolumeChange = (dir: number = 0) => {
     isChangingVolume.value = false;
 
     if (dir) {
-        currentVolume.value = round(Math.max(Math.min(parseFloat(`${currentVolume.value}`) + volumeDelta * dir, 1), 0), 2);
+        currentVolume.value = round(Math.max(Math.min(Number.parseFloat(`${currentVolume.value}`) + volumeDelta * dir, 1), 0), 2);
     }
 
     player.value.volume = currentVolume.value;
@@ -868,7 +868,7 @@ const handleSpeedChange = (_: Event, dir: number = 0) => {
     if (!player.value) return;
 
     if (dir) {
-        currentSpeed.value = round(Math.max(Math.min(parseFloat(`${currentSpeed.value}`) + playbackDelta * dir, playbackMax), playbackMin), 2);
+        currentSpeed.value = round(Math.max(Math.min(Number.parseFloat(`${currentSpeed.value}`) + playbackDelta * dir, playbackMax), playbackMin), 2);
     }
 
     player.value.playbackRate = currentSpeed.value;
@@ -1104,7 +1104,7 @@ function playerMouseActivity(_: any) {
 
 function getEndTime() {
     const timeDelta = (timeDuration.value - (timeElapsed.value / 100) * timeDuration.value) * 1000;
-    if (!player.value || !stateVideo.value?.id || isNaN(timeDelta)) {
+    if (!player.value || !stateVideo.value?.id || Number.isNaN(timeDelta)) {
         return;
     }
     endsAtTime.value = toFormattedDate(new Date(new Date().getTime() + timeDelta), true, {
@@ -1153,7 +1153,7 @@ function resetPlayerInfo() {
 }
 
 const handleLoadSavedVolume = () => {
-    const savedVolume = parseFloat(localStorage.getItem('videoVolume') ?? '');
+    const savedVolume = Number.parseFloat(localStorage.getItem('videoVolume') ?? '');
     if (Number.isNaN(savedVolume) || !player.value) {
         handleVolumeChange();
         return;
