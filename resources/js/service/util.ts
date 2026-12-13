@@ -48,26 +48,25 @@ export function toTimeSpan(rawDate: Date | string, timeZoneName = ' EST', short?
 
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 
-export function toFormattedDate(
-    rawDate?: Date | string,
-    toUpperCase: boolean = true,
-    format: Intl.DateTimeFormatOptions = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-    },
-) {
+const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+};
+
+export function toFormattedDate(rawDate?: Date | string, toUpperCase: boolean = true, format?: Intl.DateTimeFormatOptions) {
     if (!rawDate) return 'Unknown';
 
-    const key = JSON.stringify(format);
+    const dateFormat = format ?? DEFAULT_DATE_FORMAT;
+    const key = JSON.stringify(dateFormat);
 
     let formatter = dateFormatters.get(key);
 
     if (!formatter) {
-        formatter = new Intl.DateTimeFormat(undefined, format);
+        formatter = new Intl.DateTimeFormat(undefined, dateFormat);
         dateFormatters.set(key, formatter);
     }
 
