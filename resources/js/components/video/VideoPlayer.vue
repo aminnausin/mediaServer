@@ -244,7 +244,10 @@ const timeStrings = computed(() => {
     };
 });
 
-const playLabel = computed(() => (!isPaused.value ? 'Pause' : isEnded.value ? 'Replay' : 'Play'));
+const playLabel = computed(() => {
+    if (!isPaused.value) return 'Pause';
+    return isEnded.value ? 'Replay' : 'Play';
+});
 
 const keyBinds = computed(() => {
     let keys = {

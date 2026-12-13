@@ -14,7 +14,7 @@ const modal = useModalStore();
 const { stateRecords, isFetching: isLoadingRecords, isFetched } = useRecordsLimited(10);
 
 const handleShare = (link: string) => {
-    if (link.at(0) !== '/') return;
+    if (!link.startsWith('/')) return;
 
     modal.open(ShareModal, { title: 'Share Track/Video', shareLink: globalThis.location.origin + link });
 };
