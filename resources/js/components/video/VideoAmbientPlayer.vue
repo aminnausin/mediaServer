@@ -192,7 +192,7 @@ watch(
             return;
         }
 
-        void drawStart();
+        drawStart();
     },
 );
 
@@ -215,7 +215,7 @@ watch(
         // Reset to normal when exit from fullscreen or theatre
         await nextTick();
         adjustOverlayDiv();
-        void drawStart();
+        drawStart();
     },
 );
 

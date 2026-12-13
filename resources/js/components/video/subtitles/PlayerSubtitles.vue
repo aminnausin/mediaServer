@@ -169,7 +169,7 @@ const handleSubtitles = (track?: SubtitleResource, reloadCurrentTrack = false, s
         }
     }
     void instantiateOctopus(nextTrack, props.getCurrentTime, stateVideo.value.metadata?.frame_rate, useFonts.value ? stateVideo.value.fonts : [], fontDescription, showToast);
-    void hideNativeTracks();
+    hideNativeTracks();
 };
 
 const handleNativeSubtitles = async (nextTrack: SubtitleResource) => {

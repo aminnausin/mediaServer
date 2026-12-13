@@ -107,7 +107,7 @@ watch(
 
         hasMounted.value = true;
         await nextTick();
-        await initAmLyrics();
+        initAmLyrics();
     },
 );
 
