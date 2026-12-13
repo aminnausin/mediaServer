@@ -16,6 +16,7 @@ import ProiconsDelete from '~icons/proicons/delete';
 const { isAdmin } = useAuth();
 
 const props = defineProps<{ data: UserResource }>();
+const emit = defineEmits<{ clickAction: [] }>();
 </script>
 <template>
     <div class="xs:flex-row xs:gap-4 xs:p-3 group data-card flex w-full flex-col rounded-xl text-left shadow-sm ring-1 ring-gray-900/5">
@@ -60,7 +61,7 @@ const props = defineProps<{ data: UserResource }>();
                                 <ButtonText
                                     class="text-danger dark:text-foreground-0 dark:bg-danger-3 dark:hocus:bg-danger justify-between"
                                     title="Remove User From Server"
-                                    @click.stop.prevent="$emit('clickAction')"
+                                    @click.stop.prevent="emit('clickAction')"
                                     disabled
                                 >
                                     Remove User
@@ -92,7 +93,7 @@ const props = defineProps<{ data: UserResource }>();
                             </template>
                         </ButtonCorner>
                         <ButtonCorner
-                            @click.stop.prevent="$emit('clickAction')"
+                            @click.stop.prevent="emit('clickAction')"
                             :useDefaultStyle="false"
                             :label="'Remove User'"
                             class="text-danger-3/80 hover:text-danger-2 hover:dark:bg-surface-1 hover:bg-surface-6 hidden size-7 transition-none *:size-5 sm:flex"

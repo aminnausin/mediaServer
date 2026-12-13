@@ -12,6 +12,7 @@ import DropdownItem from './DropdownItem.vue';
 
 const { userData } = storeToRefs(useAuthStore());
 
+const emit = defineEmits<{ toggleDropdown: [boolean?] }>();
 const props = defineProps<{ dropdownOpen: boolean; dropDownItems: DropdownMenuItem[][]; class?: string }>();
 const dropdown = useTemplateRef('dropdown');
 const manualPosition = ref(0);
@@ -49,7 +50,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <OnClickOutside @trigger="$emit('toggleDropdown', false)">
+    <OnClickOutside @trigger="emit('toggleDropdown', false)">
         <slot name="trigger"></slot>
         <Transition
             enter-active-class="ease-out duration-200"
@@ -84,7 +85,7 @@ onUnmounted(() => {
                             :disabled="item.disabled ?? false"
                             @click="
                                 () => {
-                                    $emit('toggleDropdown', false);
+                                    emit('toggleDropdown', false);
                                     if (item.action) item.action();
                                 }
                             "
