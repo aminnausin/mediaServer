@@ -101,7 +101,7 @@ const submitDelete = async () => {
         try {
             await deleteUser(cachedID.value);
             toast.add('Success', { type: 'success', description: 'User deleted successfully!', life: 3000 });
-            loadData();
+            await loadData();
         } catch (error) {
             toast.add('Error', { type: 'warning', description: 'Unable to delete user. Please try again.', life: 3000 });
             console.log(error);

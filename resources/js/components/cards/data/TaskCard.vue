@@ -90,7 +90,7 @@ watch(
             return;
         }
 
-        loadSubTasks();
+        void loadSubTasks();
     },
 );
 </script>
