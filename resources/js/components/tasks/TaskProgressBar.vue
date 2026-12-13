@@ -11,7 +11,6 @@ const props = withDefaults(
         segments?: { progressPct: number; status: TaskStatus }[];
     }>(),
     {
-        progressPct: 0,
         segments: () => [],
     },
 );
