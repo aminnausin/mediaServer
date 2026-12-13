@@ -381,7 +381,7 @@ export const useContentStore = defineStore('Content', () => {
     }
 
     function clearUserContentState() {
-        resetUserDependantQueries();
+        void resetUserDependantQueries();
         stateFolder.value.videos.forEach((video) => {
             video.progress_offset = 0;
             video.progress_percentage = 0;

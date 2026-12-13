@@ -80,9 +80,9 @@ const resetForm = () => {
     cleanup();
 };
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             const request = buildRequest(fields);
             const formData = new FormData();
 
@@ -431,12 +431,12 @@ onUnmounted(() => {
         <template v-if="deletedImages.length > 0">
             <div class="text-foreground-2 flex w-full items-center justify-between gap-2 text-xs">
                 <ButtonText
-                    :variant="'ghost'"
                     type="button"
                     class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 uppercase transition-colors"
+                    :variant="'ghost'"
                     @click="isShowingDeleted = !isShowingDeleted"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     {{ isShowingDeleted ? 'Hide' : 'Show' }} images pending delete
@@ -452,12 +452,12 @@ onUnmounted(() => {
         <template v-if="replacedImages.length > 0">
             <div class="text-foreground-2 flex w-full items-center justify-between gap-2 text-xs">
                 <ButtonText
-                    :variant="'ghost'"
                     type="button"
                     class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 transition-colors"
+                    :variant="'ghost'"
                     @click="isShowingReplaced = !isShowingReplaced"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     {{ isShowingReplaced ? 'Hide' : 'Show' }} deleted images

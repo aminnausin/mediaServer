@@ -108,6 +108,7 @@ const heatMap = computed(() => {
         preserveAspectRatio="none"
         viewBox="0 0 1000 100"
         v-show="playbackHeatmap"
+        aria-hidden="true"
     >
         <defs>
             <clipPath id="4">

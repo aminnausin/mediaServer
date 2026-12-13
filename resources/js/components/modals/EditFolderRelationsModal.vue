@@ -26,7 +26,7 @@ const handleSeriesUpdate = (_?: SeriesResource) => {
     invalidateQueries();
 };
 
-const invalidateQueries = async () => {
+const invalidateQueries = () => {
     try {
         const extraQueries = modalProps.queryKeys ?? [];
         const QueriesToInvalidate: string[][] = [...extraQueries, ['series-relations']];

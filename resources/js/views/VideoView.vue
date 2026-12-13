@@ -113,7 +113,7 @@ const setFolderAsPageTitle = () => {
     pageTitle.value = title;
 };
 
-const setVideoAsDocumentTitle = async () => {
+const setVideoAsDocumentTitle = () => {
     const folderTitle = stateFolder.value.series?.title || stateFolder.value.name;
     const videoTitle = stateVideo.value?.metadata?.title || stateVideo.value?.name;
     if (!folderTitle) return;
@@ -134,7 +134,6 @@ watch(
         if (stateFolder.value.name !== route.params.folder) return;
 
         playlistFind(id);
-
         setVideoAsDocumentTitle();
     },
     { immediate: false },

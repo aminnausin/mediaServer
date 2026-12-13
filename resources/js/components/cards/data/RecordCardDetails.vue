@@ -35,7 +35,7 @@ const videoLink = computed(() => {
                 </template>
                 {{ data.video_name ?? data.file_name }}
             </component>
-            <div class="flex cursor-auto justify-end gap-1" @click.stop.prevent="">
+            <div class="flex cursor-auto justify-end gap-1">
                 <ButtonCorner
                     v-if="videoLink"
                     :useDefaultStyle="false"
@@ -66,8 +66,8 @@ const videoLink = computed(() => {
                 minute: '2-digit',
             })}`"
         >
-            <span class="w-full cursor-auto truncate text-wrap sm:text-nowrap" @click.stop.prevent="">{{ props.data.folder_name }} · {{ timeSpan }}</span>
-            <span class="line-clamp-2 w-full cursor-auto truncate sm:text-right" @click.stop.prevent="">
+            <span class="w-full cursor-auto truncate text-wrap sm:text-nowrap">{{ props.data.folder_name }} · {{ timeSpan }}</span>
+            <span class="line-clamp-2 w-full cursor-auto truncate sm:text-right">
                 {{
                     `${rawDate.toLocaleDateString('en-ca', {
                         year: 'numeric',

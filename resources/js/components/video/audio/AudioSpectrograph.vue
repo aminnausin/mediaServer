@@ -15,9 +15,9 @@ const isDrawing = ref(false);
 let spectrograph: AudioSpectrograph | null = null;
 let ro: ResizeObserver | null = null;
 
-const handlePlay = () => {
+const handlePlay = async () => {
     if (!props.isEnabled || !spectrograph || spectrograph.isDrawing || player?.value.paused) return;
-    spectrograph.start();
+    await spectrograph.start();
     isDrawing.value = true;
 };
 
@@ -37,7 +37,7 @@ function toggleScale() {
     else spectrograph?.setLogScale();
 }
 
-onMounted(async () => {
+onMounted(() => {
     if (!player?.value || !canvas.value) return;
 
     spectrograph = new AudioSpectrograph(canvas.value, player.value);

@@ -28,7 +28,7 @@ onMounted(() => {
     useAppStore().initBrowserState();
 
     toastPosition.value = getScreenSize() === 'default' ? 'top-center' : 'bottom-left';
-    loadUser();
+    void loadUser();
 });
 </script>
 

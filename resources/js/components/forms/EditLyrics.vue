@@ -94,7 +94,7 @@ const changedMetadata = computed(() => {
 
 const handleSubmit = async () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             if (!props.video.metadata?.id) {
                 throw new Error('Metadata Malformed!');
             }

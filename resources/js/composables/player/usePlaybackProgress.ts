@@ -55,7 +55,7 @@ export function usePlaybackProgress(mediaId: Ref<number>, getCurrentTime: () => 
 
     onUnmounted(() => {
         stopInterval();
-        save(); // save on exit
+        void save(); // save on exit
     });
 
     return { startInterval, stopInterval, save, getResumeOffset };

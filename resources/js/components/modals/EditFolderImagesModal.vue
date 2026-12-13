@@ -27,7 +27,7 @@ const handleSeriesUpdate = (data: SeriesResource) => {
     invalidateQueries();
 };
 
-const invalidateQueries = async () => {
+const invalidateQueries = () => {
     try {
         if (!modalProps.queryKeys) return;
         const QueriesToInvalidate: string[][] = modalProps.queryKeys;

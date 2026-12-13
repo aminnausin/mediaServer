@@ -7,6 +7,7 @@
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        aria-hidden="true"
     >
         <polyline points="20 6 9 17 4 12"></polyline>
     </svg>

@@ -17,7 +17,7 @@ const UUID = 'abc12345-uuid';
 describe('buildStoryboardCues', () => {
     it('generates correct number of cues', () => {
         const cues = buildStoryboardCues(UUID, 100, makeStoryboard());
-        expect(cues.length).toBe(10);
+        expect(cues).toHaveLength(10);
     });
 
     it('first cue starts at 0', () => {

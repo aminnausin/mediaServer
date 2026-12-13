@@ -82,10 +82,10 @@ const playerSubtitleItems = computed<PopoverItem[]>(() => {
         selected: useFonts.value,
         selectedIcon: ProiconsCheckmark,
         selectedIconStyle: 'text-primary',
-        action: () => {
+        action: async () => {
             useFonts.value = !useFonts.value;
             if (!stateVideo.value.metadata?.fonts_scanned_at && stateVideo.value.metadata?.id && items.length > 0 && useFonts.value) {
-                runRegenerateFonts(stateVideo.value.id, stateVideo.value.metadata?.id);
+                await runRegenerateFonts(stateVideo.value.id, stateVideo.value.metadata?.id);
             }
         },
     };
@@ -147,7 +147,7 @@ const handleSubtitles = (track?: SubtitleResource, reloadCurrentTrack = false, s
 
     if (nextTrack.codec !== 'ass') {
         clearOctopus();
-        handleNativeSubtitles(nextTrack);
+        void handleNativeSubtitles(nextTrack);
         return;
     }
 
@@ -168,7 +168,7 @@ const handleSubtitles = (track?: SubtitleResource, reloadCurrentTrack = false, s
                 break;
         }
     }
-    instantiateOctopus(nextTrack, props.getCurrentTime, stateVideo.value.metadata?.frame_rate, useFonts.value ? stateVideo.value.fonts : [], fontDescription, showToast);
+    void instantiateOctopus(nextTrack, props.getCurrentTime, stateVideo.value.metadata?.frame_rate, useFonts.value ? stateVideo.value.fonts : [], fontDescription, showToast);
     hideNativeTracks();
 };
 
@@ -269,7 +269,7 @@ onMounted(() => {
     window.addEventListener('resize', debouncedResetOctopusCache);
 });
 
-onUnmounted(async () => {
+onUnmounted(() => {
     window.removeEventListener('resize', debouncedResetOctopusCache);
     player?.value?.querySelector('track[kind="subtitles"]')?.remove();
     clearSubtitles();

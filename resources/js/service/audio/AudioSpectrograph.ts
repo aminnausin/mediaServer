@@ -232,7 +232,7 @@ export class AudioSpectrograph {
 
     destroy() {
         this.stop();
-        this.audioCtx?.close();
+        void this.audioCtx?.close();
         this.audioCtx = null;
         this.audioAnalyser = null;
         this.src = null;

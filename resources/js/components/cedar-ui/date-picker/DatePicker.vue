@@ -60,11 +60,11 @@ function shouldFocusDay(day: number, index: number): boolean {
 watch(datePickerOpen, (open) => {
     if (!open) return;
 
-    focusInitialElement();
+    void focusInitialElement();
 });
 
 watch(datePickerPanel, () => {
-    focusInitialElement();
+    void focusInitialElement();
 });
 </script>
 

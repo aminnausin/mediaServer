@@ -26,7 +26,7 @@ let amLyricsTimeUpdate: (() => void) | null = null;
 let amLyricsLineClick: ((e: Event) => void) | null = null;
 let amLyricsContainerClick: ((e: MouseEvent) => void) | null = null;
 
-const initAmLyrics = async () => {
+const initAmLyrics = () => {
     const el = amLyrics.value;
     const audioPlayer = props.player;
     if (!el || !audioPlayer) return;

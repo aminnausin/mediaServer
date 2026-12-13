@@ -16,7 +16,7 @@ const queryClient = useQueryClient();
 const modal = useModalStore();
 const modalProps = modal.getProps<FolderMetadataEditorProps>();
 
-const handleSeriesUpdate = async (data: SeriesResource) => {
+const handleSeriesUpdate = (data: SeriesResource) => {
     updateFolderData(data);
     modal.close();
 
@@ -25,7 +25,7 @@ const handleSeriesUpdate = async (data: SeriesResource) => {
     }
 };
 
-const invalidateQueries = async () => {
+const invalidateQueries = () => {
     try {
         const QueriesToInvalidate: string[][] = modalProps.queryKeys;
 

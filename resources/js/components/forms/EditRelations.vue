@@ -145,7 +145,7 @@ const handleSubmit = () => {
 
     form.fields.upserts = upserts.value;
     form.fields.deletes = deletes.value;
-    form.submit(async (fields) => updateSeriesRelations(props.seriesId, fields), {
+    form.submit((fields) => updateSeriesRelations(props.seriesId, fields), {
         onSuccess: (response) => {
             emit('handleFinish', response?.data);
             toast.add('Success', { type: 'success', description: 'Relations updated!' });

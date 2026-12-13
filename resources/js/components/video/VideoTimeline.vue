@@ -40,13 +40,13 @@ const thumbX = computed(() => {
 });
 
 const handleKeydown = (event: KeyboardEvent) => {
-    const allowedKeys = ['Tab', 'Shift'];
+    const allowedKeys = new Set(['Tab', 'Shift']);
 
-    if (!allowedKeys.includes(event.key)) {
+    if (!allowedKeys.has(event.key)) {
         event.preventDefault();
     }
 
-    emit('keyBind', event, !allowedKeys.includes(event.key));
+    emit('keyBind', event, !allowedKeys.has(event.key));
 };
 
 function showTooltip(event: MouseEvent | TouchEvent) {

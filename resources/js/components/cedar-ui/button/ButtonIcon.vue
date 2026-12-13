@@ -4,7 +4,7 @@ import { computed } from 'vue';
 
 const props = withDefaults(
     defineProps<{
-        type?: 'reset' | 'submit' | 'button' | undefined;
+        type?: 'reset' | 'submit' | 'button';
         disabled?: boolean;
         title?: string;
         variant?: 'default' | 'ghost' | 'transparent';

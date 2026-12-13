@@ -54,8 +54,8 @@ export function useRecord() {
     const { userData } = storeToRefs(useAuthStore());
 
     const createRecord = useMutation({
-        mutationFn: async (data: RecordStoreRequest) => {
-            if (!userData.value) return;
+        mutationFn: (data: RecordStoreRequest) => {
+            if (!userData.value) return Promise.resolve(undefined);
             return api.createRecord(data);
         },
         onSuccess: (res) => {

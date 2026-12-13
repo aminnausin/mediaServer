@@ -196,7 +196,7 @@ const handleResetFonts = () => {
         return;
     }
 
-    runRegenerateFonts(stateVideo.value.id, stateVideo.value.metadata.id);
+    void runRegenerateFonts(stateVideo.value.id, stateVideo.value.metadata.id);
 };
 
 const handleResetStoryboard = () => {
@@ -205,7 +205,7 @@ const handleResetStoryboard = () => {
         return;
     }
 
-    runRegenerateStoryboard(stateVideo.value.id, stateVideo.value.metadata.id);
+    void runRegenerateStoryboard(stateVideo.value.id, stateVideo.value.metadata.id);
 };
 
 function handleSeek(seconds: number) {
