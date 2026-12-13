@@ -50,9 +50,9 @@ const form = useForm({
     password_confirmation: '',
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             return resetPassword(fields);
         },
         {

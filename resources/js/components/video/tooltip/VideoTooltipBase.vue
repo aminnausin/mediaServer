@@ -97,7 +97,7 @@ defineExpose({ calculateTooltipPosition, tooltipToggle, tooltipEnter, tooltipLea
 
 watch(
     () => props.tooltipText,
-    async () => {
+    () => {
         if (!tooltipVisible.value) return;
         tooltipEnter();
     },

@@ -38,7 +38,7 @@ export function subscribeToTask(taskId: number, options?: { onComplete?: (event:
     });
 
     return {
-        unsubscribe: async () => {
+        unsubscribe: () => {
             unsubscribeFromChannel(`tasks.${taskId}`, true);
         },
     };
@@ -56,7 +56,7 @@ export function subscribeToDaskboardTasks() {
     });
 
     return {
-        unsubscribe: async () => {
+        unsubscribe: () => {
             unsubscribeFromChannel('dashboard.tasks');
         },
     };

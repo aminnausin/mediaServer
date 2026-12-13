@@ -15,7 +15,7 @@ import mediaAPI, { getCategories, getFolders } from '@/service/mediaAPI.ts';
 export const useGetAllTags = () => {
     return useQuery({
         queryKey: ['allTags'],
-        queryFn: async () => {
+        queryFn: () => {
             return mediaAPI.getTags();
         },
     });

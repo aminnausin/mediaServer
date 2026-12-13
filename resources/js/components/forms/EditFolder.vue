@@ -159,7 +159,7 @@ const form = useForm<SeriesUpdateRequest>({
     deleted_tags: [],
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
         (fields) => {
             if (!props.folder?.series?.id) {

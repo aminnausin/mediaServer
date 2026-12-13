@@ -15,7 +15,7 @@ const { cycleSideBar } = useAppStore();
 
 const route = useRoute();
 
-onMounted(async () => {
+onMounted(() => {
     const screenSize = getScreenSize();
 
     if (screenSize === 'default' || screenSize === 'sm' || screenSize === 'md') return;

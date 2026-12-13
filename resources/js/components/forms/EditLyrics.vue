@@ -92,7 +92,7 @@ const changedMetadata = computed(() => {
     return { isDirty: changes.lyrics || changes.artist || changes.album, ...changes };
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
         (fields) => {
             if (!props.video.metadata?.id) {

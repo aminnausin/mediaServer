@@ -41,9 +41,9 @@ const form = useForm<ChangeEmailRequest>({
     password: '',
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             return changeEmail(fields);
         },
         {

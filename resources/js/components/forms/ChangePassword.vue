@@ -64,13 +64,13 @@ const mapToChangePasswordRequest = (fields: ChangePasswordFormValues): ChangePas
     };
 };
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             return changePassword(mapToChangePasswordRequest(fields));
         },
         {
-            onSuccess: (response) => {
+            onSuccess: (_) => {
                 toast.add('Success', { type: 'success', description: 'Password Changed', life: 3000 });
                 form.reset(...Object.keys(form.fields));
             },

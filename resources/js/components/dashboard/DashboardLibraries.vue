@@ -118,13 +118,13 @@ const handleDelete = (id: number) => {
 
 const submitDelete = async () => {};
 
-const handleSort = async (column: keyof CategoryResource = 'created_at', dir: -1 | 1 = 1) => {
+const handleSort = (column: keyof CategoryResource = 'created_at', dir: -1 | 1 = 1) => {
     const tempList = [...stateLibraries.value].sort(sortObject<CategoryResource>(column, dir, ['created_at']));
     stateLibraries.value = tempList;
     return tempList;
 };
 
-const handleFolderSort = async (column: keyof FolderResource = 'created_at', dir: -1 | 1 = 1) => {
+const handleFolderSort = (column: keyof FolderResource = 'created_at', dir: -1 | 1 = 1) => {
     const tempList = [...stateLibraryFolders.value].sort(sortObject<FolderResource>(column, dir, ['created_at', 'updated_at']));
     stateLibraryFolders.value = tempList;
     return tempList;

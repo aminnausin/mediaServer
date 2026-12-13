@@ -45,9 +45,9 @@ const form = useForm<PasswordRequest>({
     password: '',
 });
 
-const handleSubmit = async () => {
+const handleSubmit = () => {
     form.submit(
-        async (fields) => {
+        (fields) => {
             return props.action(fields);
         },
         {
