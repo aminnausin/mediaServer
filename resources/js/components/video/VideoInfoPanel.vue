@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import type { AxiosError } from 'axios';
-
+import { handleEditMediaImages, handleResetFonts, handleResetStoryboard, handleResetSubtitles } from '@/service/media/mediaActions';
 import { computed, onMounted, ref, useTemplateRef, watch, nextTick } from 'vue';
 import { handleStorageURL, toTimeSpan, formatFileSize, toPlural } from '@/service/util';
-import { resetSubtitles, runRegenerateFonts } from '@/service/media/attachments';
 import { getMediaDateDescription } from '@/service/media/mediaFormatter';
-import { runRegenerateStoryboard } from '@/service/media/storyboard';
 import { handleEditFolderImages } from '@/service/folder/folderActions';
 import { ButtonIcon, ButtonText } from '@/components/cedar-ui/button';
-import { handleEditMediaImages } from '@/service/media/mediaActions';
 import { getUserViewCount } from '@/service/mediaAPI';
 import { ContextMenuItem } from '@/components/cedar-ui/context-menu';
 import { useContentStore } from '@/stores/ContentStore';
@@ -109,19 +105,19 @@ const popoverItems = computed(() => {
             icon: ProiconsPhoto,
             text: (stateVideo.value.storyboard ? 'Reset' : 'Build') + ' Storyboard',
             hidden: !isAuthenticated.value || stateVideo.value.metadata?.media_type === 1,
-            action: handleResetStoryboard,
+            action: () => handleResetStoryboard(stateVideo.value.id, stateVideo.value.metadata?.id),
         },
         {
             icon: IconCaptions,
             text: 'Reset Subtitles',
             hidden: stateVideo.value.metadata?.media_type === 1 || !isAuthenticated.value,
-            action: handleResetSubtitles,
+            action: () => handleResetSubtitles(stateVideo.value.metadata?.id),
         },
         {
             icon: ProiconsTextFontSize,
             text: `${stateVideo.value.fonts?.length || stateVideo.value.metadata?.fonts_scanned_at ? 'Reset' : 'Build'} Fonts`,
             hidden: stateVideo.value.metadata?.media_type === 1 || !isAuthenticated.value || stateVideo.value.subtitles.length === 0,
-            action: handleResetFonts,
+            action: () => handleResetFonts(stateVideo.value.id, stateVideo.value.metadata?.id),
         },
     ];
 });
@@ -171,41 +167,6 @@ const handleEdit = () => {
         mediaResource: stateVideo.value,
         ...metadataInfo,
     });
-};
-
-const handleResetSubtitles = () => {
-    if (!stateVideo.value.metadata?.id) {
-        toast.error('ID Missing');
-        return;
-    }
-    toast.promise(resetSubtitles(stateVideo.value.metadata.id), {
-        loading: 'Resetting Subtitles',
-        loadingDescription: `Clearing subtitle cache`,
-        success: 'Subtitles Reset!',
-        error: 'Failed to reset subtitles',
-        errorDescription: (err) => {
-            const axiosErr = err as AxiosError<{ message?: string }>;
-            return axiosErr.response?.data?.message ?? axiosErr.message;
-        },
-    });
-};
-
-const handleResetFonts = () => {
-    if (!stateVideo.value.metadata?.id) {
-        toast.error('ID Missing');
-        return;
-    }
-
-    void runRegenerateFonts(stateVideo.value.id, stateVideo.value.metadata.id);
-};
-
-const handleResetStoryboard = () => {
-    if (!stateVideo.value.metadata?.id) {
-        toast.error('ID Missing');
-        return;
-    }
-
-    void runRegenerateStoryboard(stateVideo.value.id, stateVideo.value.metadata.id);
 };
 
 function handleSeek(seconds: number) {

@@ -32,7 +32,7 @@ const props = withDefaults(
 );
 
 const tooltip = useTemplateRef('tooltip');
-const model = defineModel();
+const model = defineModel<number | string>({ default: 1 });
 
 const tooltipToggle = (event: MouseEvent, state: boolean = true) => {
     if (!props.useTooltip || !tooltip.value) return;
@@ -57,9 +57,6 @@ watch(
     >
         <input
             v-model="model"
-            @input="action"
-            @mouseenter="tooltipToggle"
-            @mouseleave="(e) => tooltipToggle(e, false)"
             type="range"
             min="0"
             max="1"
@@ -67,6 +64,9 @@ watch(
             :id="useId()"
             :class="['slider animate volume h-2.5 w-full py-1 [--thumb-size:2.5] sm:h-2 sm:[--thumb-size:2]', style]"
             :title="title"
+            @input="action"
+            @mouseenter="tooltipToggle"
+            @mouseleave="(e) => tooltipToggle(e, false)"
         />
         <VideoTooltipBase v-if="useTooltip" v-cloak :tooltip-text="text" :tooltip-arrow="tooltipArrow" ref="tooltip" :target-element="targetElement" :verticalOffset="'-3.25rem'" />
     </div>
