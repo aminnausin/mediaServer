@@ -104,7 +104,9 @@ const heatMap = computed(() => {
                 'scale-y-100 opacity-65',
                 'sm:translate-y-0.5 sm:scale-y-0 sm:opacity-0',
                 'transition-[opacity,scale,translate] duration-300 sm:duration-100',
-                isShowingControls ? 'ease-in-out sm:translate-y-0.5 sm:scale-y-100 sm:opacity-35 sm:peer-hover:translate-y-0 sm:peer-hover:opacity-65' : 'opacity-0 ease-in',
+                isShowingControls
+                    ? 'ease-in-out sm:translate-y-0.5 sm:scale-y-100 sm:opacity-35 sm:peer-focus-within:translate-y-0 sm:peer-hover:translate-y-0 sm:peer-hover:opacity-65'
+                    : 'opacity-0 ease-in',
             )
         "
         preserveAspectRatio="none"
