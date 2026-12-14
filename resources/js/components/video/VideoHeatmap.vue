@@ -101,11 +101,11 @@ const heatMap = computed(() => {
         :class="
             cn(
                 'pointer-events-none h-10 w-full origin-bottom',
-                'scale-y-100 opacity-65',
+                'scale-y-100 opacity-45',
                 'sm:translate-y-0.5 sm:scale-y-0 sm:opacity-0',
                 'transition-[opacity,scale,translate] duration-300 sm:duration-100',
                 isShowingControls
-                    ? 'ease-in-out sm:translate-y-0.5 sm:scale-y-100 sm:opacity-35 sm:peer-focus-within:translate-y-0 sm:peer-hover:translate-y-0 sm:peer-hover:opacity-65'
+                    ? 'ease-in-out sm:translate-y-0.5 sm:scale-y-100 sm:opacity-30 sm:peer-focus-within:translate-y-0 sm:peer-hover:translate-y-0 sm:peer-hover:opacity-45'
                     : 'opacity-0 ease-in',
             )
         "
@@ -119,6 +119,6 @@ const heatMap = computed(() => {
                 <path class="ytp-heat-map-path" :d="heatMap"></path>
             </clipPath>
         </defs>
-        <rect class="ytp-heat-map-hover" clip-path="url(#4)" fill="white" fill-opacity="0.7" height="100%" width="100%" x="0" y="0"></rect>
+        <rect class="ytp-heat-map-hover" clip-path="url(#4)" fill="white" fill-opacity="1" height="100%" width="100%" x="0" y="0"></rect>
     </svg>
 </template>
