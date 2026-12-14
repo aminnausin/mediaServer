@@ -2,10 +2,10 @@
 import type { ContextMenuItem } from '@/types/types';
 import type { VideoResource } from '@/types/resources';
 
+import { handleEditMediaImages, handleResetFonts, handleResetStoryboard, handleResetSubtitles } from '@/service/media/mediaActions';
 import { formatFileSize, handleStorageURL, toFormattedDate, toPlural } from '@/service/util';
 import { computed, markRaw, toRef, useTemplateRef } from 'vue';
 import { getMediaDateDescription } from '@/service/media/mediaFormatter';
-import { handleEditMediaImages } from '@/service/media/mediaActions';
 import { useContentStore } from '@/stores/ContentStore';
 import { useBreakpoints } from '@vueuse/core';
 import { useAuthStore } from '@/stores/AuthStore';
@@ -20,6 +20,7 @@ import VideoPreview from '@/components/video/VideoPreview.vue';
 import useMetaData from '@/composables/useMetaData';
 import MediaTag from '@/components/labels/MediaTag.vue';
 
+import ProiconsTextFontSize from '~icons/proicons/text-font-size';
 import ProiconsInfoSquare from '~icons/proicons/info-square';
 import TablerMicrophone2 from '~icons/tabler/microphone-2';
 import ProiconsCheckmark from '~icons/proicons/checkmark';
@@ -87,6 +88,24 @@ const contextMenuItems = computed<ContextMenuItem[]>(() => [
         text: 'Edit Images',
         action: () => handleEditMediaImages(videoData, stateDirectory.value.id),
         hidden: !isAuthenticated.value,
+    },
+    {
+        icon: ProiconsPhoto,
+        text: (videoData.storyboard ? 'Reset' : 'Build') + ' Storyboard',
+        hidden: !isAuthenticated.value || videoData.metadata?.media_type === 1,
+        action: () => handleResetStoryboard(videoData.id, videoData.metadata?.id),
+    },
+    {
+        icon: IconCaptions,
+        text: 'Reset Subtitles',
+        hidden: videoData.metadata?.media_type === 1 || !isAuthenticated.value,
+        action: () => handleResetSubtitles(videoData.metadata?.id),
+    },
+    {
+        icon: ProiconsTextFontSize,
+        text: `${videoData.fonts?.length || videoData.metadata?.fonts_scanned_at ? 'Reset' : 'Build'} Fonts`,
+        hidden: videoData.metadata?.media_type === 1 || !isAuthenticated.value || videoData.subtitles.length === 0,
+        action: () => handleResetFonts(videoData.id, videoData.metadata?.id),
     },
 ]);
 
