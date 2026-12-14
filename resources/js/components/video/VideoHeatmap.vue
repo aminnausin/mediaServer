@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { cn } from '@aminnausin/cedar-ui';
 
-const props = defineProps<{ playbackData: any[]; isShowingControls?: boolean }>();
+const props = withDefaults(defineProps<{ playbackData?: any[]; isShowingControls?: boolean }>(), { playbackData: () => [] });
 
 const { playbackHeatmap } = storeToRefs(useAppStore());
 
