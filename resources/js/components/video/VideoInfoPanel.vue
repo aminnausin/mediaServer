@@ -105,19 +105,19 @@ const popoverItems = computed(() => {
             icon: ProiconsPhoto,
             text: (stateVideo.value.storyboard ? 'Reset' : 'Build') + ' Storyboard',
             hidden: !isAuthenticated.value || stateVideo.value.metadata?.media_type === 1,
-            action: handleResetStoryboard(stateVideo.value.id, stateVideo.value.metadata?.id),
+            action: () => handleResetStoryboard(stateVideo.value.id, stateVideo.value.metadata?.id),
         },
         {
             icon: IconCaptions,
             text: 'Reset Subtitles',
             hidden: stateVideo.value.metadata?.media_type === 1 || !isAuthenticated.value,
-            action: handleResetSubtitles(stateVideo.value.metadata?.id),
+            action: () => handleResetSubtitles(stateVideo.value.metadata?.id),
         },
         {
             icon: ProiconsTextFontSize,
             text: `${stateVideo.value.fonts?.length || stateVideo.value.metadata?.fonts_scanned_at ? 'Reset' : 'Build'} Fonts`,
             hidden: stateVideo.value.metadata?.media_type === 1 || !isAuthenticated.value || stateVideo.value.subtitles.length === 0,
-            action: handleResetFonts(stateVideo.value.id, stateVideo.value.metadata?.id),
+            action: () => handleResetFonts(stateVideo.value.id, stateVideo.value.metadata?.id),
         },
     ];
 });
