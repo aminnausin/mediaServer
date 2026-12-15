@@ -175,7 +175,7 @@ watch(
                 'cursor-pointer rounded-md shadow-xs', // Style
                 'h-(--input-height) max-h-full w-full py-2 pr-10 pl-3', // Size
                 'bg-surface-2 dark:bg-neutral-700',
-                'ring-r-button hocus:ring-2 ring-1',
+                'hocus:ring-2 ring-r-input ring-1',
                 { 'hocus:ring-0': select.selectOpen },
                 'hover:ring-primary-muted focus:ring-primary focus-within:ring-primary-muted',
                 props.class,
