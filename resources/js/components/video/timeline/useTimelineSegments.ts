@@ -15,12 +15,12 @@ export function useTimelineSegments() {
                       duration: stateVideo.value.intro_duration ?? stateFolder.value.series?.avg_intro_duration,
                   }
                 : null,
-            stateVideo.value.duration
-                ? {
-                      start: Math.min(1460, stateVideo.value.duration - 90),
-                      duration: 90,
-                  }
-                : null,
+            // stateVideo.value.duration
+            //     ? {
+            //           start: Math.min(1460, stateVideo.value.duration - 90),
+            //           duration: 90,
+            //       }
+            //     : null,
         ];
 
         return result.filter((s): s is Segment => s !== null);
