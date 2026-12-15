@@ -19,7 +19,7 @@ import { UseCreateTag } from '@/service/mutations';
 import { storeToRefs } from 'pinia';
 import { DatePicker } from '@/components/cedar-ui/date-picker';
 import { MediaType } from '@/types/types';
-import { toast } from '@aminnausin/cedar-ui';
+import { cn, toast } from '@aminnausin/cedar-ui';
 
 import ModalFormFooter from '@/components/forms/ModalFormFooter.vue';
 import ProIconsPhoto from '@/components/icons/ProIconsPhoto.vue';
@@ -160,20 +160,7 @@ const fields = reactive<FormField[]>([
     },
 ]);
 
-const form = useForm<MetadataUpdateRequest>({
-    title: props.video?.title ?? props.video?.name,
-    description: props.video?.description ?? '',
-    lyrics: props.video?.metadata?.lyrics ?? '',
-    artist: props.video?.metadata?.artist ?? '',
-    album: props.video?.metadata?.album ?? '',
-    episode: props.video?.episode ?? null,
-    season: props.video?.season ?? null,
-    released_at: props.video?.released_at ?? '',
-    video_tags: props.video?.video_tags ?? [],
-    deleted_tags: [],
-    intro_start: props.video.intro_start ?? null,
-    intro_duration: props.video.intro_duration ?? null,
-});
+const form = useForm<MetadataUpdateRequest>(buildDefaultData());
 
 const handleSubmit = () => {
     form.submit(
@@ -222,6 +209,27 @@ const handleRemoveTag = (tag: VideoTagResource) => {
     if (tag.video_tag_id) form.fields['deleted_tags'] = [...form.fields['deleted_tags'], tag.video_tag_id];
 };
 
+const handleResetFields = () => {
+    form.fields = { ...form.fields, ...buildDefaultData() };
+};
+
+function buildDefaultData() {
+    return {
+        title: props.video?.title ?? props.video?.name,
+        description: props.video?.description ?? '',
+        lyrics: props.video?.metadata?.lyrics ?? '',
+        artist: props.video?.metadata?.artist ?? '',
+        album: props.video?.metadata?.album ?? '',
+        episode: props.video?.episode ?? null,
+        season: props.video?.season ?? null,
+        released_at: props.video?.released_at ?? '',
+        video_tags: props.video?.video_tags ?? [],
+        deleted_tags: [],
+        intro_start: props.video.intro_start ?? null,
+        intro_duration: props.video.intro_duration ?? null,
+    };
+}
+
 watch(tagsQuery, () => {
     if (tagsQuery.value?.data?.data) {
         allTags.value = tagsQuery.value.data.data; // Array of tag resources
@@ -263,6 +271,20 @@ watch(tagsQuery, () => {
                 Edit Images
             </ButtonBase>
             <ButtonForm variant="reset" :disabled="form.processing" @click="$emit('handleFinish')">Cancel</ButtonForm>
+            <ButtonForm
+                type="button"
+                variant="danger"
+                :disabled="form.processing"
+                :class="
+                    cn('transition-reveal h-9 overflow-hidden', {
+                        'xs:mx-0 xs:w-18 h-9 py-2 opacity-100': form.dirty,
+                        'xs:-mx-1 xs:mt-0 xs:h-9 xs:w-0 xs:px-0 xs:py-2 -mt-2 h-0 w-full py-0 opacity-0!': !form.dirty,
+                    })
+                "
+                @click="handleResetFields"
+            >
+                Reset
+            </ButtonForm>
             <ButtonForm variant="submit" :disabled="form.processing" @click="handleSubmit">Save</ButtonForm>
         </ModalFormFooter>
     </form>
