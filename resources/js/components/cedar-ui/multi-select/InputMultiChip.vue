@@ -304,8 +304,9 @@ watch(
             :key="index"
             :label="chip.name"
             :removeable="true"
+            :class="'text-foreground-0'"
+            :btn-class="'bg-inherit drop-shadow-none transition-colors'"
             @clickAction="handleRemoveChip(chip.name)"
-            :btn-class="'bg-inherit shadow-none'"
         />
     </span>
 </template>
