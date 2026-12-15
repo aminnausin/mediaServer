@@ -18,15 +18,16 @@ import { FormTextArea } from '@/components/cedar-ui/textarea';
 import { UseCreateTag } from '@/service/mutations';
 import { storeToRefs } from 'pinia';
 import { DatePicker } from '@/components/cedar-ui/date-picker';
-import { MediaType } from '@/types/types';
 import { cn, toast } from '@aminnausin/cedar-ui';
+import { MediaType } from '@/types/types';
 
 import ModalFormFooter from '@/components/forms/ModalFormFooter.vue';
 import ProIconsPhoto from '@/components/icons/ProIconsPhoto.vue';
+import IconClock from '@/components/icons/IconClock.vue';
 import mediaAPI from '@/service/mediaAPI.ts';
 import useForm from '@/composables/useForm';
 
-const { stateFolder, stateDirectory } = storeToRefs(useContentStore());
+const { stateVideo, stateFolder, stateDirectory } = storeToRefs(useContentStore());
 const { data: tagsQuery } = useGetAllTags();
 
 const createTag = UseCreateTag();
@@ -209,6 +210,15 @@ const handleRemoveTag = (tag: VideoTagResource) => {
     if (tag.video_tag_id) form.fields['deleted_tags'] = [...form.fields['deleted_tags'], tag.video_tag_id];
 };
 
+const handleLoadCurrentTime = () => {
+    if (stateVideo.value.id !== props.video.id) return;
+
+    const player = document.querySelector<HTMLVideoElement>('#video-source');
+    if (player) {
+        form.fields['intro_start'] = Number(player.currentTime.toFixed(2));
+    }
+};
+
 const handleResetFields = () => {
     form.fields = { ...form.fields, ...buildDefaultData() };
 };
@@ -240,7 +250,20 @@ watch(tagsQuery, () => {
 <template>
     <form class="flex flex-col flex-wrap gap-4 text-sm sm:flex-row sm:justify-between" @submit.prevent="handleSubmit">
         <div v-for="(field, index) in fields.filter((field) => !field.disabled)" :key="index" class="w-full" :class="field.class">
-            <FormLabel :for="field.name" :text="field.text" :subtext="field.subtext" class="capitalize" />
+            <span class="flex justify-between">
+                <FormLabel :for="field.name" :text="field.text" :subtext="field.subtext" class="capitalize" />
+                <ButtonBase
+                    v-if="field.name === 'intro_start' && stateVideo.id === video.id"
+                    type="button"
+                    variant="transparent"
+                    title="Set intro start to current timestamp"
+                    class="text-foreground-2 hover:text-foreground-0 xs:px-1 mt-auto -mb-0.5 h-lh shrink-0 gap-1 p-0 py-0 transition-colors"
+                    @click="handleLoadCurrentTime"
+                >
+                    <IconClock class="-mb-0.5 size-4" />
+                    use current
+                </ButtonBase>
+            </span>
 
             <FormTextArea v-if="field.type === 'textArea'" v-model="form.fields[field.name]" :field="field" />
             <DatePicker v-else-if="field.type === 'date'" v-model="useDateFieldModel(form, field.name).value" :field="field" :use-native-ui="false" />
