@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef } from 'vue';
 import { getClientX, toFormattedDuration } from '@/service/util';
-import { useTimelineSegments } from '@/components/video/timeline/useTimelineSegments';
+import { useChapters } from '@/components/video/chapters/useChapters';
 import { throttle } from 'lodash-es';
 import { cn } from '@aminnausin/cedar-ui';
 
@@ -24,7 +24,7 @@ const props = defineProps<{
     timeElapsedVerbose: string;
 }>();
 
-const { segments } = useTimelineSegments();
+const { chapters } = useChapters();
 
 const progressTooltip = useTemplateRef('progress-tooltip');
 const progressContainer = useTemplateRef('progress-container');
@@ -163,7 +163,7 @@ defineExpose({ progressTooltip });
                 />
 
                 <PlayerTimelineSegment
-                    v-for="chapter in segments"
+                    v-for="chapter in chapters"
                     :key="chapter.start"
                     :start="chapter.start"
                     :duration="chapter.duration"
