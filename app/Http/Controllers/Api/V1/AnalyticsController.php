@@ -24,7 +24,7 @@ class AnalyticsController extends Controller {
     public function index(Request $request) {
         $this->period = $request->query('period', '1_hour');
         $interval = $this->periodAsInterval();
-        $startDate = today()->sub($interval);
+        $startDate = now()->sub($interval);
 
         $changes = Cache::flexible("stats_$this->period", [60, 90], $this->generateStats($startDate));
 
@@ -37,23 +37,42 @@ class AnalyticsController extends Controller {
 
     private function generateStats(Carbon $startDate) {
         $createdBefore = fn (Builder $q) => $q->where('created_at', '<', $startDate);
-        $existedBefore = fn (Builder $q, string $column) => $createdBefore($q)
-            ->where(fn ($q) => $q->whereNotNull($column)->orWhere('updated_at', '>=', $startDate));
+        $existedBefore = fn (Builder $q, string $column) => $q
+            ->whereNotNull($column)
+            ->where(
+                fn ($q) => $q
+                    ->where(
+                        fn ($q) => $q
+                            ->whereNotNull('created_at')
+                            ->where('created_at', '<', $startDate)
+                    )
+                    ->orWhere(
+                        fn ($q) => $q
+                            ->whereNull('created_at')
+                            ->whereNotNull('updated_at')
+                            ->where('updated_at', '<', $startDate)
+                    )
+            );
+
+        $deletedSince = fn (Builder $q, string $column) => $q->whereNull($column)->where('updated_at', '>=', $startDate);
+        $previousCount = fn (Builder $q, string $column) => $existedBefore(clone $q, $column)->count() + $deletedSince(clone $q, $column)->count();
+
+        // previous = existing + deleted since
 
         $media = fn (MediaType $type) => Metadata::where('media_type', $type);
 
         $stats = [
-            'libraries' => [Category::query(), $createdBefore(Category::query())],
-            'folders' => [Series::whereNotNull('folder_id'), $existedBefore(Series::query(), 'folder_id')],
-            'videos' => [$media(MediaType::VIDEO)->whereNotNull('video_id'), $existedBefore($media(MediaType::VIDEO), 'video_id')],
-            'songs' => [$media(MediaType::AUDIO)->whereNotNull('video_id'), $existedBefore($media(MediaType::AUDIO), 'video_id')],
-            'users' => [User::query(), $createdBefore(User::query())],
-            'tags' => [Tag::query(), $createdBefore(Tag::query())],
-            'views' => [Record::query(), $createdBefore(Record::query())],
+            'libraries' => [Category::query(), $createdBefore(Category::query())->count()],
+            'folders' => [Series::whereNotNull('folder_id'), $previousCount(Series::query(), 'folder_id')],
+            'videos' => [$media(MediaType::VIDEO)->whereNotNull('video_id'), $previousCount($media(MediaType::VIDEO), 'video_id')],
+            'songs' => [$media(MediaType::AUDIO)->whereNotNull('video_id'), $previousCount($media(MediaType::AUDIO), 'video_id')],
+            'users' => [User::query(), $createdBefore(User::query())->count()],
+            'tags' => [Tag::query(), $createdBefore(Tag::query())->count()],
+            'views' => [Record::query(), $createdBefore(Record::query())->count()],
         ];
 
         return collect($stats)->map(function (array $queries, string $title) {
-            [$count, $prev] = [$queries[0]->count(), $queries[1]->count()];
+            [$count, $prev] = [$queries[0]->count(), $queries[1]];
 
             return [
                 'title' => $title,
