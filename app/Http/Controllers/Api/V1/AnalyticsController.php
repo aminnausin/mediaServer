@@ -37,6 +37,8 @@ class AnalyticsController extends Controller {
 
     private function generateStats(Carbon $startDate) {
         $createdBefore = fn (Builder $q) => $q->where('created_at', '<', $startDate);
+
+        // Old
         $existedBefore = fn (Builder $q, string $column) => $q
             ->whereNotNull($column)
             ->where(
@@ -54,7 +56,11 @@ class AnalyticsController extends Controller {
                     )
             );
 
-        $deletedSince = fn (Builder $q, string $column) => $q->whereNull($column)->where('updated_at', '>=', $startDate);
+        // New
+        $beforeStart = fn (Builder $q) => $q->whereRaw('COALESCE(created_at, updated_at) < ?', [$startDate]);
+        $existedBefore = fn (Builder $q, string $column) => $beforeStart($q->whereNotNull($column));
+
+        $deletedSince = fn (Builder $q, string $column) => $q->whereNull($column)->where('deleted_at', '>=', $startDate)->where('created_at', '<', $startDate);
         $previousCount = fn (Builder $q, string $column) => $existedBefore(clone $q, $column)->count() + $deletedSince(clone $q, $column)->count();
 
         // previous = existing + deleted since
