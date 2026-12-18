@@ -18,15 +18,16 @@ import { FormTextArea } from '@/components/cedar-ui/textarea';
 import { UseCreateTag } from '@/service/mutations';
 import { storeToRefs } from 'pinia';
 import { DatePicker } from '@/components/cedar-ui/date-picker';
+import { cn, toast } from '@aminnausin/cedar-ui';
 import { MediaType } from '@/types/types';
-import { toast } from '@aminnausin/cedar-ui';
 
 import ModalFormFooter from '@/components/forms/ModalFormFooter.vue';
 import ProIconsPhoto from '@/components/icons/ProIconsPhoto.vue';
+import IconClock from '@/components/icons/IconClock.vue';
 import mediaAPI from '@/service/mediaAPI.ts';
 import useForm from '@/composables/useForm';
 
-const { stateFolder, stateDirectory } = storeToRefs(useContentStore());
+const { stateVideo, stateFolder, stateDirectory } = storeToRefs(useContentStore());
 const { data: tagsQuery } = useGetAllTags();
 
 const createTag = UseCreateTag();
@@ -160,20 +161,7 @@ const fields = reactive<FormField[]>([
     },
 ]);
 
-const form = useForm<MetadataUpdateRequest>({
-    title: props.video?.title ?? props.video?.name,
-    description: props.video?.description ?? '',
-    lyrics: props.video?.metadata?.lyrics ?? '',
-    artist: props.video?.metadata?.artist ?? '',
-    album: props.video?.metadata?.album ?? '',
-    episode: props.video?.episode ?? null,
-    season: props.video?.season ?? null,
-    released_at: props.video?.released_at ?? '',
-    video_tags: props.video?.video_tags ?? [],
-    deleted_tags: [],
-    intro_start: props.video.intro_start ?? null,
-    intro_duration: props.video.intro_duration ?? null,
-});
+const form = useForm<MetadataUpdateRequest>(buildDefaultData());
 
 const handleSubmit = () => {
     form.submit(
@@ -222,6 +210,36 @@ const handleRemoveTag = (tag: VideoTagResource) => {
     if (tag.video_tag_id) form.fields['deleted_tags'] = [...form.fields['deleted_tags'], tag.video_tag_id];
 };
 
+const handleLoadCurrentTime = () => {
+    if (stateVideo.value.id !== props.video.id) return;
+
+    const player = document.querySelector<HTMLVideoElement>('#video-source');
+    if (player) {
+        form.fields['intro_start'] = Number(player.currentTime.toFixed(2));
+    }
+};
+
+const handleResetFields = () => {
+    form.fields = { ...form.fields, ...buildDefaultData() };
+};
+
+function buildDefaultData() {
+    return {
+        title: props.video?.title ?? props.video?.name,
+        description: props.video?.description ?? '',
+        lyrics: props.video?.metadata?.lyrics ?? '',
+        artist: props.video?.metadata?.artist ?? '',
+        album: props.video?.metadata?.album ?? '',
+        episode: props.video?.episode ?? null,
+        season: props.video?.season ?? null,
+        released_at: props.video?.released_at ?? '',
+        video_tags: props.video?.video_tags ?? [],
+        deleted_tags: [],
+        intro_start: props.video.intro_start ?? null,
+        intro_duration: props.video.intro_duration ?? null,
+    };
+}
+
 watch(tagsQuery, () => {
     if (tagsQuery.value?.data?.data) {
         allTags.value = tagsQuery.value.data.data; // Array of tag resources
@@ -232,7 +250,20 @@ watch(tagsQuery, () => {
 <template>
     <form class="flex flex-col flex-wrap gap-4 text-sm sm:flex-row sm:justify-between" @submit.prevent="handleSubmit">
         <div v-for="(field, index) in fields.filter((field) => !field.disabled)" :key="index" class="w-full" :class="field.class">
-            <FormLabel :for="field.name" :text="field.text" :subtext="field.subtext" class="capitalize" />
+            <span class="flex justify-between">
+                <FormLabel :for="field.name" :text="field.text" :subtext="field.subtext" class="capitalize" />
+                <ButtonBase
+                    v-if="field.name === 'intro_start' && stateVideo.id === video.id"
+                    type="button"
+                    variant="transparent"
+                    title="Set intro start to current timestamp"
+                    class="text-foreground-2 hover:text-foreground-0 xs:px-1 mt-auto -mb-0.5 h-lh shrink-0 gap-1 p-0 py-0 transition-colors"
+                    @click="handleLoadCurrentTime"
+                >
+                    <IconClock class="-mb-0.5 size-4" />
+                    use current
+                </ButtonBase>
+            </span>
 
             <FormTextArea v-if="field.type === 'textArea'" v-model="form.fields[field.name]" :field="field" />
             <DatePicker v-else-if="field.type === 'date'" v-model="useDateFieldModel(form, field.name).value" :field="field" :use-native-ui="false" />
@@ -263,6 +294,20 @@ watch(tagsQuery, () => {
                 Edit Images
             </ButtonBase>
             <ButtonForm variant="reset" :disabled="form.processing" @click="$emit('handleFinish')">Cancel</ButtonForm>
+            <ButtonForm
+                type="button"
+                variant="danger"
+                :disabled="form.processing"
+                :class="
+                    cn('transition-reveal h-9 overflow-hidden', {
+                        'xs:mx-0 xs:w-18 h-9 py-2 opacity-100': form.dirty,
+                        'xs:-mx-1 xs:mt-0 xs:h-9 xs:w-0 xs:px-0 xs:py-2 -mt-2 h-0 w-full py-0 opacity-0!': !form.dirty,
+                    })
+                "
+                @click="handleResetFields"
+            >
+                Reset
+            </ButtonForm>
             <ButtonForm variant="submit" :disabled="form.processing" @click="handleSubmit">Save</ButtonForm>
         </ModalFormFooter>
     </form>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef } from 'vue';
 import { getClientX, toFormattedDuration } from '@/service/util';
+import { useChapters } from '@/components/video/chapters/useChapters';
 import { throttle } from 'lodash-es';
 import { cn } from '@aminnausin/cedar-ui';
 
+import PlayerTimelineSegment from '@/components/video/timeline/PlayerTimelineSegment.vue';
 import PlayerTooltipTimeline from '@/components/video/PlayerTooltipTimeline.vue';
 
 const sliderStep = 0.01;
@@ -21,6 +23,8 @@ const props = defineProps<{
     videoButtonOffset: number;
     timeElapsedVerbose: string;
 }>();
+
+const { chapters } = useChapters();
 
 const progressTooltip = useTemplateRef('progress-tooltip');
 const progressContainer = useTemplateRef('progress-container');
@@ -115,7 +119,7 @@ defineExpose({ progressTooltip });
 </script>
 
 <template>
-    <!-- Heatmap and Timeline -->
+    <!-- Timeline -->
     <section class="relative flex h-8 min-h-8 w-full flex-1 flex-col-reverse rounded-full px-2">
         <PlayerTooltipTimeline
             ref="progress-tooltip"
@@ -147,6 +151,7 @@ defineExpose({ progressTooltip });
                         transform: `scaleX(calc(var(--scale-x) / 100))`,
                     }"
                 />
+
                 <div
                     class="progress"
                     :style="{
@@ -155,6 +160,15 @@ defineExpose({ progressTooltip });
                         '--thumb-width': thumbWidth,
                         transform: `scaleX(calc(var(--scale-x) / 100))`,
                     }"
+                />
+
+                <PlayerTimelineSegment
+                    v-for="chapter in chapters"
+                    :key="chapter.start"
+                    :start="chapter.start"
+                    :duration="chapter.duration"
+                    :current-time="(timeElapsed / 100) * timeDuration"
+                    :time-duration="timeDuration"
                 />
             </div>
 

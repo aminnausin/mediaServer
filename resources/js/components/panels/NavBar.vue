@@ -12,6 +12,7 @@ import { DropdownMenu } from '@/components/cedar-ui/dropdown-menu';
 import { useAuthStore } from '@/stores/AuthStore';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
+import { ButtonBase } from '@/components/cedar-ui/button';
 import { cn, drawer } from '@aminnausin/cedar-ui';
 
 import FolderDetailsSidebarDrawer from '@/components/drawers/FolderDetailsSidebarDrawer.vue';
@@ -152,11 +153,11 @@ watch(isDesktop, (now) => {
         <div id="user-options" class="group relative inline-block shrink-0" data-dropdown-toggle="user-dropdown">
             <DropdownMenu :dropdownOpen="showDropdown" @toggleDropdown="showDropdown = false" :drop-down-items="userData?.id ? dropdownItemsAuth : dropdownItems" class="mt-12">
                 <template #trigger>
-                    <button
+                    <ButtonBase
                         id="user-header"
-                        class="hover:text-primary dark:hover:text-primary-muted flex h-8 cursor-pointer items-center justify-center gap-2 rounded-md text-2xl capitalize"
-                        title="Toggle navigation menu"
                         type="button"
+                        title="Toggle navigation menu"
+                        class="hover:text-primary dark:hover:text-primary-muted flex h-8 cursor-pointer items-center justify-center gap-2 rounded-md p-0 text-2xl capitalize"
                         aria-haspopup="menu"
                         aria-controls="user-dropdown"
                         :aria-expanded="showDropdown ? 'true' : 'false'"
@@ -168,11 +169,11 @@ watch(isDesktop, (now) => {
 
                         <LazyImage
                             :wrapper-class="'size-fit'"
-                            class="ring-primary-active aspect-square size-7 rounded-full object-cover shadow-sm ring"
+                            class="ring-primary dark:ring-primary-active aspect-square size-7 rounded-full object-cover shadow-sm ring-[1.5px] dark:ring-2"
                             :src="userData?.avatar ?? '/storage/avatars/default.jpg'"
                             alt="profile"
                         />
-                    </button>
+                    </ButtonBase>
                 </template>
             </DropdownMenu>
         </div>
