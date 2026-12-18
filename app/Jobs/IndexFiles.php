@@ -198,14 +198,19 @@ class IndexFiles extends ManagedSubTask {
                 throw new BatchCancelledException;
             }
 
-            DB::transaction(function () use ($videoDeletions, $folderDeletions, $categoryDeletions, $categoryTransactions, $folderTransactions, $seriesTransactions, $videoTransactions, $metadataTransactions) {
+            $now = now();
+
+            DB::transaction(function () use ($videoDeletions, $folderDeletions, $categoryDeletions, $categoryTransactions, $folderTransactions, $seriesTransactions, $videoTransactions, $metadataTransactions, $now) {
+                Metadata::whereIn('video_id', $videoDeletions)->update(['deleted_at' => $now]);
+                Series::whereIn('folder_id', $folderDeletions)->update(['deleted_at' => $now]);
+
                 Video::destroy($videoDeletions);
                 Folder::destroy($folderDeletions);
                 Category::destroy($categoryDeletions);
 
                 Category::insert($categoryTransactions);
                 Folder::insert($folderTransactions);
-                Series::upsert($seriesTransactions, 'composite_id', ['folder_id', 'uuid']);
+                Series::upsert($seriesTransactions, 'composite_id', ['folder_id', 'uuid', 'deleted_at']);
                 Video::insert($videoTransactions);
                 Metadata::upsert($metadataTransactions, 'uuid', [
                     'video_id',
@@ -223,6 +228,7 @@ class IndexFiles extends ManagedSubTask {
                     'resolution_width',
                     'resolution_height',
                     'frame_rate',
+                    'deleted_at',
                     // Fills once
                     'raw_metadata',
                 ]);
@@ -369,7 +375,7 @@ class IndexFiles extends ManagedSubTask {
                     unset($stored[$key]);                                                               // remove from stored
                 } else {
                     $generated = ['id' => $currentID, 'name' => $name, 'path' => $key, 'category_id' => $categoryStructure[$category], 'action' => 'INSERT'];
-                    $series = ['folder_id' => $currentID, 'composite_id' => $key, 'uuid' => Str::uuid()];
+                    $series = ['folder_id' => $currentID, 'composite_id' => $key, 'uuid' => Str::uuid(), 'deleted_at' => null];
                     $current[$key] = ['id' => $currentID, 'last_scan' => -1];                                    // add to current
                     $changes[] = $generated;
                     $seriesChanges[] = $series;                                                  // add to new (insert)
@@ -632,6 +638,7 @@ class IndexFiles extends ManagedSubTask {
                 'resolution_height' => null,
                 'frame_rate' => null,
                 'raw_metadata' => json_encode($rawMetadata),
+                'deleted_at' => null,
             ];
             $current[$key] = $currentID;    // add to current
             $changes[] = $generated;        // add to new (insert)

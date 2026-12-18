@@ -53,6 +53,8 @@ class Series extends Model {
      *
      * primary_banner_id    -> int8 (fk) (nullable)
      * banner_updated_at    -> timestampTz (nullable)
+     *
+     * deleted_at    -> timestampTz (nullable)
      */
     protected $fillable = [
         'uuid',
@@ -79,6 +81,8 @@ class Series extends Model {
 
         'primary_banner_id',
         'banner_updated_at',
+
+        'deleted_at',
     ];
 
     protected $casts = [
@@ -89,6 +93,7 @@ class Series extends Model {
         'updated_at' => 'datetime',
 
         'edited_at' => 'datetime',
+        'deleted_at' => 'datetime',
 
         'poster_updated_at' => 'datetime',
         'banner_updated_at' => 'datetime',

@@ -71,6 +71,8 @@ class Metadata extends Model {
      * storyboard_scanned_at    -> timestamptz (nullable)
      * poster_scanned_at        -> timestamptz (nullable)
      * fonts_scanned_at         -> timestamptz (nullable)
+     *
+     * deleted_at    -> timestampTz (nullable)
      */
     protected $fillable = [
         // Id
@@ -120,6 +122,7 @@ class Metadata extends Model {
         'poster_scanned_at',
         'first_file_modified_at',
         'edited_at',
+        'deleted_at',
     ];
 
     protected $guarded = ['logical_composite_id'];
@@ -136,6 +139,7 @@ class Metadata extends Model {
         'poster_scanned_at' => 'datetime',
 
         'edited_at' => 'datetime',
+        'deleted_at' => 'datetime',
         'media_type' => MediaType::class,
 
         'intro_start' => 'float',
