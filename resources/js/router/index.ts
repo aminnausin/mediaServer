@@ -242,7 +242,7 @@ router.beforeEach(async (to, from, next) => {
     if (FLAGS.USE_NPROGRESS) nProgress.start();
 
     // If going to a route that isnt included in the list, set the page title to the route title
-    if (to?.name && !['logout', 'root', 'home', 'folder-details'].includes(to.name.toString())) {
+    if (to?.name && !['logout', 'root', 'home', 'folder-details', 'dashboard'].includes(to.name.toString())) {
         document.title = meta.title ?? toTitleCase(`${to.name?.toString()}`); // Update Page Title
     }
     // Block logged in users if the route is guest-only

@@ -8,6 +8,7 @@ import ProiconsLibrary from '~icons/proicons/library';
 import ProiconsGraph from '~icons/proicons/graph';
 import CircumServer from '~icons/circum/server';
 import LucideUsers from '~icons/lucide/users';
+import { toTitleCase } from '@/service/util';
 
 export function useDashboardTabs() {
     const { stateLibraryId } = storeToRefs(useDashboardStore());
@@ -56,7 +57,11 @@ export function useDashboardTabs() {
     watch(
         () => activeTab.value,
         (value) => {
-            if (value?.name !== 'libraries') stateLibraryId.value = -1;
+            if (!value?.name) return;
+            if (value.name !== 'libraries') {
+                stateLibraryId.value = -1;
+                document.title = toTitleCase(value.name);
+            }
         },
     );
 
