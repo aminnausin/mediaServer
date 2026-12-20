@@ -91,7 +91,7 @@ const { stateTasks, stateTaskStats, isLoadingTasks } = storeToRefs(useDashboardS
 };
 const { createEcho, disconnectEcho } = useAppStore();
 
-const liveUpdate = ref<any>(null);
+const liveUpdate = ref<{ unsubscribe: () => void }>();
 
 const queryClient = useQueryClient();
 const taskPopover = useTemplateRef('taskPopover');
@@ -203,8 +203,8 @@ onMounted(() => {
 
 onUnmounted(async () => {
     window.removeEventListener('resize', updateScreenSize);
-    if (liveUpdate.value) liveUpdate.value?.unsubscribe().then(() => disconnectEcho());
-    else disconnectEcho();
+    liveUpdate.value?.unsubscribe();
+    disconnectEcho();
 });
 </script>
 
