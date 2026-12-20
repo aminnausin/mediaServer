@@ -2,7 +2,17 @@
 
 use App\Http\Resources\Pulse\RequestsResource;
 use App\Http\Resources\Pulse\ScheduleResource;
+use App\Pulse\Resources\CacheResource;
+use App\Pulse\Resources\ExceptionsResource;
+use App\Pulse\Resources\QueueResource;
+use App\Pulse\Resources\ServersResource;
+use App\Pulse\Resources\SlowJobsResource;
+use App\Pulse\Resources\SlowOutgoingRequestsResource;
+use App\Pulse\Resources\SlowQueriesResource;
+use App\Pulse\Resources\SlowRequestsResource;
+use App\Pulse\Resources\UsageResource;
 use Laravel\Pulse\Http\Middleware\Authorize;
+use Robertogallea\PulseApi\Enum\PulseResourcesEnum;
 use Robertogallea\PulseApi\Services\PulseAPI;
 
 return [
@@ -73,15 +83,15 @@ return [
         // Add your custom resources
         'requests' => RequestsResource::class,
         'schedule' => ScheduleResource::class,
-        // PulseResourcesEnum::SERVERS->value => ServersResource::class,
-        // PulseResourcesEnum::USAGE->value => UsageResource::class,
-        // PulseResourcesEnum::QUEUES->value => QueueResource::class,
-        // PulseResourcesEnum::CACHE->value => CacheResource::class,
-        // PulseResourcesEnum::SLOW_QUERIES->value => SlowQueriesResource::class,
-        // PulseResourcesEnum::EXCEPTIONS->value => ExceptionsResource::class,
-        // PulseResourcesEnum::SLOW_REQUESTS->value => SlowRequestsResource::class,
-        // PulseResourcesEnum::SLOW_JOBS->value => SlowJobsResource::class,
-        // PulseResourcesEnum::SLOW_OUTGOING_REQUESTS->value => SlowOutgoingRequestsResource::class,
+        PulseResourcesEnum::SERVERS->value => ServersResource::class,
+        PulseResourcesEnum::USAGE->value => UsageResource::class,
+        PulseResourcesEnum::QUEUES->value => QueueResource::class,
+        PulseResourcesEnum::CACHE->value => CacheResource::class,
+        PulseResourcesEnum::SLOW_QUERIES->value => SlowQueriesResource::class,
+        PulseResourcesEnum::EXCEPTIONS->value => ExceptionsResource::class,
+        PulseResourcesEnum::SLOW_REQUESTS->value => SlowRequestsResource::class,
+        PulseResourcesEnum::SLOW_JOBS->value => SlowJobsResource::class,
+        PulseResourcesEnum::SLOW_OUTGOING_REQUESTS->value => SlowOutgoingRequestsResource::class,
     ]),
 
 ];
