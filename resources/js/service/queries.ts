@@ -1,13 +1,13 @@
 import type { CategoryResource, FolderResource, TaskResource, UserResource } from '@/types/resources';
 import type { AppManifest, TaskStatsResponse, WaitTimesResponse } from '@/types/types.ts';
+import type { MaybeRefOrGetter, Ref } from 'vue';
 import type { PulseResponse } from '@/types/pulseTypes';
 import type { Session } from '@/types/model';
-import type { Ref } from 'vue';
 
 import { getSiteAnalytics, getPulse, getUsers, getTasks, getTaskStats, getActiveSessions, getManifest, getTaskWaitTimes } from '@/service/siteAPI.ts';
+import { computed, toValue } from 'vue';
 import { getSessions } from '@/service/authAPI';
 import { useQuery } from '@tanstack/vue-query';
-import { computed } from 'vue';
 import { useAuth } from '@/composables/auth/useAuth';
 
 import mediaAPI, { getCategories, getFolders } from '@/service/mediaAPI.ts';
@@ -32,23 +32,25 @@ export const useVideoPlayback = (idRef: Ref<number, number>) => {
     });
 };
 
-export const useGetPulse = (req: { type?: string; period: Ref<string> }) => {
+export const useGetPulse = (period: MaybeRefOrGetter<string>) => {
     return useQuery<{ data: PulseResponse }>({
-        queryKey: ['pulse', req.period],
+        queryKey: computed(() => ['pulse', toValue(period)]),
         queryFn: async () => {
-            const { data: response } = await getPulse({ type: req.type, period: req.period.value });
+            const { data: response } = await getPulse(toValue(period));
             return response;
         },
+        staleTime: 10000,
     });
 };
 
-export const useGetSiteAnalytics = (period: Ref<string>) => {
+export const useGetSiteAnalytics = (period: MaybeRefOrGetter<string>) => {
     return useQuery({
-        queryKey: ['siteAnalytics', period],
+        queryKey: computed(() => ['siteAnalytics', toValue(period)]),
         queryFn: async () => {
-            const { data: response } = await getSiteAnalytics(period.value);
+            const { data: response } = await getSiteAnalytics(toValue(period));
             return response;
         },
+        staleTime: 10000,
     });
 };
 
