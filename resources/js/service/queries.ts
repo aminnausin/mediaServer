@@ -40,6 +40,7 @@ export const useGetPulse = (period: MaybeRefOrGetter<string>) => {
             return response;
         },
         staleTime: 10000,
+        retry: 1,
     });
 };
 
@@ -51,6 +52,7 @@ export const useGetSiteAnalytics = (period: MaybeRefOrGetter<string>) => {
             return response;
         },
         staleTime: 10000,
+        retry: 1,
     });
 };
 
