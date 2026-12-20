@@ -48,7 +48,7 @@ const serverKeys = computed(() => Object.keys(servers.value ?? {}));
             <div></div>
             <div class="text-foreground-2 text-left text-xs font-bold uppercase">Storage</div>
             <template v-for="[server, data] in Object.entries(servers)" :key="`${server}-indicator`" class="flex">
-                <div :class="['flex items-center', { 'py-2': serverKeys.length > 1 }]" :title="`${toTimeSpan(data.updated_at)}`">
+                <div :class="['flex items-center', { 'py-2': serverKeys.length > 1 }]" :title="toTimeSpan(data.updated_at, '')">
                     <div v-if="data?.recently_reported" class="mr-1 flex w-5 justify-center">
                         <div class="h-1 w-1 animate-pulse rounded-full bg-green-500"></div>
                     </div>
