@@ -12,9 +12,9 @@ export function getSiteAnalytics(period?: string) {
     return API.get(`/analytics${parsedPeriod}`);
 }
 
-export function getPulse(req?: { type?: string; period?: string }) {
-    const parsedPeriod = req?.period ? `?period=${req.period}` : '';
-    return API.get(`/pulse/${req?.type ?? ''}${parsedPeriod}`);
+export function getPulse(period?: string) {
+    const parsedPeriod = period ? `?period=${period}` : '';
+    return API.get(`/pulse${parsedPeriod}`);
 }
 
 export function getUsers() {

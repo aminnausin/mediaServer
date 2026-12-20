@@ -1,5 +1,6 @@
 import { useDashboardStore } from '@/stores/DashboardStore';
 import { createTabStore } from '@/stores/TabStore';
+import { toTitleCase } from '@/service/util';
 import { storeToRefs } from 'pinia';
 import { useAuth } from '@/composables/auth/useAuth';
 import { watch } from 'vue';
@@ -56,7 +57,11 @@ export function useDashboardTabs() {
     watch(
         () => activeTab.value,
         (value) => {
-            if (value?.name !== 'libraries') stateLibraryId.value = -1;
+            if (!value?.name) return;
+            if (value.name !== 'libraries') {
+                stateLibraryId.value = -1;
+                document.title = toTitleCase(value.name);
+            }
         },
     );
 

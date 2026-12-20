@@ -42,7 +42,7 @@ const validPeriods: { key: string; value: string }[] = [
 const taskPopover = useTemplateRef('taskPopover');
 const period = ref<string>('1_hour');
 
-const { data: rawPulseData, isLoading: pulseLoading } = useGetPulse({ period });
+const { data: rawPulseData, isLoading: pulseLoading } = useGetPulse(period);
 
 const { isAdmin } = useAuth();
 

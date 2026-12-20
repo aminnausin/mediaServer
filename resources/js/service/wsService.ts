@@ -44,7 +44,7 @@ export function subscribeToTask(taskId: number, options?: { onComplete?: (event:
     };
 }
 
-export function subscribeToDaskboardTasks() {
+export function subscribeToDaskboardTasks(): { unsubscribe: () => void } | undefined {
     if (window.Echo == null) return;
 
     window.Echo.private(`dashboard.tasks`).listen('TaskUpdated', (event: any) => {

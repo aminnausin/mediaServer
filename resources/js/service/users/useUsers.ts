@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/vue-query';
 
 export function useUserProfile(username: MaybeRefOrGetter<string>) {
     return useQuery<ProfileResource>({
-        queryKey: ['profileByName', toValue(username)],
+        queryKey: computed(() => ['profileByName', toValue(username)]),
         queryFn: async () => {
             const { data } = await getProfileByName(toValue(username));
             if (!data) {
@@ -22,7 +22,7 @@ export function useUserProfile(username: MaybeRefOrGetter<string>) {
 
 export function useUserProfileById(id: MaybeRefOrGetter<number>) {
     return useQuery<ProfileResource>({
-        queryKey: ['ProfileById', () => toValue(id)],
+        queryKey: computed(() => ['ProfileById', () => toValue(id)]),
         queryFn: async () => {
             const { data } = await getProfileById(toValue(id));
             if (!data) {
