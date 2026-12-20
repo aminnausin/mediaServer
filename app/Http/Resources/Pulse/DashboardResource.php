@@ -8,7 +8,7 @@ class DashboardResource extends PulseResource {
     public function toArray(Request $request): array {
         $resources = config('pulse-api.resources');
 
-        $result = $resources->mapWithKeys(function (string $resource) use ($request) {
+        $result = collect($resources)->mapWithKeys(function (string $resource, string $_) use ($request) {
             return (new $resource(null, $this->period))->toArray($request);
         });
 

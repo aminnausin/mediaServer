@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Carbon\CarbonInterval;
+use Livewire\Attributes\Url;
 
 trait HasPeriod {
     /**
@@ -10,6 +11,7 @@ trait HasPeriod {
      *
      * @var '1_hour'|'6_hours'|'24_hours'|'7_days'|string|null
      */
+    #[Url]
     public ?string $period = '1_hour';
 
     /**
