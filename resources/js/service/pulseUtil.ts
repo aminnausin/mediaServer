@@ -1,4 +1,4 @@
-export const validPeriods = ['1_hour', '6_hours', '24_hours', '7_days'];
+export const validPeriods = ['1_hour', '6_hours', '24_hours', '7_days', '30_days'];
 
 export function getMaxReading(readings: { [key: string]: { [key: string]: string | null } }, sampleRate: number = 10): number {
     // Flatten the nested object structure and convert values to numbers
