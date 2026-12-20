@@ -1,3 +1,5 @@
+export const validPeriods = ['1_hour', '6_hours', '24_hours', '7_days'];
+
 export function getMaxReading(readings: { [key: string]: { [key: string]: string | null } }, sampleRate: number = 10): number {
     // Flatten the nested object structure and convert values to numbers
     // const flattenedValues = Object.values(readings).flatMap((reading) => Object.values(reading));
