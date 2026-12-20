@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PlaybackController;
 use App\Http\Controllers\Api\V1\PlaybackProgressController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\Pulse\PulseController;
 use App\Http\Controllers\Api\V1\RecordController;
 use App\Http\Controllers\Api\V1\SeriesController;
 use App\Http\Controllers\Api\V1\Server\DiskUsageController;
@@ -44,15 +45,14 @@ use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
-use Robertogallea\PulseApi\Http\Controllers\DashboardController;
 
 //
 // ─── Pulse API (Protected) ──────────────────────────────────────────────────
 //
 
 Route::prefix('pulse')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('pulse.dashboard');
-    Route::get('/{type}', [DashboardController::class, 'show'])->name('pulse.resource');
+    Route::get('/', [PulseController::class, 'index'])->name('pulse.dashboard');
+    Route::get('/{type}', [PulseController::class, 'show'])->name('pulse.resource');
 })->middleware('auth');
 
 //
