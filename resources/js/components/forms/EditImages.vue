@@ -323,7 +323,7 @@ onUnmounted(() => {
             <TablerUpload class="group-hover:text-foreground-1 dark:text-foreground-3 dark:group-hover:text-foreground-1 mx-auto mb-2 size-6 transition" />
 
             <p class="text-foreground-1 dark:text-foreground-0 font-medium">{{ isMobile ? 'Tap' : 'Paste, drag, or click' }} to upload</p>
-            <p>jpg, jpeg, png, webp · Max 10 MB</p>
+            <p>jpg, jpeg, png, webp, gif · Max 10 MB</p>
 
             <div class="relative z-1 mx-auto mt-3 flex max-w-md flex-wrap gap-2 lg:max-w-xl" @click.stop>
                 <InputShell v-if="isMobile" :clamp-text="false">

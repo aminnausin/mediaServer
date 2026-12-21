@@ -27,7 +27,7 @@ return [
         'flac' => 'flac',
     ],
     'uploads' => [
-        'allowed_extensions' => ['jpeg', 'jpg', 'png', 'webp'],
+        'allowed_extensions' => ['jpeg', 'jpg', 'png', 'webp', 'gif'],
         'max_size_kb' => env('MAX_IMAGE_UPLOAD_SIZE_MB', 24) * 1024,
     ],
 ];

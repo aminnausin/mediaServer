@@ -233,6 +233,7 @@ class ImageService {
                 'image/jpeg' => 'jpg',
                 'image/png' => 'png',
                 'image/webp' => 'webp',
+                'image/gif' => 'gif',
                 default => throw new \InvalidArgumentException("Unsupported image format: {$file->getMimeType()}"),
             };
 
