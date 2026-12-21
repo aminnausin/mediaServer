@@ -20,6 +20,17 @@ class PulseDatabaseStorage extends DatabaseStorage {
     protected const LONG_RETENTION_DAYS = 30;
 
     /**
+     * The table to resolve a key_hash back to its key.
+     *
+     * Entries are only kept for 7 days, so longer intervals read the key from the aggregate rows instead.
+     */
+    protected function keyTable(CarbonInterval $interval): string {
+        return $interval->totalSeconds > CarbonInterval::days(7)->totalSeconds
+            ? 'pulse_aggregates'
+            : 'pulse_entries';
+    }
+
+    /**
      * The aggregate period to read for the given interval, in minutes.
      *
      * Intervals longer than the longest recorded period read that period's rows.
@@ -158,7 +169,7 @@ class PulseDatabaseStorage extends DatabaseStorage {
             ->select([
                 'key' => fn (Builder $query) => $query
                     ->select('key')
-                    ->from('pulse_aggregates', as: 'keys')
+                    ->from($this->keyTable($interval), as: 'keys')
                     ->whereColumn('keys.key_hash', 'aggregated.key_hash')
                     ->limit(1),
                 ...$aggregates,
@@ -266,7 +277,7 @@ class PulseDatabaseStorage extends DatabaseStorage {
             ->select([
                 'key' => fn (Builder $query) => $query
                     ->select('key')
-                    ->from('pulse_aggregates', as: 'keys')
+                    ->from($this->keyTable($interval), as: 'keys')
                     ->whereColumn('keys.key_hash', 'aggregated.key_hash')
                     ->limit(1),
                 ...$types,
