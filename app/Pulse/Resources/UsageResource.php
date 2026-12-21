@@ -9,10 +9,8 @@ use Laravel\Pulse\Facades\Pulse;
 use Laravel\Pulse\Recorders\SlowRequests;
 use Laravel\Pulse\Recorders\UserJobs;
 use Laravel\Pulse\Recorders\UserRequests;
-use Livewire\Attributes\Url;
 
 class UsageResource extends PulseResource {
-    #[Url]
     public string $usage = 'requests';
 
     public function toArray(Request $request): array {
@@ -33,7 +31,7 @@ class UsageResource extends PulseResource {
 
                 $users = Pulse::resolveUsers($counts->pluck('key'));
 
-                return $counts->map(fn ($row) => (object) [
+                return $counts->map(fn($row) => (object) [
                     'key' => $row->key,
                     'user' => $users->find($row->key),
                     'count' => (int) $row->count,
