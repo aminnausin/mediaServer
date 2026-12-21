@@ -4,6 +4,7 @@ import type { BreadCrumbItem } from '@/types/types';
 import { BreadCrumbs } from '@/components/cedar-ui/breadcrumbs';
 import { computed } from 'vue';
 
+import SettingsPlaybackPreferences from '@/components/settings/preferences/SettingsPlaybackPreferences.vue';
 import SettingsPlayerPreferences from '@/components/settings/preferences/SettingsPlayerPreferences.vue';
 
 import ProiconsSettings from '~icons/proicons/settings';
@@ -26,4 +27,5 @@ const breadCrumbs = computed(() => {
         <BreadCrumbs :bread-crumbs="breadCrumbs" />
     </section>
     <SettingsPlayerPreferences />
+    <SettingsPlaybackPreferences />
 </template>
