@@ -34,7 +34,7 @@ class ServersResource extends PulseResource {
                         'memory' => $graphs->get($slug)?->get('memory') ?? collect(),
                         'storage' => collect($values->storage),
                         'updated_at' => $updatedAt = CarbonImmutable::createFromTimestamp($system->timestamp),
-                        'recently_reported' => $updatedAt->isAfter(now()->subSeconds(30)),
+                        'recently_reported' => $updatedAt->isAfter(now()->subSeconds(120)),
                     ];
                 })
                 ->filter()
@@ -43,7 +43,6 @@ class ServersResource extends PulseResource {
 
         return [
             'servers' => [
-                // 'servers' => [],
                 'servers' => $servers,
                 'time' => $time,
                 'runAt' => $runAt,
