@@ -14,7 +14,7 @@ class ImageUpdateRules {
                 'required_if:mode,upload',
                 'file',
                 'image',
-                'mimes:' . implode(',', config('media.uploads.allowed_extensions', ['jpeg', 'jpg', 'png', 'webp'])),
+                'mimes:' . implode(',', config('media.uploads.allowed_extensions')),
                 'max:' . config('media.uploads.max_size_kb', 10240),
             ],
 
