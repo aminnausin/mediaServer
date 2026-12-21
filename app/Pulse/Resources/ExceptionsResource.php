@@ -22,7 +22,7 @@ class ExceptionsResource extends PulseResource {
                     'latest' => 'max',
                     default => 'count'
                 },
-            )->map(function ($row) {
+            )->filter(fn ($row) => $row->key !== null)->map(function ($row) {
                 [$class, $location] = json_decode($row->key, flags: JSON_THROW_ON_ERROR);
 
                 return (object) [
