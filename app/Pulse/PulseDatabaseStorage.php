@@ -158,7 +158,7 @@ class PulseDatabaseStorage extends DatabaseStorage {
             ->select([
                 'key' => fn (Builder $query) => $query
                     ->select('key')
-                    ->from('pulse_entries', as: 'keys')
+                    ->from('pulse_aggregates', as: 'keys')
                     ->whereColumn('keys.key_hash', 'aggregated.key_hash')
                     ->limit(1),
                 ...$aggregates,
@@ -266,7 +266,7 @@ class PulseDatabaseStorage extends DatabaseStorage {
             ->select([
                 'key' => fn (Builder $query) => $query
                     ->select('key')
-                    ->from('pulse_entries', as: 'keys')
+                    ->from('pulse_aggregates', as: 'keys')
                     ->whereColumn('keys.key_hash', 'aggregated.key_hash')
                     ->limit(1),
                 ...$types,
