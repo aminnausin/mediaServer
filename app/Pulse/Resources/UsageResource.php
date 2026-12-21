@@ -31,7 +31,7 @@ class UsageResource extends PulseResource {
 
                 $users = Pulse::resolveUsers($counts->pluck('key'));
 
-                return $counts->map(fn($row) => (object) [
+                return $counts->map(fn ($row) => (object) [
                     'key' => $row->key,
                     'user' => $users->find($row->key),
                     'count' => (int) $row->count,
