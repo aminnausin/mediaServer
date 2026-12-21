@@ -2,16 +2,16 @@
 
 namespace App\Http\Resources\Pulse;
 
+use App\Traits\HasPeriod;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
 use Laravel\Pulse\Facades\Pulse;
-use Laravel\Pulse\Livewire\Concerns\HasPeriod;
 use Laravel\Pulse\Livewire\Concerns\RemembersQueries;
 
 class PulseResource extends JsonResource {
     use HasPeriod, RemembersQueries;
 
-    public function __construct($resource, $period) {
+    public function __construct($resource, $period = null) {
         parent::__construct($resource);
         $this->period = $period;
     }

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Pulse\PulseDatabaseStorage;
 use App\Services\Hardware\HardwareDetectionService;
 use App\Services\Server\ServerConfigService;
 use Dedoc\Scramble\Scramble;
@@ -10,6 +11,7 @@ use GuzzleHttp\Client;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Pulse\Contracts\Storage;
 use Laravel\Pulse\Facades\Pulse;
 use Opcodes\LogViewer\Facades\LogViewer;
 
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider {
 
         $this->app->singleton(ServerConfigService::class);
         $this->app->singleton(HardwareDetectionService::class);
+        $this->app->singleton(Storage::class, PulseDatabaseStorage::class);
 
         Scramble::ignoreDefaultRoutes();
     }

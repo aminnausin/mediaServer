@@ -67,6 +67,10 @@ return [
             'connection' => env('PULSE_DB_CONNECTION'),
             'chunk' => env('PULSE_INGEST_CHUNK', 1000),
         ],
+
+        'trim' => [
+            'keep' => env('PULSE_STORAGE_TRIM_KEEP', '30 days'),
+        ],
     ],
 
     /*
@@ -87,7 +91,7 @@ return [
 
         'trim' => [
             'lottery' => [1, 1_000],
-            'keep' => env('PULSE_INGEST_TRIM_KEEP', '7 days'),
+            'keep' => env('PULSE_INGEST_TRIM_KEEP', '30 days'),
         ],
 
         'redis' => [

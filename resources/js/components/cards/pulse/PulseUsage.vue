@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PulseResponse } from '@/types/pulseTypes';
 
-import { format_number, periodForHumans } from '@/service/pulseUtil';
+import { format_number, periodForHumans, validPeriods } from '@/service/pulseUtil';
 import { computed, ref } from 'vue';
 import { InputSelect } from '@/components/cedar-ui/select';
 
@@ -21,8 +21,6 @@ const requestOptions = [
     { value: 'slow_requests', title: 'experiencing slow endpoints', key: 'slowRequestsCounts' },
     { value: 'jobs', title: 'dispatching jobs', key: 'jobsCounts' },
 ];
-
-const validPeriods = ['1_hour', '6_hours', '24_hours', '7_days'];
 
 const props = withDefaults(
     defineProps<{

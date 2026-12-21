@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PulseResponse } from '@/types/pulseTypes';
 
-import { format_number, periodForHumans, pulseFormatDate, getMaxReading } from '@/service/pulseUtil';
+import { format_number, periodForHumans, pulseFormatDate, getMaxReading, validPeriods } from '@/service/pulseUtil';
 import { computed } from 'vue';
 
 import PulseLineChart from '@/components/charts/PulseLineChart.vue';
@@ -9,8 +9,6 @@ import PulseNoResults from '@/components/pulse/PulseNoResults.vue';
 import DashboardCard from '@/components/cards/layout/DashboardCard.vue';
 import IconQueueList from '@/components/icons/IconQueueList.vue';
 import PulseScroll from '@/components/pulse/PulseScroll.vue';
-
-const validPeriods = ['1_hour', '6_hours', '24_hours', '7_days'];
 
 const props = withDefaults(
     defineProps<{
