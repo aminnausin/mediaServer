@@ -600,6 +600,7 @@ const initVideoPlayer = async (previousId: number) => {
 
     // start loading video based on resolved source before loading metadata
     const sourceReady = resolveSource();
+    const shouldAutoplay = isAutoPlay.value || route.query.autoplay === '1';
 
     isLooping.value = false;
     isEnded.value = false;
@@ -630,7 +631,7 @@ const initVideoPlayer = async (previousId: number) => {
         playerSubtitles.value.handleSubtitles(playerSubtitles.value.defaultSubtitleTrack); // Select default track on init if exists
     else playerSubtitles.value?.clearSubtitles(); // Otherwise clear
 
-    if (!isFullScreen.value && !isAutoPlay.value) {
+    if (!isFullScreen.value && !shouldAutoplay) {
         onPlayerPause();
         debouncedEndTime(); // Generate end time on video change
         return;
@@ -752,6 +753,12 @@ const onPlayerPlay = async (override = false, recordProgress = true) => {
 
         if (isMediaSession.value) navigator.mediaSession.playbackState = 'playing';
     } catch (error) {
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+            isLoading.value = false;
+            toast.warning('Press play to start', { description: 'Your browser blocked autoplay' });
+            return;
+        }
+
         if ((error instanceof DOMException && error.name === 'AbortError') || playRequestId !== latestPlayRequestId.value) {
             return;
         }
