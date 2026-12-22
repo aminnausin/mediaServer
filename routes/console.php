@@ -12,6 +12,11 @@ Schedule::job(new ScheduledPurgeStaleData)->monthly()->withoutOverlapping();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 Schedule::command('sanctum:prune-expired --hours=2')->daily();
 
+if (config('pulse.mode') === 'scheduled') {
+    Schedule::command('pulse:work --stop-when-empty')->everyMinute()->withoutOverlapping();
+    Schedule::command('pulse:check --once')->everyMinute();
+}
+
 if (app()->environment('demo')) {
     Schedule::command('demo:reset')->everyFifteenMinutes()->withoutOverlapping();
 }

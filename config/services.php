@@ -40,6 +40,7 @@ return [
         'site_id' => env('PLAUSIBLE_SITE_ID'),
         'token' => env('PLAUSIBLE_API_TOKEN'),
         'use_proxy' => env('PLAUSIBLE_USE_PROXY'),
+        'mode' => env('PLAUSIBLE_DISPATCH_MODE', 'queue'), // queue | after_response | concurrent
     ],
     'preview_generator' => [
         'override' => env('APP_ENV') === 'local',

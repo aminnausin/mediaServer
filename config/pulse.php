@@ -49,6 +49,8 @@ return [
 
     'enabled' => env('PULSE_ENABLED', true),
 
+    'mode' => env('PULSE_MODE', 'process'), // process|scheduled
+
     /*
     |--------------------------------------------------------------------------
     | Pulse Storage Driver
