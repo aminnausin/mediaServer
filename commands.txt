@@ -18,3 +18,6 @@ Fix broken merge to main
 
 Get-ChildItem Env:*
 powershell -NoProfile -Command "Get-ChildItem Env:*"
+
+fix pulse not working after package update
+php artisan optimize:clear
