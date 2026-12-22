@@ -22,7 +22,7 @@ class PlausibleProxyController extends Controller {
         $script = Cache::remember('plausible-script', now()->addHours(24), function () use ($scriptUrl) {
             $request = Http::when(
                 app()->environment('local'),
-                fn($request) => $request->withOptions(['verify' => false]),
+                fn ($request) => $request->withOptions(['verify' => false]),
             );
 
             $response = $request->get($scriptUrl);
@@ -60,7 +60,7 @@ class PlausibleProxyController extends Controller {
         match (config('services.plausible.mode', 'queue')) {
             'after_response' => AsyncPlausibleEvent::dispatchAfterResponse($body, $headers),
             'concurrent' => Octane::concurrently([
-                fn() => rescue(fn() => AsyncPlausibleEvent::dispatchSync($body, $headers)),
+                fn () => rescue(fn () => AsyncPlausibleEvent::dispatchSync($body, $headers)),
             ]),
             default => AsyncPlausibleEvent::dispatch($body, $headers),
         };
