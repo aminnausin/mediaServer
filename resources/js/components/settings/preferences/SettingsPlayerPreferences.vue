@@ -15,14 +15,13 @@ const { ambientMode, playbackHeatmap, usingPlayerModernUI, lightMode, showAutoSu
         <template #content>
             <SettingsHeader>
                 <h3 class="text-base font-medium">Player Settings</h3>
-                <p class="text-foreground-1">Also available directly in the player</p>
             </SettingsHeader>
             <div class="flex w-full flex-col gap-4 sm:max-w-xs">
                 <SettingsToggleRow
                     id="settings-player-ambient"
                     label="Ambient Mode"
-                    :description="lightMode ? 'Only active in dark mode.' : ''"
                     v-model="ambientMode"
+                    :description="lightMode ? 'Only active in dark mode.' : ''"
                     :disabled="lightMode"
                 />
                 <SettingsToggleRow id="settings-player-heatmap" label="Playback Heatmap" v-model="playbackHeatmap" />

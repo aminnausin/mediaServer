@@ -6,12 +6,12 @@ import { handleEditMediaImages, handleResetFonts, handleResetStoryboard, handleR
 import { formatFileSize, handleStorageURL, toFormattedDate, toPlural } from '@/service/util';
 import { computed, markRaw, toRef, useTemplateRef } from 'vue';
 import { getMediaDateDescription } from '@/service/media/mediaFormatter';
+import { RouterLink, useRouter } from 'vue-router';
 import { useContentStore } from '@/stores/ContentStore';
 import { useBreakpoints } from '@vueuse/core';
 import { useAuthStore } from '@/stores/AuthStore';
 import { storeToRefs } from 'pinia';
 import { useAppStore } from '@/stores/AppStore';
-import { RouterLink } from 'vue-router';
 import { HoverCard } from '@/components/cedar-ui/hover-card';
 import { MediaType } from '@/types/types';
 import { cn } from '@aminnausin/cedar-ui';
@@ -27,28 +27,28 @@ import ProiconsCheckmark from '~icons/proicons/checkmark';
 import ProiconsComment from '~icons/proicons/comment';
 import ProiconsPhoto from '~icons/proicons/photo';
 import IconCaptions from '@/components/icons/IconCaptions.vue';
-import ProiconsPlay from '~icons/proicons/play';
+import IconNewTab from '@/components/icons/IconNewTab.vue';
+import IconReplay from '@/components/icons/IconReplay.vue';
 import IconShare from '@/components/icons/IconShare.vue';
 import IconEdit from '@/components/icons/IconEdit.vue';
+import IconPlay from '@/components/icons/IconPlay.vue';
 
 const emit = defineEmits(['clickAction', 'otherAction']);
 
-const preview = useTemplateRef('preview');
-
+const { continueAudioPlayback, continueVideoPlayback } = storeToRefs(useAppStore());
 const { stateFolder, stateDirectory } = storeToRefs(useContentStore());
 const { data: videoData, currentID } = defineProps<{ data: VideoResource; index: number; currentID: any }>();
 const { isAuthenticated } = storeToRefs(useAuthStore());
 const { setContextMenu } = useAppStore();
-
 const { title, views } = useMetaData(toRef(() => videoData));
+
+const preview = useTemplateRef('preview');
+const router = useRouter();
 
 const breakpoints = useBreakpoints({ smm: 480 });
 const isSmallScreen = breakpoints.smallerOrEqual('smm');
 
-const isAudio = computed(() => {
-    return videoData.metadata?.media_type === MediaType.AUDIO;
-});
-
+const isAudio = computed(() => videoData.metadata?.media_type === MediaType.AUDIO);
 const posterUrl = computed(() => {
     const url = videoData.metadata?.poster_image?.path;
     const audioFallback = stateFolder.value.series?.poster_image?.path ?? handleStorageURL(stateFolder.value.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp';
@@ -56,7 +56,12 @@ const posterUrl = computed(() => {
     return isAudio.value ? (url ?? audioFallback) : url;
 });
 
-const resumeOffset = computed(() => (videoData.progress_offset && videoData.progress_percentage < 95 && !isAudio.value ? `&t=${videoData.progress_offset}` : ''));
+const resumeOffset = computed(() => (videoData.progress_offset && videoData.progress_percentage < 95 ? `&t=${videoData.progress_offset}` : ''));
+const autoResume = computed(() => (isAudio.value ? continueAudioPlayback.value : continueVideoPlayback.value));
+const baseUrl = computed(() => `/${stateDirectory.value.name}/${stateFolder.value.name}?video=${videoData.id}`);
+const cardUrl = computed(() => encodeURI(baseUrl.value + (autoResume.value ? resumeOffset.value : '')));
+
+const dateInformation = computed(() => getMediaDateDescription(videoData));
 
 const contextMenuItems = computed<ContextMenuItem[]>(() => [
     {
@@ -74,9 +79,22 @@ const contextMenuItems = computed<ContextMenuItem[]>(() => [
             emit('otherAction', videoData?.id, 'share');
         },
     },
+    { divider: true, hidden: currentID === videoData.id || !resumeOffset.value },
+    {
+        text: `Resume ${isAudio.value ? ' Listening' : 'Playback'}`,
+        icon: markRaw(IconPlay),
+        hidden: currentID === videoData.id || !resumeOffset.value || autoResume.value, // hidden if is already current video, or there is no resume offset anyway or auto resume is on
+        action: () => router.push(encodeURI(baseUrl.value + resumeOffset.value + '&autoplay=1')),
+    },
+    {
+        text: `Play From Start`,
+        icon: markRaw(IconReplay),
+        hidden: currentID === videoData.id || !resumeOffset.value || !autoResume.value, // hidden if is already current video, or there is no resume offset anyway or auto resume is off already
+        action: () => router.push(encodeURI(baseUrl.value + '&autoplay=1')),
+    },
     {
         text: 'Open in New Tab',
-        icon: ProiconsPlay,
+        icon: markRaw(IconNewTab),
         action: () => {
             if (videoData?.id) window.open(`/${stateDirectory.value.name}/${stateFolder.value.name}?video=${videoData.id}`, '_blank');
             else window.open(`/${stateDirectory.value.name}/${stateFolder.value.name}`, '_blank');
@@ -84,37 +102,35 @@ const contextMenuItems = computed<ContextMenuItem[]>(() => [
     },
     { divider: true, hidden: !isAuthenticated.value },
     {
-        icon: ProiconsPhoto,
+        icon: markRaw(ProiconsPhoto),
         text: 'Edit Images',
         action: () => handleEditMediaImages(videoData, stateDirectory.value.id),
         hidden: !isAuthenticated.value,
     },
     {
-        icon: ProiconsPhoto,
+        icon: markRaw(ProiconsPhoto),
         text: (videoData.storyboard ? 'Reset' : 'Build') + ' Storyboard',
         hidden: !isAuthenticated.value || videoData.metadata?.media_type === 1,
         action: () => handleResetStoryboard(videoData.id, videoData.metadata?.id),
     },
     {
-        icon: IconCaptions,
+        icon: markRaw(IconCaptions),
         text: 'Reset Subtitles',
         hidden: videoData.metadata?.media_type === 1 || !isAuthenticated.value,
         action: () => handleResetSubtitles(videoData.metadata?.id),
     },
     {
-        icon: ProiconsTextFontSize,
+        icon: markRaw(ProiconsTextFontSize),
         text: `${videoData.fonts?.length || videoData.metadata?.fonts_scanned_at ? 'Reset' : 'Build'} Fonts`,
         hidden: videoData.metadata?.media_type === 1 || !isAuthenticated.value || videoData.subtitles.length === 0,
         action: () => handleResetFonts(videoData.id, videoData.metadata?.id),
     },
 ]);
-
-const dateInformation = computed(() => getMediaDateDescription(videoData));
 </script>
 
 <template>
     <RouterLink
-        :to="encodeURI(`/${stateDirectory.name}/${stateFolder.name}?video=${videoData.id}${resumeOffset}`)"
+        :to="cardUrl"
         :class="
             cn(
                 'dark:hover:bg-primary-active/70 dark:bg-primary-dark-800/70 dark:odd:bg-primary-dark-600 hover:bg-primary/5 bg-neutral-50 odd:bg-neutral-100',

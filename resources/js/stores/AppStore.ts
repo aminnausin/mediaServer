@@ -89,6 +89,9 @@ export const useAppStore = defineStore('App', () => {
 
     const useEmbeddedFonts = usePersisted('useEmbeddedFonts', false);
 
+    const continueVideoPlayback = usePersisted('continueVideoPlayback', true);
+    const continueAudioPlayback = usePersisted('continueAudioPlayback', false);
+
     //#endregion
 
     function toggleDarkMode() {
@@ -195,6 +198,9 @@ export const useAppStore = defineStore('App', () => {
         preferredAudioLanguage.init();
 
         useEmbeddedFonts.init();
+
+        continueVideoPlayback.init();
+        continueAudioPlayback.init();
     };
 
     watch(lightMode, toggleDarkMode, { immediate: false });
@@ -218,6 +224,9 @@ export const useAppStore = defineStore('App', () => {
 
     watch(useEmbeddedFonts.state, useEmbeddedFonts.persist);
 
+    watch(continueVideoPlayback.state, continueVideoPlayback.persist);
+    watch(continueAudioPlayback.state, continueAudioPlayback.persist);
+
     //#endregion
 
     return {
@@ -235,6 +244,8 @@ export const useAppStore = defineStore('App', () => {
         useAmLyrics: useAmLyrics.state,
         useLocalFiles: useLocalFiles.state,
         useEmbeddedFonts: useEmbeddedFonts.state,
+        continueVideoPlayback: continueVideoPlayback.state,
+        continueAudioPlayback: continueAudioPlayback.state,
         initBrowserState,
 
         // Local State
