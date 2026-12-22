@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Laravel\Octane\Facades\Octane;
 
 class PlausibleProxyController extends Controller {
     const EVENT_CONTENT_TYPE = 'application/json';
@@ -21,7 +22,7 @@ class PlausibleProxyController extends Controller {
         $script = Cache::remember('plausible-script', now()->addHours(24), function () use ($scriptUrl) {
             $request = Http::when(
                 app()->environment('local'),
-                fn ($request) => $request->withOptions(['verify' => false]),
+                fn($request) => $request->withOptions(['verify' => false]),
             );
 
             $response = $request->get($scriptUrl);
@@ -49,15 +50,20 @@ class PlausibleProxyController extends Controller {
             abort(413);
         }
 
-        // If I move to Octane, this can be done concurrently like in other backends instead of using the queue
-        AsyncPlausibleEvent::dispatch(
-            body: $request->getContent(),
-            headers: [
-                'User-Agent' => $request->userAgent(),
-                'X-Forwarded-For' => $request->ip(),
-                'Content-Type' => 'application/json',
-            ],
-        );
+        $body = $request->getContent();
+        $headers = [
+            'User-Agent' => $request->userAgent(),
+            'X-Forwarded-For' => $request->ip(),
+            'Content-Type' => 'application/json',
+        ];
+
+        match (config('services.plausible.mode', 'queue')) {
+            'after_response' => AsyncPlausibleEvent::dispatchAfterResponse($body, $headers),
+            'concurrent' => Octane::concurrently([
+                fn() => rescue(fn() => AsyncPlausibleEvent::dispatchSync($body, $headers)),
+            ]),
+            default => AsyncPlausibleEvent::dispatch($body, $headers),
+        };
 
         return response('ok', 202, ['Content-Type' => self::EVENT_CONTENT_TYPE]);
     }
