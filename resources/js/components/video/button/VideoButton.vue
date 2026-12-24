@@ -42,7 +42,7 @@ const tooltipToggle = (event: MouseEvent, state: boolean = true) => {
 };
 
 const buttonStyle = computed(() => {
-    const classes = ['text-white/80 transition-colors ease-in hover:text-white cursor-pointer'];
+    const classes = ['inline-flex items-center justify-center text-white/80 transition-colors ease-in hover:text-white cursor-pointer', 'focus-visible:outline-2'];
     if (props.useBackground) return cn(classes, 'rounded-full hover:bg-white/10 p-1');
     return classes;
 });
@@ -74,6 +74,8 @@ watch(
         :class="cn(buttonStyle, { relative: useTooltip }, props.class)"
         @mouseenter="tooltipToggle"
         @mouseleave="(e: MouseEvent) => tooltipToggle(e, false)"
+        @focusin="tooltipToggle"
+        @focusout="(e: MouseEvent) => tooltipToggle(e, false)"
         v-bind="wrapperProps"
     >
         <VideoTooltipBase
@@ -85,6 +87,7 @@ watch(
             :tooltip-arrow="tooltipArrow"
             :vertical-offset="verticalOffset"
             :target-element="targetElement"
+            :style="'pointer-events-none'"
         />
 
         <slot name="icon">

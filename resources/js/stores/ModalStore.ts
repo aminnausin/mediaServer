@@ -4,6 +4,8 @@ import { shallowRef, ref, reactive } from 'vue';
 import { defineStore } from 'pinia';
 
 export const useModalStore = defineStore('Modal', () => {
+    const hostTarget = shallowRef<HTMLElement | null>(null);
+
     const isAnimating = ref(false);
     const isOpen = ref(false);
 
@@ -50,5 +52,6 @@ export const useModalStore = defineStore('Modal', () => {
         open,
         close,
         getProps,
+        hostTarget,
     };
 });

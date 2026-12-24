@@ -14,9 +14,9 @@ import { ToastController } from '@/components/cedar-ui/toast';
 import { useContentStore } from '@/stores/ContentStore';
 import { debounce, round } from 'lodash-es';
 import { useTranscript } from '@/components/video/transcript/useTranscript';
+import { useModalStore } from '@/stores/ModalStore';
 import { useAuthStore } from '@/stores/AuthStore';
 import { ContextMenu } from '@/components/cedar-ui/context-menu';
-import { GlobalModal } from '@/components/cedar-ui/modal';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
 import { getMediaUrl } from '@/service/api';
@@ -149,6 +149,8 @@ const { createRecord } = useRecord();
 const { stateVideo, stateFolder, nextVideoURL, previousVideoURL } = storeToRefs(useContentStore());
 const { userData } = storeToRefs(useAuthStore());
 
+const modalStore = useModalStore();
+
 // API Cache
 const progressCache = ref<{ metadata_id: number; progress: number }[]>([]);
 const metadataId = ref<number>(Number.NaN);
@@ -165,9 +167,7 @@ const { startInterval: startProgressInterval, stopInterval: stopProgressInterval
 );
 
 // V-models for inputs
-const timeDuration = computed(() => {
-    return stateVideo.value?.metadata?.duration ?? 1;
-});
+const timeDuration = computed(() => stateVideo.value?.metadata?.duration ?? 1);
 const timeElapsed = ref(0); // Out of 100
 const timeSeeking = ref('');
 const timeSeekLeft = ref(0);
@@ -303,6 +303,8 @@ const playerLyrics = useTemplateRef('player-lyrics');
 const playerSubtitles = useTemplateRef('player-subtitles');
 const playerAudioTracks = useTemplateRef('player-audio-tracks');
 const playerSpectrograph = useTemplateRef('player-spectrograph');
+
+const playerModal = useTemplateRef<HTMLElement>('player-modal');
 
 const progressTooltip = computed(() => timeline.value?.progressTooltip);
 
@@ -1467,6 +1469,8 @@ watch(
     { immediate: false },
 );
 
+watch(isNormalView, (isNormal) => (modalStore.hostTarget = isNormal ? null : playerModal.value), { flush: 'post' });
+
 onMounted(async () => {
     if (document.pictureInPictureElement) await document.exitPictureInPicture().catch(console.error);
     handleLoadSavedVolume();
@@ -1489,6 +1493,7 @@ onBeforeUnmount(() => {
 
     unregisterTranscriptContext();
 
+    modalStore.hostTarget = null;
     isShowingTranscript.value = false;
 
     if (unSub) unSub();
@@ -2132,7 +2137,7 @@ defineExpose({
         </div>
 
         <div class="dark pointer-events-none absolute inset-0 size-full text-white" v-show="isFullScreen || isTheatreView">
-            <GlobalModal :teleport-disabled="true" v-if="isFullScreen || isTheatreView" />
+            <div ref="player-modal"></div>
             <ToastController :teleport-disabled="true" :position="'bottom-left'" v-if="isFullScreen || isTheatreView" />
             <ContextMenu
                 ref="context-menu"
