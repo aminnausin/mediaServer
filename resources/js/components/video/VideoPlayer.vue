@@ -1738,8 +1738,8 @@ defineExpose({
             </div>
         </div>
 
-        <!-- Overlay Controls and Notifications Z-8 (Skip Intro, Timeline) -->
-        <div style="z-index: 8" class="ui-layer inset-0 flex">
+        <!-- Notifications Z-7 (Skip Intro) -->
+        <div style="z-index: 7" class="ui-layer inset-0 flex">
             <!-- Overlay controls  -->
             <div :class="['absolute bottom-18 xl:bottom-23', isNormalView ? 'left-2' : 'left-4', '-ms-1 flex h-fit max-h-28 max-w-42 flex-col-reverse gap-1 overflow-clip p-1']">
                 <!-- Skip Intro (Z-7) -->
@@ -1752,7 +1752,10 @@ defineExpose({
                     :is-normal-view="isNormalView"
                 />
             </div>
+        </div>
 
+        <!-- Overlay Controls Z-8 (Timeline) -->
+        <div style="z-index: 8" class="ui-layer inset-0 flex">
             <!-- Controls (Z-8) -->
             <div
                 v-cloak
