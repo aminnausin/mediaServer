@@ -1621,7 +1621,13 @@ defineExpose({
             <h2 v-show="isShowingControls && (isFullScreen || isTheatreView)" :class="'pointer-events-auto line-clamp-1 text-xl drop-shadow-md transition-colors'">
                 {{ stateVideo.title }}
             </h2>
-            <span class="pointer-events-auto ml-auto flex h-5 max-w-2/5 shrink-0 flex-wrap items-center justify-end gap-1 overflow-y-hidden" id="player-toolbar"></span>
+            <span
+                :class="[
+                    'pointer-events-auto ml-auto flex h-5 max-w-2/5 shrink-0 flex-wrap items-center justify-end gap-1 overflow-y-hidden transition-opacity duration-200',
+                    { 'opacity-30': !isShowingControls },
+                ]"
+                id="player-toolbar"
+            ></span>
         </div>
 
         <!-- OSD Z-9 -->
@@ -1907,7 +1913,7 @@ defineExpose({
                             <section :class="['group -mr-0.5 flex h-full items-center rounded-full p-1 hover:bg-white/10', { 'sm:mr-0': isNormalView }]" @wheel.prevent>
                                 <VideoButton
                                     :title="keyBinds.mute"
-                                    class="duration-150 ease-out"
+                                    class="rounded-full duration-150 ease-out"
                                     @click="handleMute"
                                     @wheel.prevent="handleVolumeWheel"
                                     :use-tooltip="true"
