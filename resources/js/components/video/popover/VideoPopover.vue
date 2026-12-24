@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch, type ComponentPublicInstance } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
+
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { OnClickOutside } from '@vueuse/components';
 import { UseFocusTrap } from '@vueuse/integrations/useFocusTrap/component';
 import { cn } from '@aminnausin/cedar-ui';
@@ -31,24 +33,10 @@ const props = withDefaults(
 const popoverOpen = ref(false);
 const popoverPosition = ref<'top' | 'bottom'>(props.forcePopoverPosition ?? 'top');
 const popoverAdjustment = ref('');
-const popoverHeight = ref(0);
 
 const popover = useTemplateRef('popover');
 const popoverButton = useTemplateRef<ComponentPublicInstance>('popoverButton');
 const popoverArrowRef = useTemplateRef('popoverArrowRef');
-
-const resizeTimeout = ref<null | number>(null);
-
-async function popoverHeightCalculate() {
-    if (!popover.value) return;
-    popover.value.$el.classList.add('invisible');
-    popoverOpen.value = true;
-
-    await nextTick();
-    popoverHeight.value = popover.value.$el.offsetHeight;
-    popoverOpen.value = false;
-    popover.value.$el.classList.remove('invisible');
-}
 
 const adjustPopoverPosition = () => {
     if (!popover.value || !popoverButton.value) return;
@@ -96,18 +84,6 @@ watch(
         }
     },
 );
-
-onMounted(() => {
-    globalThis.setTimeout(function () {
-        void popoverHeightCalculate();
-    }, 100);
-});
-
-onUnmounted(() => {
-    if (resizeTimeout.value) {
-        clearTimeout(resizeTimeout.value);
-    }
-});
 </script>
 <template>
     <VideoButton
