@@ -17,7 +17,6 @@ import { useTranscript } from '@/components/video/transcript/useTranscript';
 import { useModalStore } from '@/stores/ModalStore';
 import { useAuthStore } from '@/stores/AuthStore';
 import { ContextMenu } from '@/components/cedar-ui/context-menu';
-import { GlobalModal } from '@/components/cedar-ui/modal';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
 import { getMediaUrl } from '@/service/api';
