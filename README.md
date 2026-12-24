@@ -198,7 +198,7 @@ See [ROADMAP.md](./doc/ROADMAP.md) for planned features, ongoing improvements, a
 > [!NOTE]  
 > The demo is running the latest beta image with static media. User accounts and edits are reset automatically every 15 minutes.
 
-[![Current Beta](https://img.shields.io/github/v/release/aminnausin/mediaserver?include_prereleases&display_name=tag&label=latest%20beta)](https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Atrue&expanded=true)
+[![Current Beta](https://img.shields.io/github/v/tag/aminnausin/mediaserver?include_prereleases&filter=*-beta*&display_name=tag&label=latest%20beta)](https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Atrue&expanded=true)
 
 - 🚀 [Live Demo](https://demo.mediaserver.nausin.me)
 - 📦 [Docker Image](https://hub.docker.com/r/aminnausin/mediaserver)
