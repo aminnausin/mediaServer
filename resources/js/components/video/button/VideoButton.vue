@@ -74,6 +74,8 @@ watch(
         :class="cn(buttonStyle, { relative: useTooltip }, props.class)"
         @mouseenter="tooltipToggle"
         @mouseleave="(e: MouseEvent) => tooltipToggle(e, false)"
+        @focusin="tooltipToggle"
+        @focusout="(e: MouseEvent) => tooltipToggle(e, false)"
         v-bind="wrapperProps"
     >
         <VideoTooltipBase
@@ -85,6 +87,7 @@ watch(
             :tooltip-arrow="tooltipArrow"
             :vertical-offset="verticalOffset"
             :target-element="targetElement"
+            :style="'pointer-events-none'"
         />
 
         <slot name="icon">
