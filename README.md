@@ -21,7 +21,7 @@ MediaServer
     <img src="https://sonarcloud.io/api/project_badges/measure?project=aminnausin_mediaServer&metric=code_smells" alt="Code Smells">
     <img src="https://sonarcloud.io/api/project_badges/measure?project=aminnausin_mediaServer&metric=reliability_rating" alt="Reliability Rating">
     <a href="https://demo.mediaserver.nausin.me"><img src="https://img.shields.io/website?url=https%3A%2F%2Fdemo.mediaserver.nausin.me&up_color=0DA60D&down_color=F9322C&label=demo&link=https%3A%2F%2Fdemo.mediaserver.nausin.me&logo=digitalocean&logoColor=white" alt="Demo Status"></a>
-    <a href="https://github.com/aminnausin/mediaServer/releases"><img src="https://img.shields.io/github/v/release/aminnausin/mediaserver?logo=github&label=latest" alt="Latest Version"></a>
+    <a href="https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Afalse&expanded=true"><img src="https://img.shields.io/github/v/release/aminnausin/mediaserver?logo=github&label=latest" alt="Latest Version"></a>
 
 </p>
 
@@ -198,7 +198,7 @@ See [ROADMAP.md](./doc/ROADMAP.md) for planned features, ongoing improvements, a
 > [!NOTE]  
 > The demo is running the latest beta image with static media. User accounts and edits are reset automatically every 15 minutes.
 
-[![Current Beta](https://img.shields.io/github/v/release/aminnausin/mediaserver?include_prereleases&display_name=tag&label=latest%20beta)](https://github.com/aminnausin/mediaServer/releases)
+[![Current Beta](https://img.shields.io/github/v/release/aminnausin/mediaserver?include_prereleases&display_name=tag&label=latest%20beta)](https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Atrue&expanded=true)
 
 - 🚀 [Live Demo](https://demo.mediaserver.nausin.me)
 - 📦 [Docker Image](https://hub.docker.com/r/aminnausin/mediaserver)
@@ -372,8 +372,8 @@ Below are screenshots of the current webpage on Desktop and Android.
 
 ## Getting Started
 
-[![Latest Release](https://img.shields.io/github/v/release/aminnausin/mediaserver?logo=github&label=latest)](https://github.com/aminnausin/mediaServer/releases)
-[![Latest Beta](https://img.shields.io/github/v/tag/aminnausin/mediaserver?include_prereleases&logo=github&label=latest%20beta)](https://github.com/aminnausin/mediaServer/tags)
+[![Latest Release](https://img.shields.io/github/v/release/aminnausin/mediaserver?logo=github&label=latest%20release)](https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Afalse&expanded=true)
+[![Latest Beta](https://img.shields.io/github/v/tag/aminnausin/mediaserver?include_prereleases&logo=github&label=latest%20beta)](https://github.com/aminnausin/mediaServer/releases?q=prerelease%3Atrue&expanded=true)
 
 MediaServer can be run via Docker (recommended) or directly with PHP.
 
