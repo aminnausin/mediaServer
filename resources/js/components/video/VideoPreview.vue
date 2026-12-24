@@ -255,7 +255,7 @@ defineExpose({ hovered });
                     {{ activeCue && hovered ? timestamp : toFormattedDuration(data.duration, false, 'digital') }}
                 </p>
             </VideoControlWrapper>
-            <div :class="cn('h-1 w-full bg-white/20 opacity-0 transition-opacity duration-150', { 'opacity-100': activeCue && hovered })">
+            <div :class="cn('h-1 w-full bg-white/20 opacity-0 duration-150', { 'opacity-100': activeCue && hovered }, { '-mt-0.5 h-1.5': dataActive })">
                 <div class="h-full bg-white" :style="{ width: `${(hoverProgress / data.duration) * 100}%` }" />
             </div>
         </div>
