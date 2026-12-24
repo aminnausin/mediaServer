@@ -2,7 +2,7 @@ import { useContentStore } from '@/stores/ContentStore';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 
-type Chapter = { start: number; duration?: number; end?: number; name: string };
+type Chapter = { start: number; end: number; name: string };
 
 const USE_DEFAULT_OUTRO = false;
 
@@ -10,25 +10,24 @@ export function useChapters() {
     const { stateVideo, stateFolder } = storeToRefs(useContentStore());
 
     const chapters = computed<Chapter[]>(() => {
-        const result: (Chapter | null)[] = [
-            stateVideo.value.intro_start != null
-                ? {
-                      start: stateVideo.value.intro_start,
-                      duration: stateVideo.value.intro_duration ?? stateFolder.value.series?.avg_intro_duration,
-                      name: 'intro',
-                  }
-                : null,
-            USE_DEFAULT_OUTRO && stateVideo.value.duration
-                ? {
-                      start: Math.min(1460, stateVideo.value.duration - 90),
-                      duration: 90,
-                      name: 'outro',
-                  }
-                : null,
-        ];
+        const result: Chapter[] = [];
 
-        return result.filter((s): s is Chapter => s !== null);
+        const { intro_start, intro_duration, duration } = stateVideo.value;
+        const introLength = intro_duration ?? stateFolder.value.series?.avg_intro_duration;
+
+        if (intro_start != null && introLength) {
+            result.push({ start: intro_start, end: intro_start + introLength, name: 'intro' });
+        }
+
+        if (USE_DEFAULT_OUTRO && duration) {
+            const start = Math.min(1460, duration - 90);
+            result.push({ start, end: start + 90, name: 'outro' });
+        }
+
+        return result;
     });
 
-    return { chapters };
+    const chapterAt = (time: number) => chapters.value.find((c) => time >= c.start && time < c.end) ?? null;
+
+    return { chapters, chapterAt };
 }
