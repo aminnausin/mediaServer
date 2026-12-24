@@ -175,6 +175,7 @@ const timeSeekRight = ref(0);
 const currentVolume = ref(0.5);
 const cachedVolume = ref(0.5);
 const currentSpeed = ref(1);
+const timeElapsedSeconds = computed(() => (timeElapsed.value / 100) * timeDuration.value);
 
 //#region Player State
 const shouldUpdateUI = computed(() => (isShowingControls.value || isShowingStats.value) && !isScrubbing.value && !isLoading.value);
@@ -233,10 +234,10 @@ const videoButtonOffset = computed(() => {
 });
 
 const timeStrings = computed(() => {
-    const timeElapsedVerbose = toFormattedDuration((timeElapsed.value / 100) * timeDuration.value, false, 'verbose') ?? 'Unknown';
+    const timeElapsedVerbose = toFormattedDuration(timeElapsedSeconds.value, false, 'verbose') ?? 'Unknown';
     const timeDurationVerbose = toFormattedDuration(timeDuration.value, false, 'verbose') ?? 'Unknown';
     return {
-        timeElapsed: toFormattedDuration((timeElapsed.value / 100) * timeDuration.value, true, 'digital') ?? '00:00',
+        timeElapsed: toFormattedDuration(timeElapsedSeconds.value, true, 'digital') ?? '00:00',
         timeRemaining: '-' + (toFormattedDuration((1 - timeElapsed.value / 100) * timeDuration.value, true, 'digital') ?? '00:00'),
         timeDuration: toFormattedDuration(timeDuration.value, true, 'digital') ?? '00:00',
         timeVerbose: `${timeElapsedVerbose} out of ${timeDurationVerbose}`,
@@ -1055,7 +1056,7 @@ const handleSeek = (seconds?: number) => {
 
     isScrubbing.value = false;
     isLoading.value = true;
-    player.value.currentTime = seconds ?? (timeElapsed.value / 100) * timeDuration.value;
+    player.value.currentTime = seconds ?? timeElapsedSeconds.value;
 };
 
 const onSeeked = () => {
@@ -1112,7 +1113,7 @@ function playerMouseActivity(_: any) {
 }
 
 function getEndTime() {
-    const timeDelta = (timeDuration.value - (timeElapsed.value / 100) * timeDuration.value) * 1000;
+    const timeDelta = (timeDuration.value - timeElapsedSeconds.value) * 1000;
     if (!player.value || !stateVideo.value?.id || Number.isNaN(timeDelta)) {
         return;
     }
@@ -1986,6 +1987,10 @@ defineExpose({
                                             :wheel-action="handleSpeedWheel"
                                             :title="'Change Playback Speed'"
                                             :default-value="1"
+                                            :slider-attrs="{
+                                                'aria-label': 'Playback speed',
+                                                'aria-valuetext': `${Math.round(currentSpeed * 100)}%`,
+                                            }"
                                         />
                                         <VideoPopoverSlider
                                             v-if="false"
