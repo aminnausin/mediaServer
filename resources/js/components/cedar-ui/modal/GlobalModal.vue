@@ -9,7 +9,7 @@ const props = withDefaults(defineProps<{ teleportDisabled?: boolean }>(), { tele
 const modalStore = useModalStore();
 </script>
 <template>
-    <Teleport :to="modalStore.props.teleportTarget ?? 'body'" :disabled="teleportDisabled">
+    <Teleport :to="modalStore.hostTarget ?? modalStore.props.teleportTarget ?? 'body'" :disabled="teleportDisabled">
         <div
             v-show="modalStore.isOpen || modalStore.isAnimating"
             class="modal fixed top-0 left-0 z-300 flex h-screen w-screen items-center justify-center bg-transparent"
