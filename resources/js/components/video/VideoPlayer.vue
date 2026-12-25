@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { ContextMenuItem, PopoverItem } from '@/types/types';
+import type { Keybinds, PlayerAction } from '@/service/player/keybinds';
 
 import { connectLocalLibrary, disconnectLocalLibrary, getLocalUrl, hasLocalLibrary, queryLocalLibrary, reconnectLocalLibrary } from '@/service/proxy/useLocalLibrary';
 import { controlsHideTime, playbackDataBuffer, playerHealthBuffer, volumeDelta, playbackDelta, playbackMin, playbackMax } from '@/service/player/playerConstants';
 import { getScreenSize, handleStorageURL, isInputLikeElement, isMobileDevice, toFormattedDate, toFormattedDuration } from '@/service/util';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
+import { DEFAULT_KEYBINDS, describeButton, findAction } from '@/service/player/keybinds';
 import { copyVideoFrame, saveVideoFrame } from '@/service/player/frameService';
 import { usePlaybackProgress } from '@/composables/player/usePlaybackProgress';
 import { useRoute, useRouter } from 'vue-router';
@@ -248,6 +250,26 @@ const timeStrings = computed(() => {
 const playLabel = computed(() => {
     if (!isPaused.value) return 'Pause';
     return isEnded.value ? 'Replay' : 'Play';
+});
+
+const keybinds: Keybinds = DEFAULT_KEYBINDS;
+
+const buttons = computed(() => {
+    const isMobile = isMobileDevice();
+    const describe = (label: string, action?: PlayerAction) => describeButton(label, action && !isMobile ? keybinds[action][0] : undefined);
+
+    return {
+        play: describe(playLabel.value, 'playPause'),
+        previous: describe('Play Previous', 'previous'),
+        next: describe('Play Next', 'next'),
+        mute: describe(isMuted.value ? 'Unmute' : 'Mute', 'mute'),
+        theatre: describe(isTheatreView.value ? 'Exit Theatre Mode' : 'Theatre Mode', 'theatre'),
+        fullscreen: describe(isFullScreen.value ? 'Exit Full Screen' : 'Full Screen', 'fullscreen'),
+        lyrics: describe('Toggle Lyrics', 'captions'),
+        subtitles: stateVideo.value.subtitles.length ? describe('Toggle Subtitles', 'captions') : describe('Subtitles'),
+        backwards: describe('Seek Back 10s', 'seekBackward'),
+        forwards: describe('Seek Forward 10s', 'seekForward'),
+    };
 });
 
 const keyBinds = computed(() => {
@@ -1248,7 +1270,7 @@ const SUPPORTED_KEYBINDS = [
 
 type SupportedKeyBind = (typeof SUPPORTED_KEYBINDS)[number];
 
-const handleKeyBinds = (event: KeyboardEvent, override = false) => {
+const originalKeybinds = (event: KeyboardEvent, override = false) => {
     if (!SUPPORTED_KEYBINDS.includes(event.key as SupportedKeyBind)) return;
     if (isInputLikeElement(event.target, event.key) && !override) return;
     if (event.ctrlKey) return;
@@ -1316,6 +1338,36 @@ const handleKeyBinds = (event: KeyboardEvent, override = false) => {
         default:
             break;
     }
+};
+
+const playerActions: Record<PlayerAction, () => unknown> = {
+    playPause: () => debouncedHandlePlayPause(),
+    previous: () => debouncedHandlePrevious(),
+    next: () => debouncedHandleNext(),
+    seekBackward: () => handleAutoSeek(-10),
+    seekForward: () => handleAutoSeek(10),
+    seekBackwardShort: () => handleAutoSeek(-5),
+    seekForwardShort: () => handleAutoSeek(5),
+    volumeUp: () => handleVolumeChange(1),
+    volumeDown: () => handleVolumeChange(-1),
+    mute: handleMute,
+    captions: () => (isAudio.value || stateFolder.value.is_majority_audio ? handleLyrics() : playerSubtitles.value?.handleSubtitles()),
+    theatre: handleTheatre,
+    exitTheatre: () => isTheatreView.value && handleTheatre(),
+    fullscreen: handleFullScreen,
+    autoplay: handleToggleAutoplay,
+};
+
+const PREVENT_DEFAULT: PlayerAction[] = ['playPause', 'previous', 'next', 'volumeUp', 'volumeDown'];
+
+const handleKeyBinds = (event: KeyboardEvent, override = false) => {
+    if (isInputLikeElement(event.target, event.key) && !override) return;
+
+    const action = findAction(event, keybinds);
+    if (!action) return;
+
+    if (PREVENT_DEFAULT.includes(action)) event.preventDefault();
+    playerActions[action]();
 };
 
 const handleMediaSessionEvents = () => {
@@ -1803,7 +1855,7 @@ defineExpose({
                         <VideoControlWrapper>
                             <VideoButton
                                 @click="handlePlayerToggle"
-                                :title="keyBinds.play"
+                                v-bind="buttons.play"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
@@ -1822,7 +1874,7 @@ defineExpose({
                                 v-if="previousVideoURL"
                                 id="play-previous"
                                 :class="cn('hidden @[28rem]:block', { block: isFullScreen || !nextVideoURL })"
-                                :title="keyBinds.previous"
+                                v-bind="buttons.previous"
                                 :icon="ProiconsReverse"
                                 :to="previousVideoURL"
                                 :use-tooltip="true"
@@ -1834,7 +1886,7 @@ defineExpose({
                             <VideoButton
                                 v-if="nextVideoURL"
                                 id="play-next"
-                                :title="keyBinds.next"
+                                v-bind="buttons.next"
                                 :icon="ProiconsFastForward"
                                 :to="nextVideoURL"
                                 :use-tooltip="true"
@@ -1846,7 +1898,7 @@ defineExpose({
                         <VideoControlWrapper class="hidden items-center gap-1 sm:flex" v-if="!isMobileDevice() && showSeekButtons">
                             <VideoButton
                                 id="seek-backwards"
-                                :title="keyBinds.backwards"
+                                v-bind="buttons.backwards"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
@@ -1865,7 +1917,7 @@ defineExpose({
                             </VideoButton>
                             <VideoButton
                                 id="seek-forwards"
-                                :title="keyBinds.forwards"
+                                v-bind="buttons.forwards"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
@@ -1896,12 +1948,12 @@ defineExpose({
                         <VideoControlWrapper class="ml-auto">
                             <VideoButton
                                 class="xs:flex ml-auto hidden ps-1.5 leading-4 text-nowrap select-text"
-                                @click="timeDisplay = timeDisplay === 'timeElapsed' ? 'timeRemaining' : 'timeElapsed'"
                                 :title="timeStrings.timeVerbose"
                                 :use-tooltip="false"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
                                 :offset="videoButtonOffset"
+                                @click="timeDisplay = timeDisplay === 'timeElapsed' ? 'timeRemaining' : 'timeElapsed'"
                             >
                                 <template #icon>
                                     <time>{{ timeStrings[timeDisplay] }}</time>
@@ -1912,16 +1964,16 @@ defineExpose({
 
                             <section :class="['group -mr-0.5 flex h-full items-center rounded-full p-1 hover:bg-white/10', { 'sm:mr-0': isNormalView }]" @wheel.prevent>
                                 <VideoButton
-                                    :title="keyBinds.mute"
+                                    v-bind="buttons.mute"
                                     class="rounded-full duration-150 ease-out"
-                                    @click="handleMute"
-                                    @wheel.prevent="handleVolumeWheel"
                                     :use-tooltip="true"
                                     :target-element="player ?? undefined"
                                     :controls="isShowingControls"
                                     :offset="videoButtonOffset"
                                     :vertical-offset="'-3.25rem'"
                                     :use-background="false"
+                                    @click="handleMute"
+                                    @wheel.prevent="handleVolumeWheel"
                                 >
                                     <template #icon>
                                         <ProiconsVolume v-if="currentVolume > 0.3" class="size-4" />
@@ -1938,14 +1990,15 @@ defineExpose({
                                 />
                             </section>
                             <VideoButton
+                                v-if="isAudio || stateFolder.is_majority_audio"
+                                v-bind="buttons.lyrics"
                                 class="xms:block hidden"
-                                @click="handleLyrics()"
-                                :title="keyBinds.lyrics"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
                                 :offset="videoButtonOffset"
-                                v-if="isAudio || stateFolder.is_majority_audio"
+                                :aria-pressed="isShowingLyrics"
+                                @click="handleLyrics()"
                             >
                                 <template #icon>
                                     <TablerMicrophone2 v-if="isShowingLyrics" class="size-4 *:stroke-[1.4px]" />
@@ -1955,10 +2008,10 @@ defineExpose({
                             <template v-else>
                                 <PlayerSubtitles
                                     ref="player-subtitles"
+                                    :button-attributes="buttons.subtitles"
                                     :video-button-offset="videoButtonOffset"
                                     :using-player-modern-u-i="usingPlayerModernUI"
                                     :get-current-time="getCurrentTime"
-                                    :title="keyBinds.subtitles"
                                 />
                                 <PlayerAudioTracks
                                     ref="player-audio-tracks"
@@ -1968,10 +2021,10 @@ defineExpose({
                                 />
                             </template>
                             <VideoPopover
-                                :popoverClass="cn('max-w-44 md:max-w-42 rounded-lg h-fit')"
                                 ref="player-popover"
                                 :margin="80"
                                 :player="player ?? undefined"
+                                :popoverClass="cn('max-w-44 md:max-w-42 rounded-lg h-fit')"
                                 :button-attributes="{
                                     'target-element': player ?? undefined,
                                     'use-tooltip': !popover?.popoverOpen,
@@ -2021,14 +2074,14 @@ defineExpose({
                                 </template>
                             </VideoPopover>
                             <VideoButton
-                                @click="handleTheatre"
-                                :title="keyBinds.theatre"
+                                v-show="!isFullScreen"
+                                v-bind="buttons.theatre"
+                                class="xsm:block hidden"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
                                 :offset="videoButtonOffset"
-                                v-show="!isFullScreen"
-                                class="xsm:block hidden"
+                                @click="handleTheatre"
                             >
                                 <template #icon>
                                     <IconTheatreOff v-if="isTheatreView" class="size-4" />
@@ -2036,12 +2089,12 @@ defineExpose({
                                 </template>
                             </VideoButton>
                             <VideoButton
-                                @click="handleFullScreen"
-                                :title="keyBinds.fullscreen"
+                                v-bind="buttons.fullscreen"
                                 :use-tooltip="true"
                                 :target-element="player ?? undefined"
                                 :controls="isShowingControls"
                                 :offset="videoButtonOffset"
+                                @click="handleFullScreen"
                             >
                                 <template #icon>
                                     <ProiconsFullScreenMinimize v-if="isFullScreen" class="size-4" />
