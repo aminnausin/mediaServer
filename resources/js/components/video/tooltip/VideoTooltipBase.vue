@@ -1,3 +1,9 @@
+<script lang="ts">
+// holds state between all instances of component, could use this idea in other places too
+let activeDismiss: (() => void) | undefined;
+let lastDismissedAt = 0;
+</script>
+
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import { useTooltipVisibility } from './useTooltipVisibility';
@@ -32,13 +38,25 @@ const tooltip = useTemplateRef('tooltip');
 
 const { tooltipVisible, show, hide } = useTooltipVisibility(props.tooltipDelay, props.tooltipLeaveDelay);
 
+const isInstant = ref(false);
+
+// instantly dismiss tooltip when showing another one
+function dismiss() {
+    isInstant.value = true;
+    hide(0);
+}
+
 function tooltipEnter(event?: MouseEvent) {
+    const warm = (!!activeDismiss && activeDismiss !== dismiss) || Date.now() - lastDismissedAt < 100;
+    isInstant.value = warm;
+
     show(
-        event ? props.tooltipDelay : 0,
+        !event || warm ? 0 : props.tooltipDelay,
         async () => {
             if (!tooltip.value) return;
 
             await nextTick();
+            isInstant.value = false;
             tooltipWidth.value = tooltip.value.offsetWidth;
 
             calculateTooltipPosition(event);
@@ -91,6 +109,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('resize', handleTooltipLeave);
+    if (activeDismiss === dismiss) activeDismiss = undefined;
 });
 
 defineExpose({ calculateTooltipPosition, tooltipToggle, tooltipEnter, tooltipLeave: hide, tooltipVisible });
@@ -102,16 +121,25 @@ watch(
         tooltipEnter();
     },
 );
+
+watch(tooltipVisible, (visible) => {
+    if (visible) {
+        if (activeDismiss !== dismiss) activeDismiss?.();
+        activeDismiss = dismiss;
+    } else if (activeDismiss === dismiss) {
+        activeDismiss = undefined;
+        lastDismissedAt = Date.now();
+    }
+});
 </script>
 
 <template>
-    <Transition enter-from-class="scale-[0.8]" leave-to-class="scale-[0.1]">
+    <Transition :css="!isInstant" enter-from-class="scale-[0.8]" leave-to-class="scale-[0.1]">
         <div
             v-show="tooltipVisible"
             ref="tooltip"
             :class="cn('absolute text-white opacity-60 transition-[opacity,scale] duration-75 ease-in', { 'duration-input scale-100 opacity-100 ease-out': tooltipVisible }, style)"
-            style="z-index: 12"
-            :style="{ top: verticalOffset }"
+            :style="{ top: verticalOffset, 'z-index': 12 }"
         >
             <slot name="content">
                 <p

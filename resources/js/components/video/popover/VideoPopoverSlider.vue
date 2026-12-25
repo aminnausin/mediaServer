@@ -10,7 +10,12 @@ defineOptions({ inheritAttrs: false });
 const id = useId();
 
 const props = withDefaults(defineProps<PopoverSlider>(), { min: 10, max: 200, step: 5 });
-const model = defineModel();
+const model = defineModel<number>({
+    default: 1,
+    get: Number,
+    set: Number,
+});
+
 const resetModel = () => {
     if (props.defaultValue === undefined) return;
     model.value = props.defaultValue;
@@ -52,6 +57,9 @@ const resetModel = () => {
                 {{ shortcut }}
             </span>
             <input
+                :aria-label="text ?? title"
+                :aria-valuetext="shortcut"
+                v-bind="sliderAttrs"
                 v-model="model"
                 type="range"
                 :id="id"

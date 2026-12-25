@@ -24,7 +24,7 @@ const props = defineProps<{
     timeElapsedVerbose: string;
 }>();
 
-const { chapters } = useChapters();
+const { chapters, chapterAt } = useChapters();
 
 const progressTooltip = useTemplateRef('progress-tooltip');
 const progressContainer = useTemplateRef('progress-container');
@@ -88,8 +88,10 @@ const getProgressTooltip = (clientX: number) => {
     const steppedDuration = Math.round((percent * props.timeDuration) / sliderStep) * sliderStep;
     const clampedDuration = Math.min(Math.max(0, steppedDuration), props.timeDuration);
 
+    const chapterName = chapterAt(clampedDuration)?.name;
+
     timeSeekingSeconds.value = clampedDuration;
-    timeSeekingDisplay.value = toFormattedDuration(clampedDuration, true, 'digital') ?? '00:00';
+    timeSeekingDisplay.value = (toFormattedDuration(clampedDuration, true, 'digital') ?? '00:00') + (chapterName ? ` ${chapterName}` : '');
 };
 
 let resizeObserver: ResizeObserver | null = null;
@@ -128,7 +130,7 @@ defineExpose({ progressTooltip });
             :target-element="progressContainer ?? undefined"
             :offset="2"
             :tooltip-delay="0"
-            class="bottom-4"
+            class="bottom-4 capitalize"
         />
         <div class="group peer pointer-events-auto relative flex h-2 min-h-2 items-center select-none" ref="progress-container" role="group" aria-label="Video progress slider">
             <!-- Padding -->
@@ -166,7 +168,7 @@ defineExpose({ progressTooltip });
                     v-for="chapter in chapters"
                     :key="chapter.start"
                     :start="chapter.start"
-                    :duration="chapter.duration"
+                    :end="chapter.end"
                     :current-time="(timeElapsed / 100) * timeDuration"
                     :time-duration="timeDuration"
                 />

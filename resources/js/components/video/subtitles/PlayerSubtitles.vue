@@ -27,6 +27,7 @@ interface PlayerSubtitlesProps {
     videoButtonOffset: number;
     usingPlayerModernUI?: boolean;
     getCurrentTime: () => number;
+    buttonAttributes?: Record<string, any>;
 }
 
 const { instantiateOctopus, clearOctopus, debouncedResetOctopusCache, resizeOctopus } = useOctopusRenderer();
@@ -299,8 +300,10 @@ defineExpose({
             'use-tooltip': !subtitlesPopover?.popoverOpen,
             offset: videoButtonOffset,
             class: 'p-1',
+            'aria-pressed': isShowingSubtitles,
+            ...buttonAttributes,
         }"
-        title="Subtitles"
+        :title="buttonAttributes?.['title'] ?? 'Subtitles'"
     >
         <template #buttonIcon>
             <IconCaptions v-if="isShowingSubtitles" class="*:stroke-1.5 size-4" />
@@ -309,7 +312,7 @@ defineExpose({
         <template #content>
             <section
                 :class="[
-                    'scrollbar-minimal group/popover-items flex h-fit max-h-21 flex-col overflow-y-auto transition-transform md:max-h-35',
+                    'scrollbar-minimal group/popover-items flex h-fit max-h-21 flex-col overflow-y-auto transition-transform md:max-h-[calc(45cqh-6rem)] lg:max-h-[calc(80cqh-6rem)] 2xl:max-h-[calc(45cqh-6rem)]',
                     { 'pe-0.5': playerSubtitleItems.length > 3 },
                 ]"
             >

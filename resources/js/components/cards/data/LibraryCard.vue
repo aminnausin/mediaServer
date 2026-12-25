@@ -130,12 +130,13 @@ watch(
     <div :class="cn('data-card group transition-input library-card')">
         <RouterLink
             :to="`/dashboard/libraries/${data?.id}`"
+            :title="`View Folders in ${data?.name}`"
+            :aria-label="`View Folders in ${data?.name}`"
             class="peer content-auto h-40 w-full [contain-intrinsic-size:auto_160px] focus:-outline-offset-2"
-            aria-label="View Folders"
         >
             <BlurhashImage
                 class="peer mb-auto h-full w-full rounded-t-lg object-cover"
-                alt="Folder Cover Art"
+                alt="Default Folder Cover Art"
                 :src="defaultFolder?.series?.poster_image?.path ?? handleStorageURL(defaultFolder?.series?.thumbnail_url) ?? '/storage/thumbnails/default.webp'"
                 :blurhash="defaultFolder?.series?.poster_image?.blur_hash"
             />
@@ -195,7 +196,12 @@ watch(
         </RouterLink>
         <section class="flex h-full flex-1 flex-col gap-2 p-3">
             <div class="flex items-start gap-1.5">
-                <RouterLink title="Open Default Folder" class="group-hover:text-primary dark:group-hover:text-primary-muted min-w-0 flex-1" :to="`/${data?.name}`">
+                <RouterLink
+                    title="Open Default Folder"
+                    class="group-hover:text-primary dark:group-hover:text-primary-muted min-w-0 flex-1"
+                    :aria-label="`Open default folder in library ${data?.name}`"
+                    :to="`/${data?.name}`"
+                >
                     <h3 class="truncate capitalize">{{ data?.name }}</h3>
                 </RouterLink>
                 <span class="flex shrink-0 gap-1.5 *:h-6">

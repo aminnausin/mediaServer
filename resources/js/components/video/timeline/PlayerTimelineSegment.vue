@@ -5,8 +5,7 @@ const EDGE_TOLERANCE = 0.5;
 
 const props = defineProps<{
     start: number;
-    end?: number;
-    duration?: number; // takes priority over end
+    end: number;
     currentTime: number;
     timeDuration: number;
 }>();
@@ -17,9 +16,8 @@ const layout = computed(() => {
     const total = props.timeDuration;
     if (!total) return null;
 
-    const rawEnd = props.duration !== undefined ? props.start + props.duration : (props.end ?? props.start);
     const start = Math.min(Math.max(props.start, 0), total);
-    const end = Math.min(Math.max(rawEnd, start), total);
+    const end = Math.min(Math.max(props.end, start), total);
     if (end <= start) return null;
 
     // segments at either end also cover the thumb padding

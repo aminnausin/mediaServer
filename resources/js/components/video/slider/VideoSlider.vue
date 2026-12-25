@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { useId, useTemplateRef, watch } from 'vue';
+import { computed, useId, useTemplateRef, watch } from 'vue';
+import { cn } from '@aminnausin/cedar-ui';
 
 import VideoTooltipBase from '@/components/video/tooltip/VideoTooltipBase.vue';
 
@@ -18,7 +19,7 @@ const props = withDefaults(
         offset?: number;
         targetElement?: HTMLElement;
         controls?: boolean;
-        forceVisibilty?: boolean;
+        forceVisibility?: boolean;
         action?: (...args: any[]) => void;
         wheelAction?: (event: WheelEvent) => void;
     }>(),
@@ -32,7 +33,18 @@ const props = withDefaults(
 );
 
 const tooltip = useTemplateRef('tooltip');
-const model = defineModel<number | string>({ default: 1 });
+const model = defineModel<number>({
+    default: 1,
+    get: Number,
+    set: Number,
+});
+
+const volume = computed({
+    get: () => Number(model.value) * 100,
+    set: (value) => {
+        model.value = value / 100;
+    },
+});
 
 const tooltipToggle = (event: MouseEvent, state: boolean = true) => {
     if (!props.useTooltip || !tooltip.value) return;
@@ -49,20 +61,31 @@ watch(
 </script>
 <template>
     <div
-        :class="[
-            'relative mx-1 flex h-4 w-12 max-w-10 items-center duration-300 ease-out sm:max-w-12',
-            { 'sm:invisible sm:mx-0 sm:w-0 sm:group-hover:visible sm:group-hover:mx-1 sm:group-hover:w-12': !forceVisibilty },
-        ]"
+        :class="
+            cn(
+                'relative mx-1 flex h-4 w-20 max-w-10 items-center duration-300 ease-out sm:max-w-12 2xl:max-w-20',
+                !forceVisibility && [
+                    'sm:group-focus-within:visible sm:group-hover:visible',
+                    'sm:group-focus-within:mx-1 sm:group-hover:mx-1',
+                    'sm:group-focus-within:w-12 sm:group-hover:w-12',
+                    '2xl:group-focus-within:w-20 2xl:group-hover:w-20',
+                    'sm:invisible sm:mx-0 sm:w-0',
+                    '',
+                ],
+            )
+        "
         @wheel="wheelAction"
     >
         <input
-            v-model="model"
+            :id="useId()"
+            v-model.number="volume"
             type="range"
             min="0"
-            max="1"
-            step="0.01"
-            :id="useId()"
-            :class="['slider animate volume h-2.5 w-full py-1 [--thumb-size:2.5] sm:h-2 sm:[--thumb-size:2]', style]"
+            max="100"
+            step="1"
+            aria-label="Volume"
+            :aria-valuetext="`${volume.toFixed(0)}% volume`"
+            :class="cn('slider animate volume h-2.5 w-full py-1 [--thumb-size:2.5] sm:h-2 sm:[--thumb-size:2]', 'outline-offset-2 focus-visible:outline-2', style)"
             :title="title"
             @input="action"
             @mouseenter="tooltipToggle"

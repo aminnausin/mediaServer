@@ -1,6 +1,6 @@
 import type { NullConnector, PusherConnector, SocketIoConnector } from 'laravel-echo/dist/connector';
+import type { Component, DefineComponent, InputHTMLAttributes } from 'vue';
 import type { FormField as CedarFormField, FieldType } from '@aminnausin/cedar-ui';
-import type { Component, DefineComponent } from 'vue';
 
 import type {
     NullChannel,
@@ -112,6 +112,7 @@ export interface PopoverSlider {
     max?: number;
     step?: number;
     defaultValue?: number;
+    sliderAttrs?: InputHTMLAttributes;
 }
 
 export declare type Broadcaster = {

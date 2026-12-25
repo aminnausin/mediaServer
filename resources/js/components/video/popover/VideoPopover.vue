@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch, type ComponentPublicInstance } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
+
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { OnClickOutside } from '@vueuse/components';
 import { UseFocusTrap } from '@vueuse/integrations/useFocusTrap/component';
 import { cn } from '@aminnausin/cedar-ui';
@@ -31,30 +33,20 @@ const props = withDefaults(
 const popoverOpen = ref(false);
 const popoverPosition = ref<'top' | 'bottom'>(props.forcePopoverPosition ?? 'top');
 const popoverAdjustment = ref('');
-const popoverHeight = ref(0);
 
 const popover = useTemplateRef('popover');
 const popoverButton = useTemplateRef<ComponentPublicInstance>('popoverButton');
 const popoverArrowRef = useTemplateRef('popoverArrowRef');
 
-const resizeTimeout = ref<null | number>(null);
-
-async function popoverHeightCalculate() {
-    if (!popover.value) return;
-    popover.value.$el.classList.add('invisible');
-    popoverOpen.value = true;
-
-    await nextTick();
-    popoverHeight.value = popover.value.$el.offsetHeight;
-    popoverOpen.value = false;
-    popover.value.$el.classList.remove('invisible');
-}
-
 const adjustPopoverPosition = () => {
     if (!popover.value || !popoverButton.value) return;
     let adjustment = 0;
 
-    const popoverRect = popover.value.$el.getBoundingClientRect();
+    const el = popover.value.$el;
+    const { right } = el.getBoundingClientRect();
+    const width = el.offsetWidth;
+    const popoverRect = { left: right - width, right, width };
+
     const viewportWidth = props.player?.width ?? window.innerWidth;
 
     if (viewportWidth > popoverRect.width + props.margin * 2 && viewportWidth - popoverRect.right - props.margin < 0) {
@@ -65,7 +57,7 @@ const adjustPopoverPosition = () => {
         return;
     }
 
-    popover.value.$el.style = `left: ${adjustment}px;`; // margin-${popoverPosition.value === 'bottom' ? 'top' : 'bottom'}: ${props.verticalOffsetPixels ?? 32}px;
+    popover.value.$el.style.left = `${adjustment}px;`;
     if (popoverArrowRef.value) {
         popoverArrowRef.value.style.left = `${popoverRect.width - props.margin / 2 + popoverArrowRef.value.offsetWidth / 2}px`;
     }
@@ -73,7 +65,7 @@ const adjustPopoverPosition = () => {
 
 const handleClickOutside = (event: PointerEvent) => {
     if (popoverButton.value?.$el?.contains(event.target as Node)) return;
-    popoverOpen.value = false;
+    handleClose();
 };
 
 const handleClose = () => {
@@ -92,18 +84,6 @@ watch(
         }
     },
 );
-
-onMounted(() => {
-    globalThis.setTimeout(function () {
-        void popoverHeightCalculate();
-    }, 100);
-});
-
-onUnmounted(() => {
-    if (resizeTimeout.value) {
-        clearTimeout(resizeTimeout.value);
-    }
-});
 </script>
 <template>
     <VideoButton
@@ -130,12 +110,12 @@ onUnmounted(() => {
     </VideoButton>
     <Teleport defer to="#player-controls">
         <Transition
-            enter-active-class="ease-out duration-150"
-            enter-from-class="scale-[0.8] opacity-60"
-            enter-to-class="scale-100 opacity-100"
-            leave-active-class="ease-in-out duration-100"
-            leave-from-class="scale-100 opacity-100"
-            leave-to-class="scale-[0.1] opacity-50"
+            enter-active-class="transition-[opacity,scale] duration-200 ease-out motion-reduce:transition-opacity"
+            enter-from-class="opacity-0 motion-safe:scale-95"
+            enter-to-class="opacity-100 scale-100"
+            leave-active-class="transition-[opacity,scale] duration-150 ease-in motion-reduce:transition-opacity"
+            leave-from-class="opacity-100 scale-100"
+            leave-to-class="opacity-0 motion-safe:scale-95"
         >
             <UseFocusTrap
                 v-if="popoverOpen"
@@ -143,13 +123,14 @@ onUnmounted(() => {
                     cn(
                         'dark scrollbar-dark absolute right-2 z-7 w-75 max-w-lg overflow-clip rounded-md border border-neutral-700/10 bg-neutral-800/90 py-1 shadow-xs backdrop-blur-xs',
                         verticalOffset ? `bottom-${verticalOffset}` : `bottom-16`, // This wont generate classes
+                        popoverPosition === 'bottom' ? 'origin-top' : 'origin-bottom',
                         popoverClass,
                     )
                 "
                 ref="popover"
                 :options="{ allowOutsideClick: true }"
             >
-                <OnClickOutside @trigger="handleClickOutside" @keydown.esc="popoverOpen = false" tabindex="-1" v-show="popoverOpen" v-cloak :class="'w-full'">
+                <OnClickOutside @trigger="handleClickOutside" @keydown.esc="popoverOpen = false" tabindex="-1" :class="'w-full'">
                     <div
                         v-show="popoverArrow && popoverPosition == 'bottom'"
                         ref="popoverArrowRef"
