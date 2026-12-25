@@ -12,8 +12,8 @@ const id = useId();
 const props = withDefaults(defineProps<PopoverSlider>(), { min: 10, max: 200, step: 5 });
 const model = defineModel<number>({
     default: 1,
-    get: (value) => Number(value),
-    set: (value) => Number(value),
+    get: Number,
+    set: Number,
 });
 
 const resetModel = () => {

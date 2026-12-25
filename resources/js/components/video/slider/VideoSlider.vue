@@ -35,8 +35,8 @@ const props = withDefaults(
 const tooltip = useTemplateRef('tooltip');
 const model = defineModel<number>({
     default: 1,
-    get: (value) => Number(value),
-    set: (value) => Number(value),
+    get: Number,
+    set: Number,
 });
 
 const volume = computed({

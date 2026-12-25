@@ -1358,7 +1358,7 @@ const playerActions: Record<PlayerAction, () => unknown> = {
     autoplay: handleToggleAutoplay,
 };
 
-const PREVENT_DEFAULT: PlayerAction[] = ['playPause', 'previous', 'next', 'volumeUp', 'volumeDown'];
+const PREVENT_DEFAULT: Set<PlayerAction> = new Set(['playPause', 'previous', 'next', 'volumeUp', 'volumeDown']);
 
 const handleKeyBinds = (event: KeyboardEvent, override = false) => {
     if (isInputLikeElement(event.target, event.key) && !override) return;
@@ -1366,7 +1366,7 @@ const handleKeyBinds = (event: KeyboardEvent, override = false) => {
     const action = findAction(event, keybinds);
     if (!action) return;
 
-    if (PREVENT_DEFAULT.includes(action)) event.preventDefault();
+    if (PREVENT_DEFAULT.has(action)) event.preventDefault();
     playerActions[action]();
 };
 
