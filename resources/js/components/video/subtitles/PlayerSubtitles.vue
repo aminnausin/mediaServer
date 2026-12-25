@@ -309,7 +309,7 @@ defineExpose({
         <template #content>
             <section
                 :class="[
-                    'scrollbar-minimal group/popover-items flex h-fit max-h-21 flex-col overflow-y-auto transition-transform md:max-h-35',
+                    'scrollbar-minimal group/popover-items flex h-fit max-h-21 flex-col overflow-y-auto transition-transform md:max-h-[calc(45cqh-6rem)]',
                     { 'pe-0.5': playerSubtitleItems.length > 3 },
                 ]"
             >

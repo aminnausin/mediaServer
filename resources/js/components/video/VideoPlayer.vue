@@ -1761,7 +1761,7 @@ defineExpose({
         </div>
 
         <!-- Overlay Controls Z-8 (Timeline) -->
-        <div style="z-index: 8" class="ui-layer inset-0 flex">
+        <div style="z-index: 8" class="ui-layer @container-size inset-0 flex">
             <!-- Controls (Z-8) -->
             <div
                 v-cloak
@@ -1982,7 +1982,9 @@ defineExpose({
                                     <ProiconsSettings class="size-4 transition-transform duration-500 ease-in-out hover:rotate-180" />
                                 </template>
                                 <template #content>
-                                    <section class="scrollbar-minimal xs:h-28 flex h-14 flex-col overflow-y-auto pe-0.5 transition-transform md:h-fit md:pe-0">
+                                    <section
+                                        class="scrollbar-minimal xs:h-28 flex h-14 flex-col overflow-y-auto pe-0.5 transition-transform md:h-fit md:max-h-[calc(100cqh-6rem)] md:pe-0"
+                                    >
                                         <VideoPopoverItem v-for="(item, index) in videoPopoverItems" :key="index" v-bind="item" />
                                         <VideoPopoverSlider
                                             v-model="currentSpeed"
