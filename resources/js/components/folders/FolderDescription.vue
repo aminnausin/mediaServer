@@ -7,7 +7,7 @@ import { formatFileSize, toFormattedDate, toFormattedDuration, toPlural } from '
 import { ButtonBase } from '@/components/cedar-ui/button';
 import { cn } from '@aminnausin/cedar-ui';
 
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 import MediaTag from '@/components/labels/MediaTag.vue';
 
 const data = inject<Ref<FolderResource>>('data');
@@ -84,7 +84,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <FolderTab v-if="data && data.series" class="text-xs">
+    <ResourceTab v-if="data && data.series" class="text-xs">
         <div class="flex flex-col gap-1">
             <div class="flex flex-wrap justify-between gap-x-2 gap-y-1">
                 <div class="flex flex-1 flex-col gap-1">
@@ -152,5 +152,5 @@ onMounted(() => {
                 <span class="text-foreground-2">{{ stat.label }}</span>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

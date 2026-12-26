@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import TableSkeleton from '@/components/skeleton/composites/TableSkeleton.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 </script>
 <template>
-    <FolderTab class="animate-pulse">
+    <ResourceTab class="animate-pulse">
         <div class="flex flex-col gap-1">
             <div class="flex flex-wrap justify-between gap-x-2 gap-y-1">
                 <div class="flex flex-1 flex-col gap-2">
@@ -36,16 +36,16 @@ import FolderTab from '@/components/folders/FolderTab.vue';
                 <div class="bg-foreground-1/10 h-3 w-16 rounded"></div>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
     <div class="flex flex-1 animate-pulse flex-col gap-3 @[40rem]:flex-row">
-        <FolderTab class="w-full @[40rem]:max-w-40">
+        <ResourceTab class="w-full @[40rem]:max-w-40">
             <div v-for="i in 5" :key="i" class="mt-1 flex flex-wrap gap-1">
                 <div class="bg-foreground-1/20 h-4 w-14 rounded-xl"></div>
                 <div class="bg-foreground-1/10 h-3 w-20 rounded-xl"></div>
             </div>
-        </FolderTab>
-        <FolderTab class="flex-1 gap-2">
+        </ResourceTab>
+        <ResourceTab class="flex-1 gap-2">
             <TableSkeleton class="*:*:min-h-0! *:animate-none" :table-length="4" />
-        </FolderTab>
+        </ResourceTab>
     </div>
 </template>

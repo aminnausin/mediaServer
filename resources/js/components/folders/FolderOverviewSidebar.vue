@@ -7,7 +7,7 @@ import { storeToRefs } from 'pinia';
 import { cn } from '@aminnausin/cedar-ui';
 
 import FolderInfoRow from '@/components/folders/FolderInfoRow.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 const folderDatesScrollContainer = useTemplateRef('folder-dates');
 const folderInfoScrollContainer = useTemplateRef('folder-info');
@@ -34,13 +34,13 @@ const userInfoRows = computed(() => [
 
 <template>
     <div class="flex w-full flex-col gap-2 @[40rem]:max-w-40">
-        <FolderTab class="hidden @[40rem]:flex">
+        <ResourceTab class="hidden @[40rem]:flex">
             <div :class="cn('scrollbar-minimal flex flex-col gap-x-4 gap-y-2 overflow-x-auto', { 'pb-2': folderInfoHasScrollbar })">
                 <!-- Personal -->
                 <FolderInfoRow v-for="row in userInfoRows" v-bind="row" :key="row.title" />
             </div>
-        </FolderTab>
-        <FolderTab>
+        </ResourceTab>
+        <ResourceTab>
             <div :class="cn('scrollbar-minimal flex gap-x-4 gap-y-2 overflow-x-auto @[40rem]:flex-col', { 'pb-2': folderInfoHasScrollbar })" ref="folder-info">
                 <!-- Personal -->
                 <div class="contents @[40rem]:hidden">
@@ -78,8 +78,8 @@ const userInfoRows = computed(() => [
                     </div>
                 </FolderInfoRow>
             </div>
-        </FolderTab>
-        <FolderTab>
+        </ResourceTab>
+        <ResourceTab>
             <div :class="cn('scrollbar-minimal flex gap-x-4 gap-y-2 overflow-x-auto @[40rem]:flex-col', { 'pb-2': folderDatesHasScrollbar })" ref="folder-dates">
                 <!-- Timestamps  -->
                 <FolderInfoRow
@@ -101,6 +101,6 @@ const userInfoRows = computed(() => [
                     :tooltip="toFormattedDate(stateFolder.series?.edited_at)"
                 />
             </div>
-        </FolderTab>
+        </ResourceTab>
     </div>
 </template>

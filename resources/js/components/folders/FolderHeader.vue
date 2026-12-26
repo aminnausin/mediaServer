@@ -5,13 +5,13 @@ import { storeToRefs } from 'pinia';
 
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
 import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
 </script>
 
 <template>
-    <FolderTab class="h-fit w-full gap-0 p-0">
+    <ResourceTab class="h-fit w-full gap-0 p-0">
         <div
             class="ring-r-default/5 flex min-h-52 items-end overflow-clip rounded-t-xl bg-cover bg-center text-white ring-1 lg:h-64 2xl:h-72"
             alt="banner"
@@ -46,5 +46,5 @@ const { stateFolder, isLoadingContent } = storeToRefs(useContentStore());
             </div>
         </div>
         <slot> </slot>
-    </FolderTab>
+    </ResourceTab>
 </template>

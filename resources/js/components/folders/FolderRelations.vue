@@ -14,7 +14,7 @@ import { useAuth } from '@/composables/auth/useAuth';
 import { cn } from '@aminnausin/cedar-ui';
 
 import RelatedFolderCard from '@/components/cards/data/relations/RelatedFolderCard.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 import LucideWaypoints from '@/components/icons/LucideWaypoints.vue';
 
@@ -36,7 +36,7 @@ const filteredRelations = computed(() => relations.value ?? []);
 const filteredType = ref<RelationType>(activeFilters.value[0]);
 </script>
 <template>
-    <FolderTab :class="['gap-2', { 'flex-1': filteredRelations.length === 0 }]" v-if="data && (filteredRelations.length > 0 || !hideIfEmpty)">
+    <ResourceTab :class="['gap-2', { 'flex-1': filteredRelations.length === 0 }]" v-if="data && (filteredRelations.length > 0 || !hideIfEmpty)">
         <div
             class="flex w-full flex-wrap justify-between gap-0.5"
             v-if="showTitle && filteredRelations.length > 0"
@@ -88,5 +88,5 @@ const filteredType = ref<RelationType>(activeFilters.value[0]);
                 </ButtonBase>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

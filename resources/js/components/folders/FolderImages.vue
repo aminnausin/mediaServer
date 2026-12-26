@@ -10,8 +10,8 @@ import { cn } from '@aminnausin/cedar-ui';
 
 import ProiconsArrowSync from '~icons/proicons/arrow-sync';
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 import ImageCard from '@/components/cards/data/ImageCard.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
 
 const primaryIds = inject<ComputedRef<Record<T, number>>>('primaryImageIds');
 const isAudio = inject<ComputedRef<boolean>>('isAudio');
@@ -44,7 +44,7 @@ const generatePreview = async () => {
 };
 </script>
 <template>
-    <FolderTab :class="{ 'flex-1': filteredImages.length === 0 }">
+    <ResourceTab :class="{ 'flex-1': filteredImages.length === 0 }">
         <div class="bg-surface-3/50 dark:bg-surface-3 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
             <ButtonBase
                 v-for="filter in activeFilters"
@@ -127,5 +127,5 @@ const generatePreview = async () => {
                 </ButtonBase>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import { cn } from '@aminnausin/cedar-ui';
 
 import PulseLineChart from '@/components/charts/PulseLineChart.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 const { stateFolder } = storeToRefs(useContentStore());
 const { lightMode } = storeToRefs(useAppStore());
@@ -122,7 +122,7 @@ const chartOptions = computed<ChartOptions>(() => {
 </script>
 
 <template>
-    <FolderTab>
+    <ResourceTab>
         <div class="flex items-center justify-between gap-4">
             <div class="flex flex-col gap-0.5">
                 <h3 class="text-sm font-medium">Size History</h3>
@@ -155,5 +155,5 @@ const chartOptions = computed<ChartOptions>(() => {
             </svg>
             {{ isLoading ? 'Loading history...' : ' No history recorded yet' }}
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

@@ -6,7 +6,7 @@ import { formatFileSize, toFormattedDate, toFormattedDuration } from '@/service/
 import { computed, inject } from 'vue';
 
 import FolderInfoRow from '@/components/folders/FolderInfoRow.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 import MediaTag from '@/components/labels/MediaTag.vue';
 
 import ProiconsChevronRight from '~icons/proicons/chevron-right';
@@ -84,7 +84,7 @@ const metadataItems = computed<{ label: string; items: { label: string; value: a
 </script>
 
 <template>
-    <FolderTab v-if="data" class="text-xs">
+    <ResourceTab v-if="data" class="text-xs">
         <template v-for="(group, index) in metadataItems" :key="index">
             <div class="flex flex-col gap-0.5">
                 <p class="text-foreground-1 font-semibold uppercase">{{ group.label }}</p>
@@ -146,5 +146,5 @@ const metadataItems = computed<{ label: string; items: { label: string; value: a
                 )
             }}</pre>
         </details>
-    </FolderTab>
+    </ResourceTab>
 </template>

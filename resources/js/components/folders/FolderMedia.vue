@@ -13,10 +13,10 @@ import { cn, toast } from '@aminnausin/cedar-ui';
 import { computed } from 'vue';
 
 import EditMediaModal from '@/components/modals/EditMediaModal.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 import ShareModal from '@/components/modals/ShareModal.vue';
 import TableBase from '@/components/cedar-ui/table/TableBase.vue';
 import VideoCard from '@/components/cards/data/VideoCard.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
 
 const { searchQuery, stateFilteredPlaylist, stateDirectory, stateVideo, stateFolder, currentMediaIndex, isLoadingContent } = storeToRefs(useContentStore());
 const { playlistSort } = useContentStore();
@@ -66,7 +66,7 @@ const handleVideoAction = (e: Event, id: number, action: 'edit' | 'share' | 'dow
 </script>
 
 <template>
-    <FolderTab :class="cn('flex-1')">
+    <ResourceTab :class="cn('flex-1')">
         <TableBase
             ref="mediaTable"
             :class="'h-full flex-1'"
@@ -83,5 +83,5 @@ const handleVideoAction = (e: Event, id: number, action: 'edit' | 'share' | 'dow
             :default-sort-index="defaultSortIndex"
             v-model="searchQuery"
         />
-    </FolderTab>
+    </ResourceTab>
 </template>
