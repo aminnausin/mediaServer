@@ -5,6 +5,7 @@ import { resetUserDependantQueries } from '@/service/vue-query';
 import { useContentStore } from '@/stores/ContentStore';
 import { useAuthStore } from '@/stores/AuthStore';
 import { toTitleCase } from '@/service/util';
+import { useAuth } from '@/composables/auth/useAuth';
 import { logout } from '@/service/authAPI';
 import { FLAGS } from '@/config/featureFlags';
 import { toast } from '@aminnausin/cedar-ui';
@@ -114,10 +115,27 @@ export const router = createRouter({
             component: () => import('@/views/HistoryView.vue'),
         },
         {
-            path: '/profile/:username?',
+            path: '/@:username?/:tab?',
             name: 'profile',
             meta: { protected: true },
             component: () => import('@/views/ProfileView.vue'),
+        },
+        {
+            path: '/profile',
+            meta: { protected: true },
+            redirect: () => {
+                // redirect to the logged in user's profile
+                const { userData } = useAuth();
+                return { name: 'profile', params: { username: userData.value?.name } };
+            },
+        },
+        {
+            path: '/profile/:username/:tab?',
+            meta: { protected: true },
+            redirect: (to) => ({
+                name: 'profile',
+                params: to.params,
+            }),
         },
         {
             path: '/settings/:tab(preferences)', // Explicitly included because this one isn't protected
