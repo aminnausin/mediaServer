@@ -16,6 +16,10 @@ export function useProfileTabs(stateProfile: Ref<ProfileResource | undefined>) {
             icon: ProiconsPhoto,
         },
         { name: 'friends', icon: ProiconsGraph },
+        {
+            name: 'images',
+            icon: ProiconsPhoto,
+        },
     ])();
 
     const { activeTab: activeProfileTab, tabs } = storeToRefs(tabsStore);

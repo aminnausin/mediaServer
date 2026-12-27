@@ -2,6 +2,7 @@
 import type { PopoverItem } from '@/types/types';
 
 import { computed, defineAsyncComponent, onMounted, provide, useTemplateRef, watch } from 'vue';
+import { handleEditProfile, handleEditProfileImages } from '@/service/profile/profileActions';
 import { ButtonBase, ButtonIcon, ButtonText } from '@/components/cedar-ui/button';
 import { cn, drawer, toast } from '@aminnausin/cedar-ui';
 import { ContextMenuItem } from '@/components/cedar-ui/context-menu';
@@ -14,7 +15,7 @@ import { storeToRefs } from 'pinia';
 import { useRoute } from 'vue-router';
 import { useAuth } from '@/composables/auth/useAuth';
 
-import FolderTabSkeleton from '@/components/folders/FolderTabSkeleton.vue';
+import ProfileTabSkeleton from '@/components/profile/ProfileTabSkeleton.vue';
 import ProfileNavDrawer from '@/components/drawers/ProfileNavDrawer.vue';
 import ProfileHeader from '@/components/profile/ProfileHeader.vue';
 import ShareModal from '@/components/modals/ShareModal.vue';
@@ -22,11 +23,12 @@ import LayoutBase from '@/layouts/LayoutBase.vue';
 
 import ProiconsMoreVertical from '~icons/proicons/more-vertical';
 import ProIconsPhoto from '@/components/icons/ProIconsPhoto.vue';
+import ProiconsMenu from '~icons/proicons/menu';
 import ProiconsAdd from '~icons/proicons/add';
 import IconShare from '@/components/icons/IconShare.vue';
 import IconEdit from '@/components/icons/IconEdit.vue';
 
-const VALID_TABS = new Set(['overview', 'friends', 'activity']);
+const VALID_TABS = new Set(['overview', 'friends', 'activity', 'images']);
 
 const modal = useModalStore();
 const route = useRoute();
@@ -35,13 +37,16 @@ const username = computed(() => route.params.username?.toString());
 const popover = useTemplateRef('popover');
 
 const { isLoading: isLoadingContent, data: userProfile } = useUserProfile(username);
+const { userData, isAuthenticated, isAdmin } = useAuth();
 const { activeProfileTab, tabs, setTab } = useProfileTabs(userProfile);
 const { pageTitle, selectedSideBar } = storeToRefs(useAppStore());
-const { userData, isAuthenticated } = useAuth();
+
+const isOwnProfile = computed(() => !!userData.value && userData.value.id === userProfile.value?.id);
 
 const ProfileOverview = defineAsyncComponent(() => import('@/components/profile/ProfileOverview.vue'));
 const ProfileActivity = defineAsyncComponent(() => import('@/components/profile/ProfileActivity.vue'));
 const ProfileFriends = defineAsyncComponent(() => import('@/components/profile/ProfileFriends.vue'));
+const ProfileImages = defineAsyncComponent(() => import('@/components/profile/ProfileImages.vue'));
 
 const activeComponent = computed(() => {
     switch (activeProfileTab.value?.name) {
@@ -51,38 +56,36 @@ const activeComponent = computed(() => {
             return ProfileActivity;
         case 'friends':
             return ProfileFriends;
+        case 'images':
+            return ProfileImages;
         default:
             return null;
     }
 });
 
 const popoverItems = computed<PopoverItem[]>(() => [
-    // {
-    //     icon: IconEdit,
-    //     text: 'Edit',
-    //     action: () => modal.open(EditFolderModal, { cachedFolder: stateFolder }),
-    //     hidden: !isAuthenticated.value || activeFolderTab.value?.name === 'metadata',
-    // },
+    {
+        icon: IconEdit,
+        text: 'Edit',
+        action: () => () => {
+            handleEditProfile(userProfile.value);
+        },
+        hidden: (!isAdmin.value && !isOwnProfile.value) || activeProfileTab.value?.name === 'overview',
+    },
     {
         icon: IconShare,
         text: 'Share',
         action: () => modal.open(ShareModal, { title: 'Share Profile', shareLink: globalThis.location.href }),
     },
-    { divider: true, hidden: !isAuthenticated.value },
+    { divider: true, hidden: !isAdmin.value && !isOwnProfile.value },
     {
         icon: ProIconsPhoto,
         text: 'Edit Images',
         action: () => {
-            // handleEditFolderImages(stateFolder.value)
+            handleEditProfileImages(userProfile.value);
         },
-        hidden: !isAuthenticated.value,
+        hidden: !isAdmin.value && !isOwnProfile.value,
     },
-    // {
-    //     icon: LucideWaypoints,
-    //     text: 'Edit Relations',
-    //     action: () => handleEditRelations(stateFolder.value),
-    //     hidden: !isAuthenticated.value,
-    // },
 ]);
 
 const baseUrl = computed(() => (userProfile.value?.name ? `/profile/${userProfile.value.name}` : undefined));
@@ -99,6 +102,10 @@ onMounted(() => {
 });
 
 provide('data', userProfile);
+provide(
+    'primaryImageIds',
+    computed(() => ({ avatar: userProfile.value?.primary_avatar_id, banner: userProfile.value?.primary_banner_id })),
+);
 </script>
 
 <template>
@@ -140,23 +147,26 @@ provide('data', userProfile);
                                 </ButtonBase>
                             </div>
                             <div class="mb-auto flex h-8 flex-wrap gap-2 py-0.5 *:h-7 *:min-w-7 *:p-0">
-                                <ButtonText class="gap-1 sm:px-2" title="Follow this user" @click="toast.error('This user does not like you')">
+                                <ButtonText
+                                    v-if="isAuthenticated && !isOwnProfile"
+                                    class="gap-1 sm:px-2"
+                                    title="Follow this user"
+                                    @click="toast.error('This user does not like you')"
+                                >
                                     <ProiconsAdd class="size-4" />
                                     <span class="hidden leading-none sm:block">Follow</span>
                                 </ButtonText>
-                                <!-- <ButtonIcon v-if="activeProfileTab?.name === 'images' && isAuthenticated" title="Edit Folder Images" @click="handleEditFolderImages(stateFolder)">
+                                <ButtonIcon v-if="activeProfileTab?.name === 'images' && isOwnProfile" title="Edit Profile Images" @click="handleEditProfileImages(userProfile)">
                                     <IconEdit class="size-4" />
                                 </ButtonIcon>
-                                <ButtonIcon v-if="activeProfileTab?.name === 'relations' && isAuthenticated" title="Edit Relations" @click="handleEditRelations(stateFolder)">
-                                    <IconEdit class="size-4" />
-                                </ButtonIcon>
+
                                 <ButtonIcon
-                                    v-if="activeProfileTab?.name === 'metadata' && isAuthenticated"
-                                    title="Edit Folder Metadata"
-                                    @click="modal.open(EditFolderModal, { cachedFolder: stateFolder })"
+                                    v-if="userProfile && activeProfileTab?.name === 'overview' && (isAdmin || isOwnProfile)"
+                                    :title="`Edit ${userProfile.name}'s profile`"
+                                    @click="handleEditProfile(userProfile)"
                                 >
                                     <IconEdit class="size-4" />
-                                </ButtonIcon> -->
+                                </ButtonIcon>
                                 <BasePopover ref="popover" popoverClass="max-w-38 p-1 text-xs" :buttonClass="'size-7 p-0'" :button-component="ButtonIcon">
                                     <template #buttonIcon>
                                         <ProiconsMoreVertical class="size-4" />
@@ -188,7 +198,7 @@ provide('data', userProfile);
                         </div>
                     </div>
                 </ProfileHeader>
-                <FolderTabSkeleton v-if="isLoadingContent || !userProfile?.id" />
+                <ProfileTabSkeleton v-if="isLoadingContent || !userProfile?.id" />
                 <component v-else :is="activeComponent" />
             </div>
         </template>
