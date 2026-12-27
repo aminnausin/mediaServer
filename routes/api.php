@@ -126,10 +126,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         // Images
         Route::patch('/images', [SeriesController::class, 'updateImages']);
         // Relations with other series(folders)
-        Route::get('/relations', [SeriesRelationsController::class, 'index']);
         Route::put('/relations', [SeriesRelationsController::class, 'update']);
-        // Size History
-        Route::get('/size-history', [SeriesController::class, 'sizeHistory']);
     });
 
     // Users and Profiles
@@ -247,6 +244,13 @@ Route::prefix('/metadata/{metadata}')->group(function () {
         Route::get('/import', [ExternalMetadataController::class, 'importLyrics']);
         Route::get('/search', [ExternalMetadataController::class, 'searchLyrics']);
     });
+});
+
+Route::prefix('/series/{series}')->group(function () {
+    // Relations with other series(folders)
+    Route::get('/relations', [SeriesRelationsController::class, 'index']);
+    // Size History
+    Route::get('/size-history', [SeriesController::class, 'sizeHistory']);
 });
 
 // Public profiles
