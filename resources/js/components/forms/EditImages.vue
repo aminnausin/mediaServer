@@ -32,6 +32,7 @@ const props = defineProps<{
     readOnlyTypes?: T[];
     submitFn: (data: FormData) => Promise<AxiosResponse<any>>;
     openEditorFn?: () => void;
+    editorName?: string;
 }>();
 
 const emit = defineEmits(['handleFinish']);
@@ -432,7 +433,7 @@ onUnmounted(() => {
             <div class="text-foreground-2 flex w-full items-center justify-between gap-2 text-xs">
                 <ButtonText
                     type="button"
-                    class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 uppercase transition-colors"
+                    class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 transition-colors"
                     :variant="'ghost'"
                     @click="isShowingDeleted = !isShowingDeleted"
                 >
@@ -488,7 +489,7 @@ onUnmounted(() => {
                     @click="openEditorFn"
                 >
                     <ProIconsPhoto class="size-3.5" />
-                    Edit Metadata
+                    Edit {{ editorName ?? 'Metadata' }}
                 </ButtonBase>
                 <ButtonForm variant="reset" class="h-9" :disabled="form.processing" @click="$emit('handleFinish')"> Cancel </ButtonForm>
                 <ButtonForm
