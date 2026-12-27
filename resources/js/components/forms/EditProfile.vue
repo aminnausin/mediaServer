@@ -12,6 +12,7 @@ import { updateProfile } from '@/service/profile/profileAPI';
 import { FormTextArea } from '@/components/cedar-ui/textarea';
 import { DatePicker } from '@/components/cedar-ui/date-picker';
 import { reactive } from 'vue';
+import { useAuth } from '@/composables/auth/useAuth';
 import { toast } from '@aminnausin/cedar-ui';
 
 import ModalFormFooter from '@/components/forms/ModalFormFooter.vue';
@@ -20,6 +21,8 @@ import useForm from '@/composables/useForm';
 
 const emit = defineEmits(['handleFinish']);
 const props = defineProps<{ profile: ProfileResource }>();
+
+const { isAdmin } = useAuth();
 
 const fields = reactive<FormField[]>([
     {
@@ -51,7 +54,7 @@ const form = useForm<ProfileUpdateRequest>({
 const handleSubmit = () => {
     form.submit(
         (fields) => {
-            return updateProfile({ ...fields });
+            return updateProfile({ ...fields }, isAdmin ? props.profile.id : undefined);
         },
         {
             onSuccess: (response) => {

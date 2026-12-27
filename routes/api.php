@@ -134,8 +134,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     Route::get('/profiles/search/{username?}', [ProfileController::class, 'findUser']);
     Route::prefix('/profiles')->group(function () {
-        Route::patch('/images/{user?}', [ProfileImageController::class, 'updateImages'])->whereNumber('userProfile');
-        Route::patch('/{id?}', [ProfileController::class, 'update'])->whereNumber('id');
+        Route::patch('/images/{user?}', [ProfileImageController::class, 'updateImages'])->whereNumber('user');
+        Route::patch('/{user?}', [ProfileController::class, 'update'])->whereNumber('user');
 
         Route::get('/{id}', [ProfileController::class, 'show'])->whereNumber('id');
     });
@@ -256,7 +256,14 @@ Route::prefix('/series/{series}')->group(function () {
 // Public profiles
 Route::prefix('profiles')->group(function () {
     Route::get('/@{username}', [ProfileController::class, 'showByName']);
+
     Route::get('/@{username}/activity', [ProfileController::class, 'activity']);
+    // Route::get('/{username}/favorites', [ProfileFavoriteController::class, 'index']);
+    // Route::get('/{username}/statistics', [ProfileStatisticsController::class, 'show']);
+    // Route::get('/{username}/connections', [ProfileConnectionController::class, 'index']);
+
+    // Route::get('/{username}/followers', [FollowController::class, 'followers']);
+    // Route::get('/{username}/following', [FollowController::class, 'following']);
 });
 
 // Content

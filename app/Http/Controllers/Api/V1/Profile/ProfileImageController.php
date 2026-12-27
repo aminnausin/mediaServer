@@ -54,8 +54,6 @@ class ProfileImageController extends Controller {
         $profile->refresh();
         $profile->load('primaryAvatar', 'primaryBanner');
 
-        return response()->json(new ProfileResource(
-            $user->setRelation('profile', $profile)
-        ));
+        return response()->json(new ProfileResource($user->setRelation('profile', $profile)));
     }
 }

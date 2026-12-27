@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ProfileController extends Controller {
     use HasMeaningfulChanges;
@@ -59,16 +60,18 @@ class ProfileController extends Controller {
         }
     }
 
-    public function update(ProfileUpdateRequest $request) {
-        $user = $request->user();
+    public function update(ProfileUpdateRequest $request, User $user) {
+        if ($user?->id && ! Gate::allows('admin')) {
+            abort(403);
+        }
+
+        $user = $user ?? $request->user();
         $profile = $user->profile()->firstOrCreate();
 
         $validated = $request->validated();
         $profile->fill($validated);
 
         if ($profile->isDirty()) {
-            $user = Auth::user();
-
             if ($this->hasMeaningfulChanges($profile, [])) {
                 $profile->fill(['editor_id' => $user->id, 'edited_at' => now()]);
             }
@@ -82,9 +85,7 @@ class ProfileController extends Controller {
 
         $profile->load('primaryAvatar', 'primaryBanner', 'images.user');
 
-        return response()->json(new ProfileResource(
-            $user->setRelation('profile', $profile)
-        ));
+        return response()->json(new ProfileResource($user->setRelation('profile', $profile)));
     }
 
     public function activity(string $username) {
