@@ -47,15 +47,6 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 //
-// ─── Pulse API (Protected) ──────────────────────────────────────────────────
-//
-
-Route::prefix('pulse')->group(function () {
-    Route::get('/', [PulseController::class, 'index'])->name('pulse.dashboard');
-    Route::get('/{type}', [PulseController::class, 'show'])->name('pulse.resource');
-})->middleware('auth');
-
-//
 // ─── Protected Routes ───────────────────────────────────────────────────────
 //
 
@@ -162,6 +153,12 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/storyboards/{category}', [JobController::class, 'generateStoryboards']);
         Route::post('/clean', [JobController::class, 'cleanPaths']); // OLD
         Route::post('/cancel/{task}', [TaskController::class, 'cancel']);
+    });
+
+    // Pulse
+    Route::prefix('pulse')->group(function () {
+        Route::get('/', [PulseController::class, 'index'])->name('pulse.dashboard');
+        Route::get('/{type}', [PulseController::class, 'show'])->name('pulse.resource');
     });
 });
 
