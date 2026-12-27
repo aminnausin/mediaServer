@@ -117,12 +117,10 @@ export const router = createRouter({
         {
             path: '/@:username?/:tab?',
             name: 'profile',
-            meta: { protected: true },
             component: () => import('@/views/ProfileView.vue'),
         },
         {
             path: '/profile',
-            meta: { protected: true },
             redirect: () => {
                 // redirect to the logged in user's profile
                 const { userData } = useAuth();
@@ -131,7 +129,6 @@ export const router = createRouter({
         },
         {
             path: '/profile/:username/:tab?',
-            meta: { protected: true },
             redirect: (to) => ({
                 name: 'profile',
                 params: to.params,
