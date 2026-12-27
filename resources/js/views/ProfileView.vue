@@ -88,7 +88,7 @@ const popoverItems = computed<PopoverItem[]>(() => [
     },
 ]);
 
-const baseUrl = computed(() => (userProfile.value?.name ? `/@${userProfile.value.name}` : undefined));
+const baseUrl = computed(() => (userProfile.value?.name ? `/@${userProfile.value.name}` : `/@${username.value}`));
 
 watch(
     () => route.params.tab,
@@ -146,7 +146,7 @@ provide(
                                     {{ tab.title ?? tab.name }}
                                 </ButtonBase>
                             </div>
-                            <div class="mb-auto flex h-8 flex-wrap gap-2 py-0.5 *:h-7 *:min-w-7 *:p-0">
+                            <div v-if="userProfile?.id" class="mb-auto flex h-8 flex-wrap gap-2 py-0.5 *:h-7 *:min-w-7 *:p-0">
                                 <ButtonText
                                     v-if="isAuthenticated && !isOwnProfile"
                                     class="gap-1 sm:px-2"
