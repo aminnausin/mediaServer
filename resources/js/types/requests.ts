@@ -66,3 +66,8 @@ export interface PlaybackProgressStoreRequest {
     progress_offset: number;
     record_id?: number;
 }
+
+export interface ProfileUpdateRequest {
+    display_name?: string | null;
+    bio?: string | null;
+}
