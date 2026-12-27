@@ -22,7 +22,7 @@ use App\Http\Controllers\Api\V1\MetadataController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PlaybackController;
 use App\Http\Controllers\Api\V1\PlaybackProgressController;
-use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\Profile\ProfileController;
 use App\Http\Controllers\Api\V1\Pulse\PulseController;
 use App\Http\Controllers\Api\V1\RecordController;
 use App\Http\Controllers\Api\V1\SeriesController;
@@ -131,9 +131,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     });
 
     // Users and Profiles
-    Route::get('/profiles/search/{username?}', [ProfileController::class, 'findUser']);
     Route::resource('/users', UserController::class)->only(['index', 'destroy']);
-    Route::resource('/profiles', ProfileController::class)->only(['show', 'store', 'update']);
+
+    Route::get('/profiles/search/{username?}', [ProfileController::class, 'findUser']);
 
     // Records and Views
     Route::resource('/records', RecordController::class)->only(['index', 'store', 'destroy']);
@@ -239,6 +239,11 @@ Route::prefix('/metadata/{metadata}')->group(function () {
         Route::get('/import', [ExternalMetadataController::class, 'importLyrics']);
         Route::get('/search', [ExternalMetadataController::class, 'searchLyrics']);
     });
+});
+
+// Public profiles
+Route::prefix('profiles')->group(function () {
+    Route::get('/@{username}', [ProfileController::class, 'showByName']);
 });
 
 // Content
