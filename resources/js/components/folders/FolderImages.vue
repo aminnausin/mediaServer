@@ -105,9 +105,9 @@ const generatePreview = async () => {
                     :class="[
                         'grid w-full grid-cols-1 gap-2',
                         {
-                            '@4xl:grid-cols-4': filteredImages.length >= 4,
-                            '@[42rem]:grid-cols-3': filteredImages.length > 2,
-                            '@sm:grid-cols-2': filteredImages.length >= 2,
+                            '@4xl:grid-cols-4': replacedImages.length >= 4,
+                            '@[42rem]:grid-cols-3': replacedImages.length > 2,
+                            '@sm:grid-cols-2': replacedImages.length >= 2,
                             'max-h-none': isShowingReplaced,
                         },
                     ]"
