@@ -23,8 +23,8 @@ if (FLAGS.USE_NPROGRESS) {
     });
 }
 
-application.use(router);
 application.use(pinia);
+application.use(router);
 application.use(VueQueryPlugin, { queryClient });
 
 application.mount('#app');
