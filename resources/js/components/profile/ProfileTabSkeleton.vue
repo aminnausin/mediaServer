@@ -2,7 +2,7 @@
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 </script>
 <template>
-    <ResourceTab class="flex-1 animate-pulse">
+    <ResourceTab class="flex-1 *:animate-pulse">
         <div class="flex flex-col gap-1">
             <div class="flex flex-wrap justify-between gap-x-2 gap-y-1">
                 <div class="flex flex-1 flex-col gap-2">
