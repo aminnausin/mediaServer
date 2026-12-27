@@ -19,6 +19,16 @@ class ProfileController extends Controller {
     use HttpResponses;
     use LogsModelChanges;
 
+    public function showByName(?string $username = null) {
+        $user = $username
+            ? User::where('name', $username)->firstOrFail()
+            : request()->user();
+
+        $user->load(['profile', 'profile.primaryAvatar', 'profile.primaryBanner', 'profile.images']);
+
+        return new ProfileResource($user);
+    }
+
     /**
      * Display the specified resource.
      * Get user by id
