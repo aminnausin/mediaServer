@@ -1,4 +1,17 @@
-import type { FolderResource, ImageResource, MetadataResource, SeriesRelation, SeriesResource, VideoResource } from './resources';
+import type { FolderResource, ImageResource, MetadataResource, ProfileResource, SeriesRelation, SeriesResource, VideoResource } from './resources';
+
+export interface ProfileImageEditorProps {
+    resource: ProfileResource;
+    images: ImageResource[];
+    title?: string;
+    queryKeys?: string[][];
+}
+
+export interface ProfileEditorProps {
+    resource: ProfileResource;
+    queryKeys: string[][];
+    title?: string;
+}
 
 export interface FolderImageEditorProps {
     resource: SeriesResource;
