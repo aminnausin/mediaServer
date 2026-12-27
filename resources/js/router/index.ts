@@ -115,6 +115,10 @@ export const router = createRouter({
             component: () => import('@/views/HistoryView.vue'),
         },
         {
+            path: '/@',
+            redirect: '/@me',
+        },
+        {
             path: '/profile',
             redirect: '/@me',
         },
@@ -122,11 +126,11 @@ export const router = createRouter({
             path: '/@me',
             redirect: () => {
                 const { userData } = useAuth();
-                return userData.value?.id ? { name: 'profile', params: { username: userData.value.name } } : { name: 'login' };
+                return userData.value?.id ? { name: 'profile', params: { username: userData.value.name } } : { name: 'login', query: { redirect: '/@me' } };
             },
         },
         {
-            path: '/@:username?/:tab?',
+            path: '/@:username/:tab?',
             name: 'profile',
             component: () => import('@/views/ProfileView.vue'),
         },
