@@ -26,13 +26,15 @@ const activityDays = computed(() => data.value?.activity?.days ?? []);
 
 const maxActivity = computed(() => Math.max(1, ...activityDays.value.map((day) => day.count)));
 
-function activityIntensity(count: number) {
-    if (!count) return 'bg-surface-3 dark:bg-neutral-800';
-    if (count / maxActivity.value <= 0.25) return 'bg-green-900/40 dark:bg-green-900/50';
-    if (count / maxActivity.value <= 0.5) return 'bg-green-700/60 dark:bg-green-700/70';
-    if (count / maxActivity.value <= 0.75) return 'bg-green-600/80 dark:bg-green-600';
-    return 'bg-green-500 dark:bg-green-500';
-}
+const intensityClasses = [
+    'bg-surface-3 dark:bg-neutral-800',
+    'bg-green-900/40 dark:bg-green-900/50',
+    'bg-green-700/60 dark:bg-green-700/70',
+    'bg-green-600/80 dark:bg-green-600',
+    'bg-green-500 dark:bg-green-500',
+];
+
+const activityLevel = (count: number) => Math.ceil((count / maxActivity.value) * 4);
 </script>
 
 <template>
@@ -75,7 +77,7 @@ function activityIntensity(count: number) {
                             v-for="day in activityDays"
                             :key="day.date"
                             :title="`${day.count} activit${day.count === 1 ? 'y' : 'ies'} on ${toFormattedDate(day.date + 'T12:00:00', false, { day: '2-digit', month: '2-digit', year: 'numeric' })}`"
-                            :class="cn('size-3 rounded-[3px] transition-colors', activityIntensity(day.count))"
+                            :class="cn('size-3 rounded-[3px]', intensityClasses[activityLevel(day.count)])"
                         />
                     </div>
                 </div>
@@ -84,11 +86,7 @@ function activityIntensity(count: number) {
                     <span>{{ data?.activity?.from }}</span>
                     <div class="flex items-center gap-1">
                         <span>Less</span>
-                        <span
-                            v-for="level in [0, 1, 2, 3, 4]"
-                            :key="level"
-                            :class="cn('size-3 rounded-[3px]', activityIntensity(level === 0 ? 0 : Math.ceil((maxActivity * level) / 4)))"
-                        />
+                        <span v-for="(color, level) in intensityClasses" :key="level" :class="cn('size-3 rounded-[3px]', color)" />
                         <span>More</span>
                     </div>
                     <span>{{ data?.activity?.to }}</span>
