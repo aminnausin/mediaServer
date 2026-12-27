@@ -20,7 +20,7 @@ class ProfileResource extends JsonResource {
             'username' => $this->name,
             'created_at' => $this->created_at,
             'last_active' => $this->last_active,
-            'avatar' => $profile?->relationLoaded('primaryAvatar') && $profile->primaryAvatar ? asset("/storage/{$profile->primaryAvatar->path}") : '',
+            'avatar' => $profile?->relationLoaded('primaryAvatar') && $profile->primaryAvatar ? asset("/storage/{$profile->primaryAvatar->path}") : null,
 
             'primary_avatar_id' => $profile?->primary_avatar_id,
             'primary_banner_id' => $profile?->primary_banner_id,

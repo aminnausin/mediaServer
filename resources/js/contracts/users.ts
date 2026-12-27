@@ -11,8 +11,7 @@ export interface UserResource {
     last_active: string;
 }
 
-export interface ProfileResource extends Pick<UserResource, 'id' | 'name' | 'username' | 'created_at'> {
-    avatar: string;
+export interface ProfileResource extends Pick<UserResource, 'id' | 'name' | 'username' | 'created_at' | 'avatar'> {
     last_active: string | null;
     primary_avatar_id?: number;
     primary_banner_id?: number;
