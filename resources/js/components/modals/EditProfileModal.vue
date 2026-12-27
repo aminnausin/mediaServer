@@ -37,7 +37,7 @@ const invalidateQueries = () => {
 
 <template>
     <BaseModal>
-        <template #title>Edit Profile</template>
+        <template #title>{{ modalProps.title ?? 'Edit Profile' }}</template>
         <template #description v-if="modalProps.resource?.edited_at && modalProps.resource.editor_id">
             <EditItemHeader :edited_at="modalProps.resource.edited_at" :editor_id="modalProps.resource.editor_id" />
         </template>
