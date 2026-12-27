@@ -12,14 +12,15 @@ class ProfileResource extends JsonResource {
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array {
-        $profile = $this->whenLoaded('profile');
+        $profile = $this->relationLoaded('profile') ? $this->profile : null;
 
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'username' => $this->name,
             'created_at' => $this->created_at,
             'last_active' => $this->last_active,
-            'avatar' => $profile?->relationLoaded('primaryAvatar') && $profile->primaryAvatar ? asset("/storage/{$profile->primaryAvatar->path}") : null,
+            'avatar' => $profile?->relationLoaded('primaryAvatar') && $profile->primaryAvatar ? asset("/storage/{$profile->primaryAvatar->path}") : '',
 
             'primary_avatar_id' => $profile?->primary_avatar_id,
             'primary_banner_id' => $profile?->primary_banner_id,
