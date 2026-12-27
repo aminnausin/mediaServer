@@ -40,7 +40,7 @@ class UserStoreRequest extends FormRequest {
                 'unique:users,name',
                 'regex:/^(?=.*[a-z])[a-z0-9_-]+$/',
                 'not_regex:/^[_-]|[_-]$|[_-]{2}/',
-                'not_in:profile,api,admin,user,settings,login,register,logout,home,dashboard',
+                'not_in:profile,api,admin,user,settings,login,register,logout,home,dashboard,me',
             ],
             'email' => ['required', 'string', 'lowercase', 'max:255', 'unique:users,email', Rules\Email::defaults()],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
