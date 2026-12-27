@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Profile;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\ProfileUpdateRequest;
 use App\Http\Resources\ProfileResource;
 use App\Models\User;
 use App\Traits\HasMeaningfulChanges;
@@ -42,5 +43,33 @@ class ProfileController extends Controller {
         } catch (\Throwable $th) {
             return $this->error(null, 'Unable to get user. Error: ' . $th->getMessage(), 500);
         }
+    }
+
+    public function update(ProfileUpdateRequest $request) {
+        $user = $request->user();
+        $profile = $user->profile()->firstOrCreate();
+
+        $validated = $request->validated();
+        $profile->fill($validated);
+
+        if ($profile->isDirty()) {
+            $user = Auth::user();
+
+            if ($this->hasMeaningfulChanges($profile, [])) {
+                $profile->fill(['editor_id' => $user->id, 'edited_at' => now()]);
+            }
+
+            $this->logModelChanges($profile, [], $user);
+            $profile->timestamps = false;
+            $profile->save();
+            $profile->timestamps = true;
+            $profile->refresh();
+        }
+
+        $profile->load('primaryAvatar', 'primaryBanner', 'images.user');
+
+        return response()->json(new ProfileResource(
+            $user->setRelation('profile', $profile)
+        ));
     }
 }
