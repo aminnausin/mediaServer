@@ -100,7 +100,7 @@ class ProfileController extends Controller {
 
         $recent = fn (MediaType $type, int $limit) => $mediaOfType($type)
             ->select('metadata_id')
-            ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder')
+            ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder', 'metadata.video.metadata.playbackProgress')
             ->groupBy('metadata_id')
             ->reorder()
             ->orderByRaw('MAX(created_at) DESC')
@@ -110,10 +110,25 @@ class ProfileController extends Controller {
             ->filter()
             ->values();
 
+        $mostPlayed = fn (MediaType $type, int $limit) => $mediaOfType($type)
+            ->selectRaw('metadata_id, COUNT(*) AS play_count')
+            ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder', 'metadata.video.metadata.playbackProgress')
+            ->groupBy('metadata_id')
+            ->reorder()
+            ->orderByRaw('COUNT(*) DESC, MAX(created_at) DESC')
+            ->limit($limit)
+            ->get()
+            ->filter(fn ($history) => $history->metadata?->video)
+            ->map(fn ($history) => [
+                'play_count' => (int) $history->play_count,
+                'media' => new VideoResource($history->metadata->video),
+            ])
+            ->values();
+
         $videosWatched = $mediaOfType(MediaType::VIDEO)->count('metadata_id');
         $songsListened = $mediaOfType(MediaType::AUDIO)->count('metadata_id');
 
-        $recentlyWatched = $recent(MediaType::VIDEO, 3);
+        $recentlyWatched = $recent(MediaType::VIDEO, 6);
         $recentlyListened = $recent(MediaType::AUDIO, 12);
 
         // 52 weeks of activity
@@ -144,6 +159,8 @@ class ProfileController extends Controller {
 
             'recently_watched' => VideoResource::collection($recentlyWatched),
             'recently_listened' => VideoResource::collection($recentlyListened),
+            'most_played' => $mostPlayed(MediaType::VIDEO, 6),
+            'most_listened' => $mostPlayed(MediaType::AUDIO, 6),
 
             'activity' => [
                 'from' => $start->toDateString(),
