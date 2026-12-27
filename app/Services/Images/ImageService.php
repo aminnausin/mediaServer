@@ -11,6 +11,7 @@ use App\Exceptions\Images\InvalidImageDataException;
 use App\Models\Image;
 use App\Models\Metadata;
 use App\Models\Series;
+use App\Models\UserProfile;
 use Bepsvpt\Blurhash\Facades\BlurHash;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
@@ -378,6 +379,7 @@ class ImageService {
         $prefix = match (true) {
             $owner instanceof Metadata => 'metadata',
             $owner instanceof Series => 'series',
+            $owner instanceof UserProfile => 'users',
             default => throw new \UnexpectedValueException('Unknown imageable: ' . $owner::class),
         };
 
