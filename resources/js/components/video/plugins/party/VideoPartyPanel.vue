@@ -23,6 +23,7 @@ const partyUsers = ref<UserResource[]>([
     {
         id: 2560,
         name: 'zutomayo',
+        username: 'zutomayo',
         email: 'test2@tmu.ca',
         last_active: 'today',
         created_at: '2025-03-02',
@@ -30,6 +31,7 @@ const partyUsers = ref<UserResource[]>([
     {
         id: 2561,
         name: 'purpleschala',
+        username: 'purpleschala',
         email: 'test3@tmu.ca',
         last_active: 'today',
         created_at: '2025-03-02',
