@@ -12,8 +12,13 @@ import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
 const props = defineProps<{ isLoadingContent: boolean; userProfile?: ProfileResource }>();
 
 const profilePicture = computed(() => {
-    if (!props.userProfile?.name || props.userProfile.name[0] === 'a') return '/storage/avatars/default.jpg';
-    return props.userProfile.avatar ?? `https://ui-avatars.com/api/?name=${props.userProfile.name[0]}&amp;color=7F9CF5&amp;background=random`;
+    const defaultAvatar =
+        !props.userProfile?.name || props.userProfile?.name[0] === 'a'
+            ? '/storage/avatars/default.jpg'
+            : `https://ui-avatars.com/api/?name=${props.userProfile?.name[0]}&amp;color=7F9CF5&amp;background=random`;
+    if (!props.userProfile?.name) return defaultAvatar;
+
+    return props.userProfile.avatar ?? defaultAvatar;
 });
 </script>
 <template>
@@ -21,7 +26,7 @@ const profilePicture = computed(() => {
         <div
             class="ring-r-default/5 flex min-h-52 items-end overflow-clip rounded-t-xl bg-cover bg-center text-white ring-1 lg:h-64 2xl:h-72"
             alt="banner"
-            style="background-image: url('https://s4.anilist.co/file/anilistcdn/user/banner/b6792701-mBLPRvzr3xPL.jpg')"
+            :style="{ 'background-image': `url(${userProfile?.banner_image?.path ?? 'https://s4.anilist.co/file/anilistcdn/user/banner/b6792701-mBLPRvzr3xPL.jpg'})` }"
         >
             <div v-if="!isLoadingContent && userProfile?.id" class="flex w-full flex-wrap items-end gap-4 bg-linear-to-b from-transparent to-neutral-950/40 p-3 text-center">
                 <LazyImage
@@ -30,8 +35,8 @@ const profilePicture = computed(() => {
                     :wrapper-class="'relative h-fit w-fit mx-auto'"
                     :src="profilePicture"
                 />
-                <div class="text-centre flex flex-1 flex-wrap items-end justify-center gap-1 sm:pb-2 xl:pb-4">
-                    <h2 class="w-full text-2xl font-semibold text-balance capitalize sm:flex-1 sm:text-left">{{ userProfile.name }}</h2>
+                <div class="text-centre flex flex-1 flex-wrap items-end justify-center gap-1 sm:pb-2">
+                    <h2 class="w-full text-2xl font-semibold text-balance capitalize sm:flex-1 sm:text-left">{{ userProfile.display_name ?? userProfile.name }}</h2>
                     <p v-if="userProfile.created_at" class="text-sm" :title="toFormattedDate(userProfile.created_at)">
                         Member since: {{ toTimeSpan(userProfile.created_at || '', '') }}
                     </p>
