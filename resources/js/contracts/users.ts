@@ -29,6 +29,8 @@ export interface UserActivityResource {
     overview: UserActivityOverview;
     recently_watched: VideoResource[];
     recently_listened: VideoResource[];
+    most_played: { play_count: number; media: VideoResource }[];
+    most_listened: { play_count: number; media: VideoResource }[];
     activity: UserActivityCalendar;
 }
 
