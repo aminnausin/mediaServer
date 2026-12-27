@@ -1,4 +1,4 @@
-import type { ImageResource } from '@/contracts/media';
+import type { ImageResource, MetadataResource, VideoResource } from '@/contracts/media';
 
 export interface UserResource {
     id: number;
@@ -11,16 +11,42 @@ export interface UserResource {
     last_active: string;
 }
 
-export interface ProfileResource extends UserResource {
-    display_name?: string;
-    bio?: string;
-    avatar_image?: ImageResource;
-    banner_image?: ImageResource;
+export interface ProfileResource extends Pick<UserResource, 'id' | 'name' | 'username' | 'created_at'> {
+    avatar: string;
+    last_active: string | null;
     primary_avatar_id?: number;
     primary_banner_id?: number;
-    editor_id?: number;
-    edited_at?: string;
-    images?: ImageResource[];
-    created_at: string;
-    updated_at: string;
+    avatar_image: ImageResource | null;
+    banner_image: ImageResource | null;
+    images: ImageResource[] | null;
+    editor_id: number | null;
+    edited_at: string | null;
+    display_name: string | null;
+    bio: string | null;
+    profile: null;
+}
+
+export interface UserActivityResource {
+    overview: UserActivityOverview;
+    recently_watched: VideoResource[];
+    recently_listened: VideoResource[];
+    activity: UserActivityCalendar;
+}
+
+export interface UserActivityOverview {
+    videos_watched: number;
+    songs_listened: number;
+    total_plays: number;
+    active_days: number;
+}
+
+export interface UserActivityCalendar {
+    from: string;
+    to: string;
+    days: UserActivityDay[];
+}
+
+export interface UserActivityDay {
+    date: string;
+    count: number;
 }

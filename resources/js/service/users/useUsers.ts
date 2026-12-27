@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue';
-import type { ProfileResource } from '@/types/resources';
+import type { ProfileResource, UserActivityResource } from '@/types/resources';
 
-import { getProfileById, getProfileByName } from '@/service/users/api';
+import { getProfileActivity, getProfileById, getProfileByName } from '@/service/users/api';
 import { computed, toValue } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 
@@ -16,7 +16,7 @@ export function useUserProfile(username: MaybeRefOrGetter<string>) {
             return data;
         },
         staleTime: 60 * 1000,
-        retry: 1,
+        retry: false,
     });
 }
 
@@ -32,6 +32,22 @@ export function useUserProfileById(id: MaybeRefOrGetter<number>) {
         },
         enabled: computed(() => !!toValue(id)),
         staleTime: 60 * 1000,
-        retry: 1,
+        retry: false,
+    });
+}
+
+export function useUserActivity(username: MaybeRefOrGetter<string>) {
+    return useQuery<UserActivityResource>({
+        queryKey: computed(() => ['profileActivity', toValue(username)]),
+        queryFn: async () => {
+            const { data } = await getProfileActivity(toValue(username));
+
+            if (!data) {
+                throw new Error('Profile not found');
+            }
+
+            return data;
+        },
+        retry: false,
     });
 }

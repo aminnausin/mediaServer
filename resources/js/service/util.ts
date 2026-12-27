@@ -239,8 +239,8 @@ export function isAxiosError(error: unknown): error is AxiosError {
     return (error as AxiosError).isAxiosError === true;
 }
 
-export function toPlural(value: number): string {
-    return value != 1 ? 's' : '';
+export function toPlural(value: number, singularValue: string = ''): string {
+    return value != 1 ? 's' : singularValue;
 }
 
 export function getClientX(event: TouchEvent | MouseEvent): number {

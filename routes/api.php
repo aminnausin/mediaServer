@@ -256,6 +256,7 @@ Route::prefix('/series/{series}')->group(function () {
 // Public profiles
 Route::prefix('profiles')->group(function () {
     Route::get('/@{username}', [ProfileController::class, 'showByName']);
+    Route::get('/@{username}/activity', [ProfileController::class, 'activity']);
 });
 
 // Content

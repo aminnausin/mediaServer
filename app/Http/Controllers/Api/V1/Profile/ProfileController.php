@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Api\V1\Profile;
 
+use App\Enums\MediaType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\ProfileUpdateRequest;
 use App\Http\Resources\ProfileResource;
+use App\Http\Resources\VideoResource;
 use App\Models\User;
 use App\Traits\HasMeaningfulChanges;
 use App\Traits\HttpResponses;
 use App\Traits\LogsModelChanges;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -81,5 +85,67 @@ class ProfileController extends Controller {
         return response()->json(new ProfileResource(
             $user->setRelation('profile', $profile)
         ));
+    }
+
+    public function activity(string $username) {
+        $user = User::query()->where('name', $username)->firstOrFail();
+
+        $mediaOfType = fn (MediaType $type) => $user->history()->whereHas('metadata', fn ($query) => $query->where('media_type', $type->value));
+
+        $totalPlays = $user->history()->count();
+
+        $recent = fn (MediaType $type, int $limit) => $mediaOfType($type)
+            ->select('metadata_id')
+            ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder')
+            ->groupBy('metadata_id')
+            ->reorder()
+            ->orderByRaw('MAX(created_at) DESC')
+            ->limit($limit)
+            ->get()
+            ->pluck('metadata.video')
+            ->filter()
+            ->values();
+
+        $videosWatched = $mediaOfType(MediaType::VIDEO)->count('metadata_id');
+        $songsListened = $mediaOfType(MediaType::AUDIO)->count('metadata_id');
+
+        $recentlyWatched = $recent(MediaType::VIDEO, 3);
+        $recentlyListened = $recent(MediaType::AUDIO, 12);
+
+        // 52 weeks of activity
+        $start = now()->startOfWeek()->subWeeks(51);
+        $end = $start->copy()->addDays(363);
+        $now = now();
+
+        $dailyCounts = $user->history()->whereBetween('created_at', [$start, $now])
+            ->selectRaw('DATE(created_at) AS date, COUNT(*) AS count')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('count', 'date');
+
+        $activityDays = collect(CarbonPeriod::create($start->toDateString(), $end->toDateString()))->map(fn (CarbonInterface $date) => [
+            'date' => $date->toDateString(),
+            'count' => (int) $dailyCounts->get($date->toDateString(), 0),
+        ]);
+
+        $activeDays = $activityDays->where('count', '>', 0)->count();
+
+        return response()->json([
+            'overview' => [
+                'videos_watched' => $videosWatched,
+                'songs_listened' => $songsListened,
+                'total_plays' => $totalPlays,
+                'active_days' => $activeDays,
+                // add total_watchtime
+            ],
+
+            'recently_watched' => VideoResource::collection($recentlyWatched),
+            'recently_listened' => VideoResource::collection($recentlyListened),
+
+            'activity' => [
+                'from' => $start->toDateString(),
+                'to' => $end->toDateString(),
+                'days' => $activityDays,
+            ],
+        ]);
     }
 }
