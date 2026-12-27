@@ -45,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(['/pageview/event', '/api/event']);
     })
-    ->withExceptions(function (Exceptions $_) {
-        //
+    ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $_) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();
