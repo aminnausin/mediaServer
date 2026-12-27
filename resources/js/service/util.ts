@@ -246,3 +246,7 @@ export function toPlural(value: number): string {
 export function getClientX(event: TouchEvent | MouseEvent): number {
     return 'touches' in event ? event.touches[0]?.clientX : event.clientX;
 }
+
+export function toPossessive(value?: string): string {
+    return `${value}${value?.toLowerCase().endsWith('s') ? "'" : "'s"}`;
+}
