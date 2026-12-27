@@ -6,6 +6,7 @@ use App\Notifications\QueuedResetPassword;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -65,6 +66,10 @@ class User extends Authenticatable {
             'id',
             'primary_avatar_id'
         );
+    }
+
+    public function history(): HasMany {
+        return $this->hasMany(Record::class);
     }
 
     protected function displayName(): Attribute {
