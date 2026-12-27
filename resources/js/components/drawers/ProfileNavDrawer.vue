@@ -31,7 +31,7 @@ watch(
             <DashboardSidebarCard
                 v-for="(tab, index) in tabs"
                 :key="index"
-                :to="`${baseUrl}/details/${tab.name}`"
+                :to="`${baseUrl}/${tab.name}`"
                 :disabled="tab.disabled"
                 :is-active="activeProfileTab?.name === tab.name"
             >

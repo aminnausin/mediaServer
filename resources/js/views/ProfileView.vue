@@ -88,7 +88,7 @@ const popoverItems = computed<PopoverItem[]>(() => [
     },
 ]);
 
-const baseUrl = computed(() => (userProfile.value?.name ? `/profile/${userProfile.value.name}` : undefined));
+const baseUrl = computed(() => (userProfile.value?.name ? `/@${userProfile.value.name}` : undefined));
 
 watch(
     () => route.params.tab,
@@ -129,7 +129,7 @@ provide(
                                 "
                             >
                                 <ProiconsMenu class="size-4" />
-                                <span class="capitalize">{{ activeProfileTab?.name ?? 'Overview' }}</span>
+                                <span class="capitalize">{{ activeProfileTab?.title ?? activeProfileTab?.name ?? 'Overview' }}</span>
                             </ButtonBase>
                             <div class="bg-surface-3/50 dark:bg-surface-3 scrollbar-minimal mr-auto hidden h-fit w-fit flex-wrap gap-0.5 overflow-x-auto rounded-lg p-0.5 @md:flex">
                                 <ButtonBase
