@@ -124,7 +124,7 @@ export const router = createRouter({
             redirect: () => {
                 // redirect to the logged in user's profile
                 const { userData } = useAuth();
-                return { name: 'profile', params: { username: userData.value?.name } };
+                return { name: 'profile', params: { username: userData.value?.name ?? 'me' } };
             },
         },
         {

@@ -24,7 +24,8 @@ class ProfileController extends Controller {
     use HttpResponses;
     use LogsModelChanges;
 
-    public function showByName(?string $username = null) {
+    public function showByName(Request $request, ?string $username = null) {
+        if ($username === 'me') $username = $request?->user()?->name ?? null;
         $user = $username
             ? User::where('name', $username)->firstOrFail()
             : request()->user();
