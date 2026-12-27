@@ -59,7 +59,7 @@ const handleSubmit = () => {
         {
             onSuccess: (response) => {
                 emit('handleFinish', response?.data);
-                toast.add('Success', { type: 'success', description: 'Edit submittsaved!', life: 3000 });
+                toast.add('Success', { type: 'success', description: 'Edit submitted!', life: 3000 });
             },
             onError: () => {
                 toast.add('Error', { type: 'danger', description: 'Unable to update profile.', life: 3000 });
