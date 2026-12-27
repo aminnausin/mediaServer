@@ -6,7 +6,7 @@ export async function getProfileByName(username: string): Promise<{ data: Profil
     const parsedId = Number.parseInt(username);
     if (!Number.isNaN(parsedId) && parsedId.toString() === username) return getProfileById(parsedId);
 
-    const { data } = await API.get(`/profiles/search/${username}`);
+    const { data } = await API.get(`/profiles/@${username}`);
     return data ?? null;
 }
 
