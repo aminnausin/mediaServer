@@ -27,8 +27,8 @@ export interface ProfileResource extends Pick<UserResource, 'id' | 'name' | 'use
 
 export interface UserActivityResource {
     overview: UserActivityOverview;
-    recently_watched: VideoResource[];
-    recently_listened: VideoResource[];
+    recently_watched: { recorded_at: string; media: VideoResource }[];
+    recently_listened: { recorded_at: string; media: VideoResource }[];
     most_played: { play_count: number; media: VideoResource }[];
     most_listened: { play_count: number; media: VideoResource }[];
     activity: UserActivityCalendar;

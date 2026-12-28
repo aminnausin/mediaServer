@@ -95,19 +95,21 @@ class ProfileController extends Controller {
         $user = User::query()->where('name', $username)->firstOrFail();
 
         $mediaOfType = fn (MediaType $type) => $user->history()->whereHas('metadata', fn ($query) => $query->where('media_type', $type->value));
-
         $totalPlays = $user->history()->count();
 
-        $recent = fn (MediaType $type, int $limit) => $mediaOfType($type)
-            ->select('metadata_id')
+        $recentlyPlayed = fn (MediaType $type, int $limit) => $mediaOfType($type)
+            ->selectRaw('metadata_id, MAX(created_at) AS created_at')
             ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder', 'metadata.video.metadata.playbackProgress')
             ->groupBy('metadata_id')
             ->reorder()
             ->orderByRaw('MAX(created_at) DESC')
             ->limit($limit)
             ->get()
-            ->pluck('metadata.video')
-            ->filter()
+            ->filter(fn ($record) => $record->metadata?->video)
+            ->map(fn ($record) => [
+                'recorded_at' => $record->created_at,
+                'media' => new VideoResource($record->metadata->video),
+            ])
             ->values();
 
         $mostPlayed = fn (MediaType $type, int $limit) => $mediaOfType($type)
@@ -127,9 +129,6 @@ class ProfileController extends Controller {
 
         $videosWatched = $mediaOfType(MediaType::VIDEO)->count('metadata_id');
         $songsListened = $mediaOfType(MediaType::AUDIO)->count('metadata_id');
-
-        $recentlyWatched = $recent(MediaType::VIDEO, 6);
-        $recentlyListened = $recent(MediaType::AUDIO, 12);
 
         // 52 weeks of activity
         $start = now()->startOfWeek()->subWeeks(51);
@@ -157,10 +156,10 @@ class ProfileController extends Controller {
                 // add total_watchtime
             ],
 
-            'recently_watched' => VideoResource::collection($recentlyWatched),
-            'recently_listened' => VideoResource::collection($recentlyListened),
+            'recently_watched' => $recentlyPlayed(MediaType::VIDEO, 6),
+            'recently_listened' => $recentlyPlayed(MediaType::AUDIO, 12),
             'most_played' => $mostPlayed(MediaType::VIDEO, 6),
-            'most_listened' => $mostPlayed(MediaType::AUDIO, 6),
+            'most_listened' => $mostPlayed(MediaType::AUDIO, 12),
 
             'activity' => [
                 'from' => $start->toDateString(),
