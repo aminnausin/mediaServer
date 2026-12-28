@@ -123,13 +123,6 @@ export const router = createRouter({
             redirect: '/@me',
         },
         {
-            path: '/@me',
-            redirect: () => {
-                const { userData } = useAuth();
-                return userData.value?.id ? { name: 'profile', params: { username: userData.value.name } } : { name: 'login', query: { redirect: '/@me' } };
-            },
-        },
-        {
             path: '/@:username/:tab?',
             name: 'profile',
             component: () => import('@/views/ProfileView.vue'),
@@ -272,7 +265,7 @@ router.beforeEach(async (to, from, next) => {
         return redirectGuest(to, from, next);
     }
 
-    const isProtected = to.matched.some((r) => r.meta?.protected);
+    const isProtected = to.matched.some((r) => r.meta?.protected) || (to.name === 'profile' && to.params.username === 'me');
 
     // Proceed to next route if unprotected
     if (!isProtected) {
