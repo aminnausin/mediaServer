@@ -9,6 +9,7 @@ use App\Http\Resources\ProfileResource;
 use App\Http\Resources\VideoResource;
 use App\Models\User;
 use App\Traits\HasMeaningfulChanges;
+use App\Traits\HasPeriod;
 use App\Traits\HttpResponses;
 use App\Traits\LogsModelChanges;
 use Carbon\CarbonInterface;
@@ -18,9 +19,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller {
     use HasMeaningfulChanges;
+    use HasPeriod;
     use HttpResponses;
     use LogsModelChanges;
 
@@ -91,13 +94,21 @@ class ProfileController extends Controller {
         return response()->json(new ProfileResource($user->setRelation('profile', $profile)));
     }
 
-    public function activity(string $username) {
+    public function activity(Request $request, string $username) {
         $user = User::query()->where('name', $username)->firstOrFail();
+
+        $validated = $request->validate([
+            'period' => ['nullable', Rule::in(['24_hours', '7_days', '30_days'])],
+        ]);
+
+        $this->period = $validated['period'] ?? null;
+        $since = $this->period ? now()->sub($this->periodAsInterval()) : null;
 
         $mediaOfType = fn (MediaType $type) => $user->history()->whereHas('metadata', fn ($query) => $query->where('media_type', $type->value));
         $totalPlays = $user->history()->count();
 
         $recentlyPlayed = fn (MediaType $type, int $limit) => $mediaOfType($type)
+            ->when($since, fn ($query) => $query->where('created_at', '>=', $since))
             ->selectRaw('metadata_id, MAX(created_at) AS created_at')
             ->with('metadata.video.metadata.primaryPoster', 'metadata.video.folder', 'metadata.video.metadata.playbackProgress')
             ->groupBy('metadata_id')
@@ -160,6 +171,7 @@ class ProfileController extends Controller {
             'recently_listened' => $recentlyPlayed(MediaType::AUDIO, 12),
             'most_played' => $mostPlayed(MediaType::VIDEO, 6),
             'most_listened' => $mostPlayed(MediaType::AUDIO, 12),
+            'period' => $this->period,
 
             'activity' => [
                 'from' => $start->toDateString(),
