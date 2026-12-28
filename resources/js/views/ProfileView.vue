@@ -12,7 +12,7 @@ import { useModalStore } from '@/stores/ModalStore';
 import { BasePopover } from '@/components/cedar-ui/popover';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '@/composables/auth/useAuth';
 
 import ProfileTabSkeleton from '@/components/profile/ProfileTabSkeleton.vue';
@@ -27,11 +27,13 @@ import ProiconsMenu from '~icons/proicons/menu';
 import ProiconsAdd from '~icons/proicons/add';
 import IconShare from '@/components/icons/IconShare.vue';
 import IconEdit from '@/components/icons/IconEdit.vue';
+import { toPossessive, toTitleCase } from '@/service/util';
 
 const VALID_TABS = new Set(['overview', 'friends', 'activity', 'images']);
 
 const modal = useModalStore();
 const route = useRoute();
+const router = useRouter();
 const username = computed(() => route.params.username?.toString());
 
 const popover = useTemplateRef('popover');
@@ -90,9 +92,37 @@ const popoverItems = computed<PopoverItem[]>(() => [
 
 const baseUrl = computed(() => (userProfile.value?.name ? `/@${userProfile.value.name}` : `/@${username.value}`));
 
+const documentTitle = computed(() => {
+    if (!userProfile.value?.name) return 'User Profile';
+
+    const baseTitle = `@${toPossessive(userProfile.value.name)} Profile`;
+    const tab = activeProfileTab.value?.name ?? 'overview';
+
+    if (!tab || tab.toLowerCase() === 'overview') return baseTitle;
+
+    return `${baseTitle} · ${toTitleCase(tab)}`;
+});
+
+watch(
+    documentTitle,
+    (title) => {
+        document.title = title;
+    },
+    { immediate: true },
+);
+
 watch(
     () => route.params.tab,
     (tab) => setTab(VALID_TABS.has(tab as string) ? (tab as string) : 'overview'),
+    { immediate: true },
+);
+
+watch(
+    () => userProfile.value?.name,
+    (name) => {
+        if (!name) return;
+        router.replace(`/@${name}${activeProfileTab.value ? `/${activeProfileTab.value.name}` : ''}`);
+    },
     { immediate: true },
 );
 
