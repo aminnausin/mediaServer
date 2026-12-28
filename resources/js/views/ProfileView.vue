@@ -4,6 +4,8 @@ import type { PopoverItem } from '@/types/types';
 import { computed, defineAsyncComponent, onMounted, provide, useTemplateRef, watch } from 'vue';
 import { handleEditProfile, handleEditProfileImages } from '@/service/profile/profileActions';
 import { ButtonBase, ButtonIcon, ButtonText } from '@/components/cedar-ui/button';
+import { toPossessive, toTitleCase } from '@/service/util';
+import { useRoute, useRouter } from 'vue-router';
 import { cn, drawer, toast } from '@aminnausin/cedar-ui';
 import { ContextMenuItem } from '@/components/cedar-ui/context-menu';
 import { useProfileTabs } from '@/components/profile/ProfileTabs';
@@ -12,7 +14,6 @@ import { useModalStore } from '@/stores/ModalStore';
 import { BasePopover } from '@/components/cedar-ui/popover';
 import { useAppStore } from '@/stores/AppStore';
 import { storeToRefs } from 'pinia';
-import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '@/composables/auth/useAuth';
 
 import ProfileTabSkeleton from '@/components/profile/ProfileTabSkeleton.vue';
@@ -27,7 +28,6 @@ import ProiconsMenu from '~icons/proicons/menu';
 import ProiconsAdd from '~icons/proicons/add';
 import IconShare from '@/components/icons/IconShare.vue';
 import IconEdit from '@/components/icons/IconEdit.vue';
-import { toPossessive, toTitleCase } from '@/service/util';
 
 const VALID_TABS = new Set(['overview', 'friends', 'activity', 'images']);
 

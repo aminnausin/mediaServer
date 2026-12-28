@@ -6,7 +6,6 @@ import { computed, inject } from 'vue';
 import { useUserActivity } from '@/service/users/useUsers';
 
 import RecentlyPlayedMedia from '@/components/profile/activity/RecentlyPlayedMedia.vue';
-import ProfileConnections from '@/components/profile/overview/ProfileConnections.vue';
 import MostPlayedMedia from '@/components/profile/activity/MostPlayedMedia.vue';
 import ActivityHistory from '@/components/profile/activity/ActivityHistory.vue';
 import ResourceTab from '@/components/resources/ResourceTab.vue';
@@ -55,7 +54,6 @@ const stats = computed(() => [
         <ActivityHistory :is-loading="isLoading" :data="data" />
         <MostPlayedMedia :is-loading="isLoading" :data="data" />
         <RecentlyPlayedMedia :is-loading="isLoading" :data="data" />
-        <ProfileConnections />
     </template>
     <ResourceTab v-else class="flex-1 animate-pulse" />
 </template>
