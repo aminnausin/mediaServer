@@ -1,4 +1,4 @@
-import type { ImageResource, MetadataResource, VideoResource } from '@/contracts/media';
+import type { ImageResource, VideoResource } from '@/contracts/media';
 
 export interface UserResource {
     id: number;
