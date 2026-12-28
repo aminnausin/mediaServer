@@ -19,6 +19,7 @@ const props = withDefaults(
         useGrid?: boolean;
         isLoading?: boolean;
         itemCount?: number;
+        titleClass?: string;
         skeletonCount?: number;
         skeletonClass?: string;
         noDataMessage?: string;
@@ -117,26 +118,30 @@ onMounted(async () => {
 
 <template>
     <section :class="cn('group/row content-auto space-y-3 [contain-intrinsic-size:auto_320px]', useGrid ? '' : $attrs.class)">
-        <div v-if="title" class="flex items-center justify-between">
-            <h2 class="text-lg">{{ title }}</h2>
-            <div v-if="!useGrid" class="bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
-                <ButtonBase
-                    v-for="direction in scrollDirections"
-                    :key="direction.value"
-                    :title="direction.title"
-                    :class="
-                        cn('h-7 rounded-md px-3 py-1 capitalize', 'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50', {
-                            'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
-                                direction.allowed,
-                        })
-                    "
-                    :disabled="!direction.allowed"
-                    @click="scrollByAmount(direction.value)"
-                >
-                    <component :is="direction.icon" class="size-4" />
-                </ButtonBase>
+        <slot name="header">
+            <div v-if="title" class="flex items-center justify-between">
+                <slot name="title">
+                    <h2 :class="cn('text-lg', titleClass)">{{ title }}</h2>
+                </slot>
+                <div v-if="!useGrid" class="bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
+                    <ButtonBase
+                        v-for="direction in scrollDirections"
+                        :key="direction.value"
+                        :title="direction.title"
+                        :class="
+                            cn('h-7 rounded-md px-3 py-1 capitalize', 'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50', {
+                                'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
+                                    direction.allowed,
+                            })
+                        "
+                        :disabled="!direction.allowed"
+                        @click="scrollByAmount(direction.value)"
+                    >
+                        <component :is="direction.icon" class="size-4" />
+                    </ButtonBase>
+                </div>
             </div>
-        </div>
+        </slot>
         <div class="relative">
             <template v-if="!useGrid && props.itemCount > 0 && (canScrollLeft || canScrollRight)">
                 <div
