@@ -23,6 +23,8 @@ const props = withDefaults(
         skeletonCount?: number;
         skeletonClass?: string;
         noDataMessage?: string;
+        directionButtonClass?: string;
+        contentClass?: string;
     }>(),
     {
         skeletonCount: 10,
@@ -129,10 +131,15 @@ onMounted(async () => {
                         :key="direction.value"
                         :title="direction.title"
                         :class="
-                            cn('h-7 rounded-md px-3 py-1 capitalize', 'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50', {
-                                'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
-                                    direction.allowed,
-                            })
+                            cn(
+                                'h-7 rounded-md px-3 py-1 capitalize',
+                                'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50',
+                                {
+                                    'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
+                                        direction.allowed,
+                                },
+                                directionButtonClass,
+                            )
                         "
                         :disabled="!direction.allowed"
                         @click="scrollByAmount(direction.value)"
@@ -189,10 +196,15 @@ onMounted(async () => {
             <div
                 ref="scrollContainer"
                 :class="
-                    cn('scrollbar-hide gap-3', useGrid ? $attrs.class : 'flex overflow-x-auto scroll-smooth', {
-                        'cursor-grab snap-x snap-mandatory': !useGrid && !isDragging,
-                        'cursor-grabbing scroll-auto select-none': isDragging,
-                    })
+                    cn(
+                        'scrollbar-hide gap-3',
+                        useGrid ? $attrs.class : 'flex overflow-x-auto scroll-smooth',
+                        {
+                            'cursor-grab snap-x snap-mandatory': !useGrid && !isDragging,
+                            'cursor-grabbing scroll-auto select-none': isDragging,
+                        },
+                        contentClass,
+                    )
                 "
                 @scroll="updateScrollState"
                 @pointerdown="onPointerDown"
