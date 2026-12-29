@@ -1,4 +1,5 @@
 import type { ImageResource, VideoResource } from '@/contracts/media';
+import type { ProfileConnectionResource } from '@/contracts/connections';
 
 export interface UserResource {
     id: number;
@@ -32,6 +33,7 @@ export interface UserActivityResource {
     most_played: { play_count: number; media: VideoResource }[];
     most_listened: { play_count: number; media: VideoResource }[];
     activity: UserActivityCalendar;
+    connections: ProfileConnectionResource[];
 }
 
 export interface UserActivityOverview {

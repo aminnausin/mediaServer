@@ -178,6 +178,10 @@ class ProfileController extends Controller {
                 'to' => $end->toDateString(),
                 'days' => $activityDays,
             ],
+            'connections' => $user->name === 'aminushki' ? [
+                ['id' => 1, 'provider' => 'anilist', 'url' => 'https://anilist.co/user/aminushki/', 'username' => 'aminushki'],
+                ['id' => 1, 'provider' => 'github', 'url' => 'https://github.com/aminnausin/', 'username' => 'aminnausin'],
+            ] : [],
         ]);
     }
 }

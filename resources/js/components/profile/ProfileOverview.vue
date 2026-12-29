@@ -6,12 +6,14 @@ import { computed, inject } from 'vue';
 import { useUserActivity } from '@/service/users/useUsers';
 
 import RecentlyPlayedMedia from '@/components/profile/activity/RecentlyPlayedMedia.vue';
+import ProfileConnections from '@/components/profile/overview/ProfileConnections.vue';
 import MostPlayedMedia from '@/components/profile/activity/MostPlayedMedia.vue';
 import ActivityHistory from '@/components/profile/activity/ActivityHistory.vue';
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 import MediaTag from '@/components/labels/MediaTag.vue';
 
 const profile = inject<ComputedRef<ProfileResource>>('data')!;
+const isOwnProfile = inject<ComputedRef<boolean>>('isOwnProfile')!;
 
 const { data, isLoading } = useUserActivity(() => profile.value.name);
 
@@ -24,7 +26,7 @@ const stats = computed(() => [
 </script>
 
 <template>
-    <template v-if="profile">
+    <template v-if="profile && !isLoading">
         <ResourceTab class="gap-1 text-sm">
             <h3 class="flex-1 text-xl">@{{ profile.name }}</h3>
             <p class="text-foreground-1">{{ profile?.bio }}</p>
@@ -54,6 +56,7 @@ const stats = computed(() => [
         <ActivityHistory :is-loading="isLoading" :data="data" />
         <MostPlayedMedia :is-loading="isLoading" :data="data" />
         <RecentlyPlayedMedia :is-loading="isLoading" :data="data" />
+        <ProfileConnections :is-loading="isLoading" :data="data" :is-own-profile="isOwnProfile" />
     </template>
     <ResourceTab v-else class="flex-1 animate-pulse" />
 </template>
