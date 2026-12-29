@@ -36,6 +36,7 @@ const scrollContainer = useTemplateRef('scrollContainer');
 const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 
+const isScrolling = ref(false);
 const isDragging = ref(false);
 const hasDragged = ref(false);
 
@@ -105,6 +106,11 @@ const onClickCapture = (e: MouseEvent) => {
     hasDragged.value = false;
 };
 
+const onScroll = () => {
+    updateScrollState();
+    isScrolling.value = true;
+};
+
 watch(() => [props.isLoading, props.itemCount, props.useGrid], updateScrollState, { flush: 'post' });
 
 onMounted(async () => {
@@ -151,7 +157,7 @@ onMounted(async () => {
                         cn(
                             'from-surface-1 duration-input bg-linear-to-r to-transparent opacity-0 transition-opacity',
                             'pointer-events-none absolute inset-y-0 left-0 z-10 w-2 dark:w-4',
-                            { 'opacity-100': isDragging || !canScrollRight },
+                            { 'opacity-100': isDragging || (isScrolling && canScrollLeft) || !canScrollRight },
                         )
                     "
                 />
@@ -201,7 +207,7 @@ onMounted(async () => {
                         contentClass,
                     )
                 "
-                @scroll="updateScrollState"
+                @scroll.passive="onScroll"
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
