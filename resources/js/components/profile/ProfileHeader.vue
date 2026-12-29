@@ -26,7 +26,9 @@ const profilePicture = computed(() => {
         <div
             class="ring-r-default/5 flex min-h-52 items-end overflow-clip rounded-t-xl bg-cover bg-center text-white ring-1 lg:h-64 2xl:h-72"
             alt="banner"
-            :style="{ 'background-image': `url(${userProfile?.banner_image?.path ?? 'https://s4.anilist.co/file/anilistcdn/user/banner/b6792701-mBLPRvzr3xPL.jpg'})` }"
+            :style="{
+                'background-image': `url(${isLoadingContent ? '' : (userProfile?.banner_image?.path ?? 'https://s4.anilist.co/file/anilistcdn/user/banner/b6792701-mBLPRvzr3xPL.jpg')})`,
+            }"
         >
             <div v-if="!isLoadingContent && userProfile?.id" class="flex w-full flex-wrap items-end gap-4 bg-linear-to-b from-transparent to-neutral-950/40 p-3 text-center">
                 <LazyImage
