@@ -26,7 +26,7 @@ const mediaUrl = computed(() => {
 
     const url = new URL(props.media.url, window.location.origin);
 
-    if (props.media.progress_offset && props.media.metadata?.media_type === MediaType.VIDEO) {
+    if (props.media.progress_offset && props.media.metadata?.media_type === MediaType.VIDEO && props.media.progress_percentage !== 100) {
         url.searchParams.set('t', String(props.media.progress_offset));
     }
 
