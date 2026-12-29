@@ -35,7 +35,7 @@ const stats = computed(() => [
     <ResourceTab class="gap-3">
         <div class="flex items-center justify-between">
             <h3 class="text-sm font-medium">Activity</h3>
-            <span class="text-foreground-2 text-xs @min-[900px]:hidden"> {{ totalActivity }} activities </span>
+            <span class="text-foreground-2 text-xs"> past 52 weeks </span>
         </div>
 
         <div v-if="activityDays.length" class="flex gap-2">
