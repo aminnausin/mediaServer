@@ -96,6 +96,7 @@ class ProfileController extends Controller {
 
     public function activity(Request $request, string $username) {
         $user = User::query()->where('name', $username)->firstOrFail();
+        $isAdmin = Gate::allows('admin');
 
         $validated = $request->validate([
             'period' => ['nullable', Rule::in(['24_hours', '7_days', '30_days'])],
@@ -104,7 +105,13 @@ class ProfileController extends Controller {
         $this->period = $validated['period'] ?? null;
         $since = $this->period ? now()->sub($this->periodAsInterval()) : null;
 
-        $mediaOfType = fn (MediaType $type) => $user->history()->whereHas('metadata', fn ($query) => $query->where('media_type', $type->value));
+        $scopedHistory = fn () => $user->history()
+            ->when(! $isAdmin, fn ($query) => $query->whereHas(
+                'metadata.video.folder.category',
+                fn ($category) => $category->where('is_private', false),
+            ));
+
+        $mediaOfType = fn (MediaType $type) => $scopedHistory()->whereHas('metadata', fn ($query) => $query->where('media_type', $type->value));
         $totalPlays = $user->history()->count();
 
         $recentlyPlayed = fn (MediaType $type, int $limit) => $mediaOfType($type)
@@ -180,7 +187,7 @@ class ProfileController extends Controller {
             ],
             'connections' => $user->name === 'aminushki' ? [
                 ['id' => 1, 'provider' => 'anilist', 'url' => 'https://anilist.co/user/aminushki/', 'username' => 'aminushki'],
-                ['id' => 1, 'provider' => 'github', 'url' => 'https://github.com/aminnausin/', 'username' => 'aminnausin'],
+                ['id' => 2, 'provider' => 'github', 'url' => 'https://github.com/aminnausin/', 'username' => 'aminnausin'],
             ] : [],
         ]);
     }
