@@ -74,6 +74,7 @@ const onPointerDown = (e: PointerEvent) => {
 
 const onPointerMove = (e: PointerEvent) => {
     if (!isDragging.value || !scrollContainer.value) return;
+    if (!(e.buttons & 1)) return onPointerUp(e);
 
     const delta = e.clientX - startX;
 
@@ -104,13 +105,7 @@ const onClickCapture = (e: MouseEvent) => {
     hasDragged.value = false;
 };
 
-watch(
-    () => props.isLoading,
-    async () => {
-        await nextTick();
-        updateScrollState();
-    },
-);
+watch(() => [props.isLoading, props.itemCount, props.useGrid], updateScrollState, { flush: 'post' });
 
 onMounted(async () => {
     await nextTick();
