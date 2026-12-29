@@ -93,6 +93,7 @@ const popoverItems = computed<PopoverItem[]>(() => [
 const baseUrl = computed(() => (userProfile.value?.name ? `/@${userProfile.value.name}` : `/@${username.value}`));
 
 const documentTitle = computed(() => {
+    if (isLoadingContent.value) return document.title;
     if (!userProfile.value?.name) return 'User Profile';
 
     const baseTitle = `@${toPossessive(userProfile.value.name)} Profile`;
@@ -103,14 +104,7 @@ const documentTitle = computed(() => {
     return `${baseTitle} · ${toTitleCase(tab)}`;
 });
 
-watch(
-    documentTitle,
-    (title) => {
-        document.title = title;
-    },
-    { immediate: true },
-);
-
+watch(documentTitle, (title) => (document.title = title), { immediate: true });
 watch(
     () => route.params.tab,
     (tab) => setTab(VALID_TABS.has(tab as string) ? (tab as string) : 'overview'),
@@ -127,11 +121,12 @@ watch(
 );
 
 onMounted(() => {
-    pageTitle.value = 'User Profile';
+    if (!isLoadingContent.value) pageTitle.value = 'User Profile';
     selectedSideBar.value = '';
 });
 
 provide('data', userProfile);
+provide('isOwnProfile', isOwnProfile);
 provide(
     'primaryImageIds',
     computed(() => ({ avatar: userProfile.value?.primary_avatar_id, banner: userProfile.value?.primary_banner_id })),
