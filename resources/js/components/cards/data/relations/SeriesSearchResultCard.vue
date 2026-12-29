@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { SeriesResource } from '@/contracts/media';
 
-import { MdiLightPlus } from '@/components/cedar-ui/icons';
 import { ButtonBase } from '@/components/cedar-ui/button';
 
 import BlurhashImage from '@/components/lazy/BlurhashImage.vue';
+
+import IconAdd from '@/components/icons/IconAdd.vue';
 
 defineProps<{ series: SeriesResource; posterUrl: string }>();
 </script>
@@ -33,7 +34,7 @@ defineProps<{ series: SeriesResource; posterUrl: string }>();
                 </p>
             </div>
 
-            <MdiLightPlus class="text-foreground-2 size-4 shrink-0 transition-transform *:stroke-2 group-hover:scale-125" />
+            <IconAdd class="text-foreground-2 size-4 shrink-0 transition-transform group-hover:scale-125" />
         </div>
     </ButtonBase>
 </template>

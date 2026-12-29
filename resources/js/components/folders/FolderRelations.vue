@@ -6,7 +6,6 @@ import { handleEditRelations } from '@/service/folder/folderActions';
 
 import { useGetSeriesRelations } from '@/service/folder/queries';
 import { computed, inject, ref } from 'vue';
-import { MdiLightPlus } from '@/components/cedar-ui/icons';
 import { ButtonBase } from '@/components/cedar-ui/button';
 import { useRouter } from 'vue-router';
 import { toPlural } from '@/service/util';
@@ -17,6 +16,7 @@ import RelatedFolderCard from '@/components/cards/data/relations/RelatedFolderCa
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 import LucideWaypoints from '@/components/icons/LucideWaypoints.vue';
+import IconAdd from '@/components/icons/IconAdd.vue';
 
 declare type RelationType = 'files' | 'folders';
 
@@ -84,7 +84,7 @@ const filteredType = ref<RelationType>(activeFilters.value[0]);
                     :use-size="false"
                     @click="handleEditRelations(folder)"
                 >
-                    <MdiLightPlus :class="cn('size-3.5')" />
+                    <IconAdd class="size-4" />
                 </ButtonBase>
             </div>
         </div>
