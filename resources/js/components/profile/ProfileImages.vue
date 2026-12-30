@@ -8,9 +8,11 @@ import { computed, inject, ref } from 'vue';
 import { toPlural } from '@/service/util.ts';
 import { cn } from '@aminnausin/cedar-ui';
 
-import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 import ImageCard from '@/components/cards/data/ImageCard.vue';
+
+import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
+import IconClock2 from '@/components/icons/IconClock2.vue';
 
 const primaryIds = inject<ComputedRef<Record<T, number>>>('primaryImageIds');
 const profile = inject<ComputedRef<ProfileResource>>('data');
@@ -65,17 +67,7 @@ const isShowingReplaced = ref(false);
                         class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 transition-colors"
                         @click="isShowingReplaced = !isShowingReplaced"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="size-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            :class="'size-3 shrink-0'"
-                            aria-hidden="true"
-                        >
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+                        <IconClock2 class="size-3.5 shrink-0" />
                         {{ isShowingReplaced ? 'Hide' : 'Show' }} deleted
                     </ButtonText>
                     <p>{{ replacedImages.length }} image{{ toPlural(replacedImages.length) }}</p>
