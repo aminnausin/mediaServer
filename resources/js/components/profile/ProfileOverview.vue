@@ -5,9 +5,11 @@ import type { ComputedRef } from 'vue';
 import { computed, inject } from 'vue';
 import { useUserActivity } from '@/service/users/useUsers';
 
-import RecentlyPlayedMedia from '@/components/profile/activity/RecentlyPlayedMedia.vue';
+import RecentlyPlayedVideos from '@/components/profile/activity/RecentlyPlayedVideos.vue';
+import RecentlyPlayedMusic from '@/components/profile/activity/RecentlyPlayedMusic.vue';
 import ProfileConnections from '@/components/profile/overview/ProfileConnections.vue';
-import MostPlayedMedia from '@/components/profile/activity/MostPlayedMedia.vue';
+import MostPlayedVideos from '@/components/profile/activity/MostPlayedVideos.vue';
+import MostPlayedMusic from '@/components/profile/activity/MostPlayedMusic.vue';
 import ActivityHistory from '@/components/profile/activity/ActivityHistory.vue';
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 import MediaTag from '@/components/labels/MediaTag.vue';
@@ -67,7 +69,9 @@ const stats = computed(() => [
     </template>
 
     <ActivityHistory :is-loading="isLoading" :data="data" />
-    <MostPlayedMedia :is-loading="isLoading" :data="data" />
-    <RecentlyPlayedMedia :is-loading="isLoading" :data="data" />
+    <MostPlayedVideos :is-loading="isLoading" :data="data" />
+    <RecentlyPlayedVideos :is-loading="isLoading" :data="data" />
+    <MostPlayedMusic :is-loading="isLoading" :data="data" />
+    <RecentlyPlayedMusic :is-loading="isLoading" :data="data" />
     <ProfileConnections :is-loading="isLoading" :data="data" :is-own-profile="isOwnProfile" />
 </template>
