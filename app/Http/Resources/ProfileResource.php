@@ -17,7 +17,6 @@ class ProfileResource extends JsonResource {
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'username' => $this->name,
             'created_at' => $this->created_at,
             'last_active' => $this->last_active,
             'avatar' => $profile?->relationLoaded('primaryAvatar') && $profile->primaryAvatar ? asset("/storage/{$profile->primaryAvatar->path}") : null,

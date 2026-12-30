@@ -16,7 +16,7 @@ export function handleEditProfileImages(profile?: ProfileResource) {
     const modal = useModalStore();
 
     modal.open<ProfileImageEditorProps>(EditProfileImagesModal, {
-        title: `Edit ${toPossessive(profile.username ?? 'User')} Profile Images`,
+        title: `Edit ${toPossessive(profile.name ?? 'User')} Profile Images`,
         resource: profile,
         images: profile.images ?? [],
         queryKeys: [['profileByName', profile.name]],
@@ -29,7 +29,7 @@ export function handleEditProfile(profile?: ProfileResource) {
     const modal = useModalStore();
 
     modal.open<ProfileEditorProps>(EditProfileModal, {
-        title: `Edit ${toPossessive(profile.username ?? 'User')} Profile`,
+        title: `Edit ${toPossessive(profile.name ?? 'User')} Profile`,
         resource: profile,
         queryKeys: [['profileByName', profile.name]],
     });
