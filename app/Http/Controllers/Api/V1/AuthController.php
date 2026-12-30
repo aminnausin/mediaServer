@@ -35,8 +35,11 @@ class AuthController extends Controller {
 
         $request->session()->regenerate();
 
+        $user = $request->user();
+        $user->load('avatar', 'profile');
+
         return response()->json([
-            'user' => new UserResource(Auth::user()),
+            'user' => new UserResource($user),
             'token' => $token, // Should remove
         ]);
     }
@@ -65,10 +68,12 @@ class AuthController extends Controller {
         return redirect()->intended('/login');
     }
 
-    public function authenticate() {
-        $user = Auth::user();
+    public function authenticate(Request $request) {
+        $user = $request->user();
 
         if ($user) {
+            $user->load('avatar', 'profile');
+
             return response()->json([
                 'isAuthenticated' => true,
                 'user' => new UserResource($user),

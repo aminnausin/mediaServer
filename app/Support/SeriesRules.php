@@ -14,7 +14,7 @@ class SeriesRules {
             'films' => RequestPresets::NON_NEGATIVE_INT,
             'started_at' => 'nullable|date|date_format:Y-m-d',
             'ended_at' => 'nullable|date|date_format:Y-m-d',
-            'avg_intro_duration' => 'min:0',
+            'avg_intro_duration' => 'required|numeric|min:0',
             'tags' => 'nullable|array',
             'tags.*.name' => 'required|min:1|max:64',
             'tags.*.id' => 'required|integer',

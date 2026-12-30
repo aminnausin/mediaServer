@@ -23,7 +23,7 @@ const emit = defineEmits<{ clickAction: [] }>();
         <LazyImage
             :wrapper-class="'my-auto flex flex-col w-auto xs:aspect-square xs:size-16'"
             class="xs:rounded-full aspect-square h-full max-h-28 rounded-t-xl object-cover"
-            :src="`https://ui-avatars.com/api/?name=${data.name[0]}&amp;color=7F9CF5&amp;background=random`"
+            :src="data.avatar ?? `https://ui-avatars.com/api/?name=${data.name[0]}&amp;color=7F9CF5&amp;background=random`"
             :alt="data.name ?? 'user profile'"
         />
         <div class="xs:p-0 flex max-h-full max-w-full flex-1 flex-col flex-wrap gap-4 p-3">

@@ -10,6 +10,7 @@ use App\Models\Series;
 use App\Traits\LogsModelChanges;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class SeriesRelationsController extends Controller {
     use LogsModelChanges;
@@ -71,6 +72,17 @@ class SeriesRelationsController extends Controller {
             'inverseRelations.folder.category',
             'inverseRelations.primaryPoster',
         ]);
+
+        if (! Gate::allows('admin')) {
+            foreach (['directRelations', 'inverseRelations'] as $relation) {
+                $series->setRelation(
+                    $relation,
+                    $series->$relation
+                        ->reject(fn ($item) => $item->folder->category->is_private)
+                        ->values()
+                );
+            }
+        }
 
         return (new SeriesResource($series))->relatedSeriesPayload();
     }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Traits\HttpResponses;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,29 +14,20 @@ class UserController extends Controller {
     use HttpResponses;
 
     /**
-     * Display a listing of the resource.
+     * Display a listing of users, restricted by access permissions.
      */
     public function index() {
-        try {
-            if (config('access.users.index')) {
-                return UserResource::collection(User::all()->sortBy('name'));
-            }
+        $query = User::with('avatar', 'profile');
 
-            $users = Auth::id() === 1 || (app()->environment('demo') && Auth::user()->email === config('demo.auth_email'))
-                ? User::all()->sortBy('name')
-                : User::where('id', Auth::id())->get();
-
-            return UserResource::collection($users);
-        } catch (\Throwable $th) {
-            return $this->error(null, 'Unable to get list of users. Error: ' . $th->getMessage(), 500);
+        if (! config('access.users.index') && Auth::id() !== 1 && ! (app()->environment('demo') && Auth::user()?->email === config('demo.auth_email'))) {
+            $query->where('id', Auth::id());
         }
+
+        return UserResource::collection($query->orderBy('name')->get());
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return Response
+     * Delete the specified user.
      */
     public function destroy(User $user) {
         if (Auth::id() !== 1 || Auth::id() === $user->id || (app()->environment('demo') && $user->email === config('demo.auth_email'))) {

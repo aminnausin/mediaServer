@@ -19,9 +19,12 @@ const props = withDefaults(
         useGrid?: boolean;
         isLoading?: boolean;
         itemCount?: number;
+        titleClass?: string;
         skeletonCount?: number;
         skeletonClass?: string;
         noDataMessage?: string;
+        directionButtonClass?: string;
+        contentClass?: string;
     }>(),
     {
         skeletonCount: 10,
@@ -33,6 +36,7 @@ const scrollContainer = useTemplateRef('scrollContainer');
 const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 
+const isScrolling = ref(false);
 const isDragging = ref(false);
 const hasDragged = ref(false);
 
@@ -71,6 +75,7 @@ const onPointerDown = (e: PointerEvent) => {
 
 const onPointerMove = (e: PointerEvent) => {
     if (!isDragging.value || !scrollContainer.value) return;
+    if (!(e.buttons & 1)) return onPointerUp(e);
 
     const delta = e.clientX - startX;
 
@@ -101,13 +106,12 @@ const onClickCapture = (e: MouseEvent) => {
     hasDragged.value = false;
 };
 
-watch(
-    () => props.isLoading,
-    async () => {
-        await nextTick();
-        updateScrollState();
-    },
-);
+const onScroll = () => {
+    updateScrollState();
+    isScrolling.value = true;
+};
+
+watch(() => [props.isLoading, props.itemCount, props.useGrid], updateScrollState, { flush: 'post' });
 
 onMounted(async () => {
     await nextTick();
@@ -117,41 +121,50 @@ onMounted(async () => {
 
 <template>
     <section :class="cn('group/row content-auto space-y-3 [contain-intrinsic-size:auto_320px]', useGrid ? '' : $attrs.class)">
-        <div v-if="title" class="flex items-center justify-between">
-            <h2 class="text-lg">{{ title }}</h2>
-            <div v-if="!useGrid" class="bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
-                <ButtonBase
-                    v-for="direction in scrollDirections"
-                    :key="direction.value"
-                    :title="direction.title"
-                    :class="
-                        cn('h-7 rounded-md px-3 py-1 capitalize', 'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50', {
-                            'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
-                                direction.allowed,
-                        })
-                    "
-                    :disabled="!direction.allowed"
-                    @click="scrollByAmount(direction.value)"
-                >
-                    <component :is="direction.icon" class="size-4" />
-                </ButtonBase>
+        <slot name="header">
+            <div v-if="title" class="flex items-center justify-between">
+                <slot name="title">
+                    <h2 :class="cn('text-lg', titleClass)">{{ title }}</h2>
+                </slot>
+                <div v-if="!useGrid" :class="['bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs', { 'pointer-events-none opacity-0': isLoading }]">
+                    <ButtonBase
+                        v-for="direction in scrollDirections"
+                        :key="direction.value"
+                        :title="direction.title"
+                        :class="
+                            cn(
+                                'h-7 rounded-md px-3 py-1 capitalize',
+                                'text-foreground-2 hover:text-foreground-0 hover:bg-surface-1/50',
+                                {
+                                    'hover:bg-surface-1 hover:dark:bg-surface-4 hover:text-primary-active hover:dark:text-primary-muted text-foreground-0 hover:shadow-sm':
+                                        direction.allowed,
+                                },
+                                directionButtonClass,
+                            )
+                        "
+                        :disabled="!direction.allowed"
+                        @click="scrollByAmount(direction.value)"
+                    >
+                        <component :is="direction.icon" class="size-4" />
+                    </ButtonBase>
+                </div>
             </div>
-        </div>
+        </slot>
         <div class="relative">
-            <template v-if="!useGrid && props.itemCount > 0 && (canScrollLeft || canScrollRight)">
+            <template v-if="!isLoading && !useGrid && props.itemCount > 0 && (canScrollLeft || canScrollRight)">
                 <div
                     :class="
                         cn(
-                            'from-surface-1 duration-input bg-linear-to-r to-transparent opacity-0 transition-opacity',
+                            'from-surface-1/60 duration-input bg-linear-to-r to-transparent opacity-0 transition-opacity',
                             'pointer-events-none absolute inset-y-0 left-0 z-10 w-2 dark:w-4',
-                            { 'opacity-100': isDragging || !canScrollRight },
+                            { 'opacity-100': isDragging || (isScrolling && canScrollLeft) || !canScrollRight },
                         )
                     "
                 />
                 <div
                     :class="
                         cn(
-                            'from-surface-1 duration-input bg-linear-to-l to-transparent opacity-0 transition-opacity',
+                            'from-surface-1/60 duration-input bg-linear-to-l to-transparent opacity-0 transition-opacity',
                             'pointer-events-none absolute inset-y-0 right-0 z-10 w-2 dark:w-4',
                             { 'opacity-100': isDragging || canScrollRight },
                         )
@@ -184,12 +197,19 @@ onMounted(async () => {
             <div
                 ref="scrollContainer"
                 :class="
-                    cn('scrollbar-hide gap-3', useGrid ? $attrs.class : 'flex overflow-x-auto scroll-smooth', {
-                        'cursor-grab snap-x snap-mandatory': !useGrid && !isDragging,
-                        'cursor-grabbing scroll-auto select-none': isDragging,
-                    })
+                    cn(
+                        'scrollbar-hide gap-3',
+                        useGrid ? $attrs.class : 'flex overflow-x-auto scroll-smooth',
+                        {
+                            'cursor-grab snap-x snap-mandatory': !useGrid && !isDragging,
+                            'cursor-grabbing scroll-auto select-none': isDragging,
+                            'pointer-events-none': isLoading,
+                        },
+                        contentClass,
+                    )
                 "
-                @scroll="updateScrollState"
+                @scroll.passive="onScroll"
+                @scrollend="isScrolling = false"
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
@@ -205,7 +225,9 @@ onMounted(async () => {
                     </div>
                 </template>
                 <slot v-else-if="props.itemCount > 0" />
-                <TableLoadingSpinner v-else :is-loading="false" :no-results-message="noDataMessage" class="h-16 text-sm" />
+                <slot v-else name="no-results">
+                    <TableLoadingSpinner :is-loading="false" :no-results-message="noDataMessage" class="h-16 text-sm" />
+                </slot>
             </div>
         </div>
     </section>

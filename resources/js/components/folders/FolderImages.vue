@@ -8,10 +8,12 @@ import { usePreviewGenerator } from '@/service/editor/usePreviewGenerator';
 import { toPlural } from '@/service/util.ts';
 import { cn } from '@aminnausin/cedar-ui';
 
+import ResourceTab from '@/components/resources/ResourceTab.vue';
+import ImageCard from '@/components/cards/data/ImageCard.vue';
+
 import ProiconsArrowSync from '~icons/proicons/arrow-sync';
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
-import ImageCard from '@/components/cards/data/ImageCard.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import IconClock2 from '@/components/icons/IconClock2.vue';
 
 const primaryIds = inject<ComputedRef<Record<T, number>>>('primaryImageIds');
 const isAudio = inject<ComputedRef<boolean>>('isAudio');
@@ -44,7 +46,7 @@ const generatePreview = async () => {
 };
 </script>
 <template>
-    <FolderTab :class="{ 'flex-1': filteredImages.length === 0 }">
+    <ResourceTab :class="{ 'flex-1': filteredImages.length === 0 }">
         <div class="bg-surface-3/50 dark:bg-surface-3 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
             <ButtonBase
                 v-for="filter in activeFilters"
@@ -84,17 +86,8 @@ const generatePreview = async () => {
                         class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 uppercase transition-colors"
                         @click="isShowingReplaced = !isShowingReplaced"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="size-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            :class="'size-3 shrink-0'"
-                            aria-hidden="true"
-                        >
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+                        <IconClock2 class="size-3.5 shrink-0" />
+
                         {{ isShowingReplaced ? 'Hide' : 'Show' }} deleted
                     </ButtonText>
                     <p>{{ replacedImages.length }} image{{ toPlural(replacedImages.length) }}</p>
@@ -105,9 +98,9 @@ const generatePreview = async () => {
                     :class="[
                         'grid w-full grid-cols-1 gap-2',
                         {
-                            '@4xl:grid-cols-4': filteredImages.length >= 4,
-                            '@[42rem]:grid-cols-3': filteredImages.length > 2,
-                            '@sm:grid-cols-2': filteredImages.length >= 2,
+                            '@4xl:grid-cols-4': replacedImages.length >= 4,
+                            '@[42rem]:grid-cols-3': replacedImages.length > 2,
+                            '@sm:grid-cols-2': replacedImages.length >= 2,
                             'max-h-none': isShowingReplaced,
                         },
                     ]"
@@ -127,5 +120,5 @@ const generatePreview = async () => {
                 </ButtonBase>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

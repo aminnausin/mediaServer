@@ -164,7 +164,7 @@ watch(isDesktop, (now) => {
                         @click="toggleDropdown"
                     >
                         <h2 id="user-name" class="hidden truncate sm:block" :class="[{ 'suspense-rounded bg-surface-2 h-5 w-32': isLoadingUserData }]">
-                            {{ isLoadingUserData ? '' : userData?.name || 'Guest' }}
+                            {{ isLoadingUserData ? '' : (userData?.display_name ?? userData?.name) || 'Guest' }}
                         </h2>
 
                         <LazyImage

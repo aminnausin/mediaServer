@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Internal\Transcription\TranscriptionDownloadController;
 use App\Http\Controllers\Api\Internal\Transcription\TranscriptionIngestController;
+use App\Http\Controllers\Api\V1\Account\AccountController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\GuestTokenController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetLinkController;
@@ -22,7 +23,8 @@ use App\Http\Controllers\Api\V1\MetadataController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PlaybackController;
 use App\Http\Controllers\Api\V1\PlaybackProgressController;
-use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\Profile\ProfileController;
+use App\Http\Controllers\Api\V1\Profile\ProfileImageController;
 use App\Http\Controllers\Api\V1\Pulse\PulseController;
 use App\Http\Controllers\Api\V1\RecordController;
 use App\Http\Controllers\Api\V1\SeriesController;
@@ -60,7 +62,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         // Account Settings
         Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.list');
         Route::delete('/sessions', [SessionController::class, 'destroyOthers'])->name('sessions.destroyOthers');
-        Route::delete('/account', [ProfileController::class, 'destroy'])->name('account.destroy');
+        Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
         Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
         Route::put('/email', [EmailController::class, 'update'])->name('email.update');
     });
@@ -115,16 +117,19 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         // Images
         Route::patch('/images', [SeriesController::class, 'updateImages']);
         // Relations with other series(folders)
-        Route::get('/relations', [SeriesRelationsController::class, 'index']);
         Route::put('/relations', [SeriesRelationsController::class, 'update']);
-        // Size History
-        Route::get('/size-history', [SeriesController::class, 'sizeHistory']);
     });
 
     // Users and Profiles
-    Route::get('/profiles/search/{username?}', [ProfileController::class, 'findUser']);
     Route::resource('/users', UserController::class)->only(['index', 'destroy']);
-    Route::resource('/profiles', ProfileController::class)->only(['show', 'store', 'update']);
+
+    Route::get('/profiles/search/{username?}', [ProfileController::class, 'findUser']);
+    Route::prefix('/profiles')->group(function () {
+        Route::patch('/images/{user?}', [ProfileImageController::class, 'updateImages'])->whereNumber('user');
+        Route::patch('/{user?}', [ProfileController::class, 'update'])->whereNumber('user');
+
+        Route::get('/{id}', [ProfileController::class, 'show'])->whereNumber('id');
+    });
 
     // Records and Views
     Route::resource('/records', RecordController::class)->only(['index', 'store', 'destroy']);
@@ -236,6 +241,19 @@ Route::prefix('/metadata/{metadata}')->group(function () {
         Route::get('/import', [ExternalMetadataController::class, 'importLyrics']);
         Route::get('/search', [ExternalMetadataController::class, 'searchLyrics']);
     });
+});
+
+Route::prefix('/series/{series}')->group(function () {
+    // Relations with other series(folders)
+    Route::get('/relations', [SeriesRelationsController::class, 'index']);
+    // Size History
+    Route::get('/size-history', [SeriesController::class, 'sizeHistory']);
+});
+
+// Public profiles
+Route::prefix('profiles')->group(function () {
+    Route::get('/@{username}', [ProfileController::class, 'showByName']);
+    Route::get('/@{username}/activity', [ProfileController::class, 'activity']);
 });
 
 // Content

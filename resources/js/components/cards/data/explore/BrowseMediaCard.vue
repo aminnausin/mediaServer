@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { VideoResource } from '@/contracts/media';
 
+import { computed, useAttrs } from 'vue';
 import { MediaType } from '@/types/types';
-import { computed } from 'vue';
 import { FLAGS } from '@/config/featureFlags';
 import { cn } from '@aminnausin/cedar-ui';
 
@@ -11,14 +11,22 @@ import VideoPreview from '@/components/video/VideoPreview.vue';
 
 import CircumPlay1 from '~icons/circum/play-1';
 
+defineOptions({ inheritAttrs: false });
+
 const props = defineProps<{ media: VideoResource; forceAudio?: boolean; eagerLoad?: boolean }>();
+const attrs = useAttrs();
+
+const parsedAttrs = computed(() => {
+    const { class: attrsClass, ...rest } = attrs;
+    return { class: attrsClass, base: rest };
+});
 
 const mediaUrl = computed(() => {
     if (!props.media.url) return '/';
 
     const url = new URL(props.media.url, window.location.origin);
 
-    if (props.media.progress_offset && props.media.metadata?.media_type === MediaType.VIDEO) {
+    if (props.media.progress_offset && props.media.metadata?.media_type === MediaType.VIDEO && props.media.progress_percentage !== 100) {
         url.searchParams.set('t', String(props.media.progress_offset));
     }
 
@@ -44,9 +52,10 @@ const scrollIntoView = (e: FocusEvent) => {
                 'content-auto',
                 forceAudio ? '[contain-intrinsic-size:160px_200px]' : '[contain-intrinsic-size:224px_166px]',
                 { 'rounded-none bg-transparent shadow-none': FLAGS.USE_TRANSPARENT_HOME_CARDS },
-                $attrs.class,
+                parsedAttrs.class,
             )
         "
+        v-bind="parsedAttrs.base"
         @focus="scrollIntoView"
     >
         <div :class="cn('relative overflow-clip rounded-t-md shadow-sm', { 'rounded-b-md': FLAGS.USE_TRANSPARENT_HOME_CARDS })">

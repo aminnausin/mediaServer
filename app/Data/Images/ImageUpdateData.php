@@ -4,6 +4,7 @@ namespace App\Data\Images;
 
 use App\Enums\ImageType;
 use App\Http\Requests\Media\MediaImageUpdateRequest;
+use App\Http\Requests\Profile\ProfileImageUpdateRequest;
 use App\Http\Requests\Series\SeriesImageUpdateRequest;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -20,7 +21,7 @@ class ImageUpdateData {
         public readonly array $deletedIds = [],
     ) {}
 
-    public static function fromRequest(MediaImageUpdateRequest|SeriesImageUpdateRequest $request, User $user, bool $isAdmin = false): self {
+    public static function fromRequest(MediaImageUpdateRequest|SeriesImageUpdateRequest|ProfileImageUpdateRequest $request, User $user, bool $isAdmin = false): self {
         return new self(
             imageType: ImageType::from($request->validated('type')),
             mode: $request->validated('mode'),

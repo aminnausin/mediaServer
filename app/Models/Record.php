@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class Record extends Model {
     use HasFactory;
 
+    /**
+     * id                   -> int8 (pk) (index)
+     * user_id              -> int8 (fk)
+     * metadata_id          -> int8 (fk) (nullable)
+     *
+     * name                 -> varchar(255) (nullable)
+     *
+     * created_at           -> timestampTz (nullable)
+     * updated_at           -> timestampTz (nullable)
+     */
     protected $fillable = [
         'user_id',
         'name',

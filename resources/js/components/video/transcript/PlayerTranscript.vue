@@ -203,7 +203,7 @@ watch(activeIndex, async (index) => {
                         :line="line"
                         :active="line.index === activeIndex"
                         :live="line.index === activeIndex && isActiveLive"
-                        :title="`${line.index + 1} of ${filteredTranscript.length}`"
+                        :data-transcript="`${line.index + 1} of ${filteredTranscript.length} at ${line.start}s`"
                         :timestamp="timestamps[index]"
                         :class="[{ dark: placement === 'overlay' }]"
                         @select="onSelect"

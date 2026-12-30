@@ -13,7 +13,7 @@ import RecentlyWatchedCard from '@/components/cards/data/RecentlyWatchedCard.vue
 import ExploreRightSidebar from '@/components/panels/ExploreRightSidebar.vue';
 import BrowseFolderCard from '@/components/cards/data/explore/BrowseFolderCard.vue';
 import ExploreSpotlight from '@/components/explore/ExploreSpotlight.vue';
-import ExploreShelf from '@/components/explore/ExploreShelf.vue';
+import MediaShelf from '@/components/scrollArea/MediaShelf.vue';
 
 const { data: recentlyUploadedMusic, isLoading: isLoadingRecentlyUploadedMusic } = useRecentlyUploaded('audio');
 const { data: recentlyUploaded, isLoading: isLoadingRecentlyUploaded } = useRecentlyUploaded('video');
@@ -56,7 +56,7 @@ onMounted(() => {
             <div id="content-explore" class="page-height @container flex flex-col gap-8 text-sm">
                 <ExploreSpotlight v-if="spotlightItems.length || isLoadingSpotlight" :items="spotlightItems" :is-loading="isLoadingSpotlight" />
 
-                <ExploreShelf
+                <MediaShelf
                     v-if="isLoadingContinueWatching || !!continueWatching?.length"
                     title="Continue Watching"
                     skeleton-class="w-56 3xl:w-76 aspect-video"
@@ -64,9 +64,9 @@ onMounted(() => {
                     :is-loading="isLoadingContinueWatching"
                 >
                     <RecentlyWatchedCard class="3xl:w-76" v-for="(media, index) in continueWatching" :key="media.id" :media="media" :eagerLoad="index < 2" />
-                </ExploreShelf>
+                </MediaShelf>
 
-                <ExploreShelf
+                <MediaShelf
                     title="Recently Updated"
                     skeleton-class="w-40 aspect-2-3"
                     :item-count="recentlyUpdated?.length"
@@ -76,9 +76,9 @@ onMounted(() => {
                     <BrowseFolderCard v-for="(folder, index) in recentlyUpdated" :key="folder.id" :folder="folder" :eagerLoad="index < 2">
                         <span v-if="folder.series?.updated_at" class="text-foreground-1 truncate"> Updated {{ toTimeSpan(folder.series?.updated_at, '') }} </span>
                     </BrowseFolderCard>
-                </ExploreShelf>
+                </MediaShelf>
 
-                <ExploreShelf
+                <MediaShelf
                     title="Recently Added"
                     skeleton-class="w-40 aspect-2-3"
                     :item-count="recentlyAdded?.length"
@@ -92,9 +92,9 @@ onMounted(() => {
                             Added {{ toFormattedDate(folder.series?.created_at, false, { year: 'numeric', month: 'short', day: 'numeric' }) }}
                         </span>
                     </BrowseFolderCard>
-                </ExploreShelf>
+                </MediaShelf>
 
-                <ExploreShelf
+                <MediaShelf
                     title="Recently Released"
                     skeleton-class="w-40 aspect-2-3"
                     :item-count="recentlyReleased?.length"
@@ -106,9 +106,9 @@ onMounted(() => {
                             {{ toFormattedDate(folder.series?.started_at, false, { year: 'numeric', month: 'long' }) }}
                         </span>
                     </BrowseFolderCard>
-                </ExploreShelf>
+                </MediaShelf>
 
-                <ExploreShelf
+                <MediaShelf
                     v-if="isLoadingRecentlyUploaded || !!recentlyUploaded?.length"
                     title="Recently Uploaded Videos"
                     skeleton-class="w-56 3xl:w-76 aspect-video"
@@ -116,9 +116,9 @@ onMounted(() => {
                     :is-loading="isLoadingRecentlyUploaded"
                 >
                     <RecentlyUploadedCard class="3xl:w-76" v-for="media in recentlyUploaded" :key="media.id" :media="media" />
-                </ExploreShelf>
+                </MediaShelf>
 
-                <ExploreShelf
+                <MediaShelf
                     v-if="isLoadingRecentlyUploadedMusic || !!recentlyUploadedMusic?.length"
                     title="Recently Uploaded Music"
                     skeleton-class="w-40 aspect-square"
@@ -126,7 +126,7 @@ onMounted(() => {
                     :is-loading="isLoadingRecentlyUploadedMusic"
                 >
                     <RecentlyUploadedCard v-for="media in recentlyUploadedMusic" :key="media.id" :media="media" :force-audio="true" class="w-40" />
-                </ExploreShelf>
+                </MediaShelf>
             </div>
         </template>
         <template v-slot:sidebar>

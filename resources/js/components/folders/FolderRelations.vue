@@ -6,7 +6,6 @@ import { handleEditRelations } from '@/service/folder/folderActions';
 
 import { useGetSeriesRelations } from '@/service/folder/queries';
 import { computed, inject, ref } from 'vue';
-import { MdiLightPlus } from '@/components/cedar-ui/icons';
 import { ButtonBase } from '@/components/cedar-ui/button';
 import { useRouter } from 'vue-router';
 import { toPlural } from '@/service/util';
@@ -14,9 +13,10 @@ import { useAuth } from '@/composables/auth/useAuth';
 import { cn } from '@aminnausin/cedar-ui';
 
 import RelatedFolderCard from '@/components/cards/data/relations/RelatedFolderCard.vue';
-import FolderTab from '@/components/folders/FolderTab.vue';
+import ResourceTab from '@/components/resources/ResourceTab.vue';
 
 import LucideWaypoints from '@/components/icons/LucideWaypoints.vue';
+import IconAdd from '@/components/icons/IconAdd.vue';
 
 declare type RelationType = 'files' | 'folders';
 
@@ -36,7 +36,7 @@ const filteredRelations = computed(() => relations.value ?? []);
 const filteredType = ref<RelationType>(activeFilters.value[0]);
 </script>
 <template>
-    <FolderTab :class="['gap-2', { 'flex-1': filteredRelations.length === 0 }]" v-if="data && (filteredRelations.length > 0 || !hideIfEmpty)">
+    <ResourceTab :class="['gap-2', { 'flex-1': filteredRelations.length === 0 }]" v-if="data && (filteredRelations.length > 0 || !hideIfEmpty)">
         <div
             class="flex w-full flex-wrap justify-between gap-0.5"
             v-if="showTitle && filteredRelations.length > 0"
@@ -84,9 +84,9 @@ const filteredType = ref<RelationType>(activeFilters.value[0]);
                     :use-size="false"
                     @click="handleEditRelations(folder)"
                 >
-                    <MdiLightPlus :class="cn('size-3.5')" />
+                    <IconAdd class="size-4" />
                 </ButtonBase>
             </div>
         </div>
-    </FolderTab>
+    </ResourceTab>
 </template>

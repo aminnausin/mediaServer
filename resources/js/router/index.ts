@@ -114,10 +114,24 @@ export const router = createRouter({
             component: () => import('@/views/HistoryView.vue'),
         },
         {
-            path: '/profile/:username?',
+            path: '/@',
+            redirect: '/@me',
+        },
+        {
+            path: '/profile',
+            redirect: '/@me',
+        },
+        {
+            path: '/@:username/:tab?',
             name: 'profile',
-            meta: { protected: true },
             component: () => import('@/views/ProfileView.vue'),
+        },
+        {
+            path: '/profile/:username/:tab?',
+            redirect: (to) => ({
+                name: 'profile',
+                params: to.params,
+            }),
         },
         {
             path: '/settings/:tab(preferences)', // Explicitly included because this one isn't protected
@@ -242,7 +256,7 @@ router.beforeEach(async (to, from, next) => {
     if (FLAGS.USE_NPROGRESS) nProgress.start();
 
     // If going to a route that isnt included in the list, set the page title to the route title
-    if (to?.name && !['logout', 'root', 'home', 'folder-details', 'dashboard'].includes(to.name.toString())) {
+    if (to?.name && !['logout', 'root', 'home', 'folder-details', 'dashboard', 'profile'].includes(to.name.toString())) {
         document.title = meta.title ?? toTitleCase(`${to.name?.toString()}`); // Update Page Title
     }
     // Block logged in users if the route is guest-only
@@ -250,7 +264,7 @@ router.beforeEach(async (to, from, next) => {
         return redirectGuest(to, from, next);
     }
 
-    const isProtected = to.matched.some((r) => r.meta?.protected);
+    const isProtected = to.matched.some((r) => r.meta?.protected) || (to.name === 'profile' && to.params.username === 'me');
 
     // Proceed to next route if unprotected
     if (!isProtected) {

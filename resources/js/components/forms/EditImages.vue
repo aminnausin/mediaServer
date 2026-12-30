@@ -20,6 +20,7 @@ import ProiconsArrowSync from '~icons/proicons/arrow-sync';
 import ProIconsPhotoOff from '@/components/icons/ProIconsPhotoOff.vue';
 import ProIconsPhoto from '@/components/icons/ProIconsPhoto.vue';
 import TablerUpload from '@/components/icons/TablerUpload.vue';
+import IconClock2 from '@/components/icons/IconClock2.vue';
 
 const { pending, addFile, addUrl, removePending, cleanup } = useImageManager();
 
@@ -32,6 +33,7 @@ const props = defineProps<{
     readOnlyTypes?: T[];
     submitFn: (data: FormData) => Promise<AxiosResponse<any>>;
     openEditorFn?: () => void;
+    editorName?: string;
 }>();
 
 const emit = defineEmits(['handleFinish']);
@@ -432,13 +434,11 @@ onUnmounted(() => {
             <div class="text-foreground-2 flex w-full items-center justify-between gap-2 text-xs">
                 <ButtonText
                     type="button"
-                    class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 uppercase transition-colors"
+                    class="hover:text-foreground-0 duration-input h-fit gap-1 bg-transparent! p-0 transition-colors"
                     :variant="'ghost'"
                     @click="isShowingDeleted = !isShowingDeleted"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+                    <IconClock2 class="size-4 shrink-0" />
                     {{ isShowingDeleted ? 'Hide' : 'Show' }} images pending delete
                 </ButtonText>
                 <p>{{ deletedImages.length }} item{{ toPlural(deletedImages.length) }}</p>
@@ -457,9 +457,7 @@ onUnmounted(() => {
                     :variant="'ghost'"
                     @click="isShowingReplaced = !isShowingReplaced"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" :class="'size-3 shrink-0'" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+                    <IconClock2 class="size-4 shrink-0" />
                     {{ isShowingReplaced ? 'Hide' : 'Show' }} deleted images
                 </ButtonText>
                 <p>{{ replacedImages.length }} item{{ toPlural(replacedImages.length) }}</p>
@@ -487,8 +485,8 @@ onUnmounted(() => {
                     class="text-foreground-2 hover:text-foreground-0 xs:-ms-1 xs:mr-auto xs:max-h-none xs:px-1 max-h-6 gap-1.5 p-0 text-xs transition-colors"
                     @click="openEditorFn"
                 >
-                    <ProIconsPhoto class="size-3.5" />
-                    Edit Metadata
+                    <ProIconsPhoto class="size-4" />
+                    Edit {{ editorName ?? 'Metadata' }}
                 </ButtonBase>
                 <ButtonForm variant="reset" class="h-9" :disabled="form.processing" @click="$emit('handleFinish')"> Cancel </ButtonForm>
                 <ButtonForm

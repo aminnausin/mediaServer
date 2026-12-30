@@ -4,7 +4,11 @@ namespace App\Models;
 
 use App\Notifications\QueuedResetPassword;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Gate;
@@ -47,6 +51,31 @@ class User extends Authenticatable {
             'last_active' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function profile(): HasOne {
+        return $this->hasOne(UserProfile::class);
+    }
+
+    public function avatar(): HasOneThrough {
+        return $this->hasOneThrough(
+            Image::class,
+            UserProfile::class,
+            'user_id',
+            'id',
+            'id',
+            'primary_avatar_id'
+        );
+    }
+
+    public function history(): HasMany {
+        return $this->hasMany(Record::class);
+    }
+
+    protected function displayName(): Attribute {
+        return Attribute::get(
+            fn () => $this->profile?->display_name ?: $this->name
+        );
     }
 
     /**
