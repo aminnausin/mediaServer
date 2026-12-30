@@ -23,12 +23,12 @@ class ProfileImageController extends Controller {
     use HttpResponses;
     use LogsModelChanges;
 
-    public function updateImages(ProfileImageUpdateRequest $request, User $user, ImageService $imageService) {
-        if ($user?->id && ! Gate::allows('admin')) {
-            abort(403);
-        }
+    public function updateImages(ProfileImageUpdateRequest $request, ImageService $imageService, ?User $user = null) {
+        $authUser = $request->user();
+        $user ??= $authUser;
 
-        $user = $user ?? $request->user();
+        abort_if($user->isNot($authUser) && Gate::denies('admin'), 403);
+
         $profile = $user->profile()->firstOrCreate();
 
         $imageUpdateData = ImageUpdateData::fromRequest($request, $user, Gate::allows('admin'));
