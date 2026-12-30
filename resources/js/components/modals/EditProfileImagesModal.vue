@@ -2,8 +2,8 @@
 import type { ProfileImageEditorProps } from '@/types/modals';
 import type { ProfileResource } from '@/types/resources';
 
-import { updateProfileImages } from '@/service/profile/profileAPI';
 import { handleEditProfile, updateUserProfile } from '@/service/profile/profileActions';
+import { updateProfileImages } from '@/service/profile/profileAPI';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useModalStore } from '@/stores/ModalStore';
 import { BaseModal } from '@/components/cedar-ui/modal';
@@ -57,11 +57,7 @@ const invalidateQueries = () => {
             :images="modalProps.images"
             :primary-ids="{ avatar: modalProps.resource.primary_avatar_id, banner: modalProps.resource.primary_banner_id }"
             :submit-fn="(formData) => updateProfileImages(formData, isAdmin ? modalProps.resource.id : undefined)"
-            :open-editor-fn="
-                () => {
-                    handleEditProfile(modalProps.resource);
-                }
-            "
+            :open-editor-fn="() => handleEditProfile(modalProps.resource)"
             :editor-name="'Profile'"
             @handleFinish="handleProfileUpdate"
         />
