@@ -126,7 +126,7 @@ onMounted(async () => {
                 <slot name="title">
                     <h2 :class="cn('text-lg', titleClass)">{{ title }}</h2>
                 </slot>
-                <div v-if="!useGrid" class="bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs">
+                <div v-if="!useGrid" :class="['bg-surface-3/50 dark:bg-surface-3/50 flex w-fit gap-0.5 rounded-lg p-0.5 text-xs', { 'pointer-events-none opacity-0': isLoading }]">
                     <ButtonBase
                         v-for="direction in scrollDirections"
                         :key="direction.value"
@@ -151,7 +151,7 @@ onMounted(async () => {
             </div>
         </slot>
         <div class="relative">
-            <template v-if="!useGrid && props.itemCount > 0 && (canScrollLeft || canScrollRight)">
+            <template v-if="!isLoading && !useGrid && props.itemCount > 0 && (canScrollLeft || canScrollRight)">
                 <div
                     :class="
                         cn(
@@ -203,6 +203,7 @@ onMounted(async () => {
                         {
                             'cursor-grab snap-x snap-mandatory': !useGrid && !isDragging,
                             'cursor-grabbing scroll-auto select-none': isDragging,
+                            'pointer-events-none': isLoading,
                         },
                         contentClass,
                     )
