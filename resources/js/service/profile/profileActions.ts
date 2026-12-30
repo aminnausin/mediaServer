@@ -39,4 +39,5 @@ export function updateUserProfile(profile: ProfileResource) {
     const { userData } = storeToRefs(useAuthStore());
     if (userData.value?.id !== profile.id) return;
     userData.value.avatar = profile.avatar;
+    userData.value.display_name = profile.display_name ?? profile.name;
 }

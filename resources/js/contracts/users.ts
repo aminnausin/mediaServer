@@ -7,6 +7,7 @@ export interface UserResource {
     name: string;
     email: string;
     avatar?: string;
+    display_name?: string;
     is_admin?: boolean;
     created_at: string;
     last_active: string;

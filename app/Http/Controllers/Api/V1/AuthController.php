@@ -36,7 +36,7 @@ class AuthController extends Controller {
         $request->session()->regenerate();
 
         $user = $request->user();
-        $user->load('avatar');
+        $user->load('avatar', 'profile');
 
         return response()->json([
             'user' => new UserResource($user),
@@ -72,7 +72,7 @@ class AuthController extends Controller {
         $user = $request->user();
 
         if ($user) {
-            $user->load('avatar');
+            $user->load('avatar', 'profile');
 
             return response()->json([
                 'isAuthenticated' => true,

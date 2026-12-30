@@ -18,7 +18,7 @@ class UserResource extends JsonResource {
             'id' => $this->id,
             'username' => $this->name,
             'name' => $this->name,
-            'display_name' => $this->whenLoaded('profile', fn () => $this->display_name ?? $this->name, $this->name),
+            'display_name' => $this->relationLoaded('profile') ? $this->display_name : $this->name,
             'email' => $this->email,
             'created_at' => $this->created_at,
             'last_active' => $this->last_active,
