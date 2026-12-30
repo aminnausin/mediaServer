@@ -438,7 +438,7 @@ onUnmounted(() => {
                     :variant="'ghost'"
                     @click="isShowingDeleted = !isShowingDeleted"
                 >
-                    <IconClock2 class="size-3.5 shrink-0" />
+                    <IconClock2 class="size-4 shrink-0" />
                     {{ isShowingDeleted ? 'Hide' : 'Show' }} images pending delete
                 </ButtonText>
                 <p>{{ deletedImages.length }} item{{ toPlural(deletedImages.length) }}</p>
@@ -457,7 +457,7 @@ onUnmounted(() => {
                     :variant="'ghost'"
                     @click="isShowingReplaced = !isShowingReplaced"
                 >
-                    <IconClock2 class="size-3.5 shrink-0" />
+                    <IconClock2 class="size-4 shrink-0" />
                     {{ isShowingReplaced ? 'Hide' : 'Show' }} deleted images
                 </ButtonText>
                 <p>{{ replacedImages.length }} item{{ toPlural(replacedImages.length) }}</p>
@@ -485,7 +485,7 @@ onUnmounted(() => {
                     class="text-foreground-2 hover:text-foreground-0 xs:-ms-1 xs:mr-auto xs:max-h-none xs:px-1 max-h-6 gap-1.5 p-0 text-xs transition-colors"
                     @click="openEditorFn"
                 >
-                    <ProIconsPhoto class="size-3.5" />
+                    <ProIconsPhoto class="size-4" />
                     Edit {{ editorName ?? 'Metadata' }}
                 </ButtonBase>
                 <ButtonForm variant="reset" class="h-9" :disabled="form.processing" @click="$emit('handleFinish')"> Cancel </ButtonForm>
