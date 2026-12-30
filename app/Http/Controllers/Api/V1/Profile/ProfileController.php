@@ -66,12 +66,12 @@ class ProfileController extends Controller {
         }
     }
 
-    public function update(ProfileUpdateRequest $request, User $user) {
-        if ($user?->id && ! Gate::allows('admin')) {
-            abort(403);
-        }
+    public function update(ProfileUpdateRequest $request, ?User $user = null) {
+        $authUser = $request->user();
+        $user ??= $authUser;
 
-        $user = $user ?? $request->user();
+        abort_if($user->isNot($authUser) && Gate::denies('admin'), 403);
+
         $profile = $user->profile()->firstOrCreate();
 
         $validated = $request->validated();
