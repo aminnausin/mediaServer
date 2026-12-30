@@ -41,7 +41,7 @@ const popover = useTemplateRef('popover');
 const { isLoading: isLoadingContent, data: userProfile } = useUserProfile(username);
 const { userData, isAuthenticated, isAdmin } = useAuth();
 const { activeProfileTab, tabs, setTab } = useProfileTabs(userProfile);
-const { pageTitle, selectedSideBar } = storeToRefs(useAppStore());
+const { selectedSideBar } = storeToRefs(useAppStore());
 
 const isOwnProfile = computed(() => !!userData.value && userData.value.id === userProfile.value?.id);
 
@@ -121,7 +121,6 @@ watch(
 );
 
 onMounted(() => {
-    if (!isLoadingContent.value) pageTitle.value = 'User Profile';
     selectedSideBar.value = '';
 });
 
