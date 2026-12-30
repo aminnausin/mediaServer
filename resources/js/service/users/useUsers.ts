@@ -1,5 +1,5 @@
-import type { MaybeRefOrGetter } from 'vue';
 import type { ProfileResource, UserActivityResource } from '@/types/resources';
+import type { MaybeRefOrGetter } from 'vue';
 
 import { getProfileActivity, getProfileById, getProfileByName } from '@/service/users/api';
 import { computed, toValue } from 'vue';
