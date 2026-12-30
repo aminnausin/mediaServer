@@ -32,7 +32,7 @@ defineEmits<{ add: [] }>();
         <div v-else class="border-foreground-1/20 text-foreground-1 flex flex-col items-center gap-1 p-4">
             <div class="flex w-full items-center justify-center gap-2 text-center tracking-widest text-balance">
                 <LucideWaypoints class="hidden size-4 shrink-0 *:stroke-[1.4] sm:block" />
-                <p>No connections yet</p>
+                <p>No connections {{ isOwnProfile ? 'yet' : '' }}</p>
             </div>
             <ButtonBase v-if="isOwnProfile" type="button" class="hover:text-foreground-0 gap-1" disabled style="transition-property: inherit" @click="$emit('add')">
                 <ProiconsAdd class="size-4 shrink-0" /> Add connections

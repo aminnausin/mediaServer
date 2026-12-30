@@ -224,7 +224,9 @@ onMounted(async () => {
                     </div>
                 </template>
                 <slot v-else-if="props.itemCount > 0" />
-                <TableLoadingSpinner v-else :is-loading="false" :no-results-message="noDataMessage" class="h-16 text-sm" />
+                <slot v-else name="no-results">
+                    <TableLoadingSpinner :is-loading="false" :no-results-message="noDataMessage" class="h-16 text-sm" />
+                </slot>
             </div>
         </div>
     </section>

@@ -4,6 +4,7 @@ import type { UserActivityResource } from '@/contracts/users';
 import RecentlyWatchedCard from '@/components/cards/data/RecentlyWatchedCard.vue';
 import ResourceTab from '@/components/resources/ResourceTab.vue';
 import MediaShelf from '@/components/scrollArea/MediaShelf.vue';
+import IconMusic from '@/components/icons/IconMusic.vue';
 
 defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
 </script>
@@ -33,7 +34,11 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
                 :force-audio="true"
             />
         </MediaShelf>
-
-        <p v-else-if="!isLoading" class="text-foreground-2 text-sm">No songs listened to yet.</p>
+        <div v-else class="border-foreground-1/20 text-foreground-1 flex flex-col items-center gap-1 p-4">
+            <div class="flex w-full items-center justify-center gap-2 text-center tracking-widest text-balance">
+                <IconMusic class="hidden size-4 shrink-0 *:stroke-[1.4] sm:block" />
+                <p>No listening history</p>
+            </div>
+        </div>
     </ResourceTab>
 </template>

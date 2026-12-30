@@ -11,9 +11,8 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
 </script>
 
 <template>
-    <ResourceTab class="gap-3">
+    <ResourceTab class="gap-3" v-if="isLoading || !!data?.most_listened?.length">
         <MediaShelf
-            v-if="isLoading || !!data?.most_listened?.length"
             title="Most Listened Music"
             class="space-y-2"
             content-class="gap-2"
@@ -31,7 +30,5 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
                 Listened to {{ record.play_count }} time{{ toPlural(record.play_count) }}
             </MostPlayedCard>
         </MediaShelf>
-
-        <p v-else-if="!isLoading" class="text-foreground-2 text-sm">No songs listened to yet.</p>
     </ResourceTab>
 </template>
