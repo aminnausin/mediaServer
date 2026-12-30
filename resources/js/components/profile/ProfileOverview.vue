@@ -26,7 +26,19 @@ const stats = computed(() => [
 </script>
 
 <template>
-    <template v-if="profile && !isLoading">
+    <template v-if="isLoading">
+        <ResourceTab class="gap-1 text-sm">
+            <span class="bg-foreground-0/10 h-6 w-32 max-w-full animate-pulse rounded"></span>
+        </ResourceTab>
+
+        <ResourceTab class="3xl:text-sm gap-2 text-xs">
+            <h3 class="text-sm font-medium">Overview</h3>
+            <div class="grid animate-pulse grid-cols-2 gap-2 @lg:grid-cols-4">
+                <div class="dark:bg-surface-2 min-h-16 rounded-md bg-neutral-300 p-3 text-center shadow-sm dark:shadow-none" v-for="stat in 4" :key="stat"></div>
+            </div>
+        </ResourceTab>
+    </template>
+    <template v-else-if="profile">
         <ResourceTab class="gap-1 text-sm">
             <h3 class="flex-1 text-xl">@{{ profile.name }}</h3>
             <p class="text-foreground-1">{{ profile?.bio }}</p>
@@ -52,11 +64,10 @@ const stats = computed(() => [
                 </div>
             </div>
         </ResourceTab>
-
-        <ActivityHistory :is-loading="isLoading" :data="data" />
-        <MostPlayedMedia :is-loading="isLoading" :data="data" />
-        <RecentlyPlayedMedia :is-loading="isLoading" :data="data" />
-        <ProfileConnections :is-loading="isLoading" :data="data" :is-own-profile="isOwnProfile" />
     </template>
-    <ResourceTab v-else class="flex-1 animate-pulse" />
+
+    <ActivityHistory :is-loading="isLoading" :data="data" />
+    <MostPlayedMedia :is-loading="isLoading" :data="data" />
+    <RecentlyPlayedMedia :is-loading="isLoading" :data="data" />
+    <ProfileConnections :is-loading="isLoading" :data="data" :is-own-profile="isOwnProfile" />
 </template>

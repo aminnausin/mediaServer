@@ -16,11 +16,13 @@ const props = defineProps<{ data?: UserActivityResource; isLoading?: boolean }>(
             <h3 class="text-sm font-medium">Most Played Videos</h3>
         </div>
 
-        <div v-if="data?.most_played?.length" class="xs:grid-cols-3 grid gap-2 2xl:grid-cols-6">
+        <div v-if="isLoading" class="dark:bg-surface-2 h-24 animate-pulse rounded-md bg-neutral-300" />
+
+        <div v-else-if="data?.most_played?.length" class="xs:grid-cols-3 grid gap-2 2xl:grid-cols-6">
             <MostPlayedCard v-for="record in data.most_played" :key="record.media.id" :record="record" class="w-auto min-w-0" />
         </div>
 
-        <p v-else-if="!isLoading" class="text-foreground-2 text-sm">No videos played yet.</p>
+        <p v-else class="text-foreground-2 text-sm">No videos played yet.</p>
     </ResourceTab>
 
     <ResourceTab class="gap-3">
@@ -40,7 +42,7 @@ const props = defineProps<{ data?: UserActivityResource; isLoading?: boolean }>(
                 </div>
             </template>
             <MostPlayedCard v-for="record in data?.most_listened" :key="record.media.id" :record="record" :force-audio="true" class="w-40">
-                <slot> Listened to {{ record.play_count }} time{{ toPlural(record.play_count) }} </slot>
+                Listened to {{ record.play_count }} time{{ toPlural(record.play_count) }}
             </MostPlayedCard>
         </MediaShelf>
 

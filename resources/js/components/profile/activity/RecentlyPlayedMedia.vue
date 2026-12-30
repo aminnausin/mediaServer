@@ -14,7 +14,9 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
             <h3 class="text-sm font-medium">Recently Watched</h3>
         </div>
 
-        <div v-if="data?.recently_watched?.length" class="xs:grid-cols-3 grid gap-2 2xl:grid-cols-6">
+        <div v-if="isLoading" class="dark:bg-surface-2 h-24 animate-pulse rounded-md bg-neutral-300" />
+
+        <div v-else-if="data?.recently_watched?.length" class="xs:grid-cols-3 grid gap-2 2xl:grid-cols-6">
             <RecentlyWatchedCard
                 v-for="record in data.recently_watched"
                 class="w-auto min-w-0"
@@ -25,13 +27,13 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
             />
         </div>
 
-        <p v-else-if="!isLoading" class="text-foreground-2 text-sm">No videos watched yet.</p>
+        <p v-else class="text-foreground-2 text-sm">No videos watched yet.</p>
     </ResourceTab>
 
     <ResourceTab class="gap-3">
         <MediaShelf
             v-if="isLoading || !!data?.recently_listened?.length"
-            title="Most Listened Music"
+            title="Recently Played Music"
             class="space-y-2"
             content-class="gap-2"
             skeleton-class="w-40 aspect-square"

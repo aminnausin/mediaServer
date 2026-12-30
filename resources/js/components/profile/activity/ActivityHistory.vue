@@ -35,10 +35,12 @@ const stats = computed(() => [
     <ResourceTab class="gap-3">
         <div class="flex items-center justify-between">
             <h3 class="text-sm font-medium">Activity</h3>
-            <span class="text-foreground-2 text-xs"> past 52 weeks </span>
+            <span v-if="isLoading" class="h-3 w-10 animate-pulse rounded bg-neutral-300 dark:bg-neutral-700/60"> </span>
+            <span v-else class="text-foreground-2 text-xs"> past 52 weeks </span>
         </div>
+        <div v-if="isLoading" class="dark:bg-surface-2 h-24 animate-pulse rounded-md bg-neutral-300" />
 
-        <div v-if="activityDays.length" class="flex gap-2">
+        <div v-else-if="activityDays.length" class="flex gap-2">
             <div class="scrollbar-minimal @container/heatmap min-w-0 flex-1 overflow-x-auto">
                 <div class="mx-auto w-full space-y-1 @max-[527px]/heatmap:pb-2">
                     <div class="grid grid-flow-col grid-rows-7 gap-0.5 @min-[792px]/heatmap:gap-0.75 @min-[950px]/heatmap:gap-1">
@@ -80,8 +82,6 @@ const stats = computed(() => [
             </div>
         </div>
 
-        <p v-else-if="!isLoading" class="text-foreground-2 text-sm">No activity yet.</p>
-
-        <div v-else class="bg-surface-3 h-24 animate-pulse rounded-md" />
+        <p v-else class="text-foreground-2 text-sm">No activity yet.</p>
     </ResourceTab>
 </template>
