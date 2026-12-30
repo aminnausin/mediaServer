@@ -155,7 +155,7 @@ onMounted(async () => {
                 <div
                     :class="
                         cn(
-                            'from-surface-1 duration-input bg-linear-to-r to-transparent opacity-0 transition-opacity',
+                            'from-surface-1/60 duration-input bg-linear-to-r to-transparent opacity-0 transition-opacity',
                             'pointer-events-none absolute inset-y-0 left-0 z-10 w-2 dark:w-4',
                             { 'opacity-100': isDragging || (isScrolling && canScrollLeft) || !canScrollRight },
                         )
@@ -164,7 +164,7 @@ onMounted(async () => {
                 <div
                     :class="
                         cn(
-                            'from-surface-1 duration-input bg-linear-to-l to-transparent opacity-0 transition-opacity',
+                            'from-surface-1/60 duration-input bg-linear-to-l to-transparent opacity-0 transition-opacity',
                             'pointer-events-none absolute inset-y-0 right-0 z-10 w-2 dark:w-4',
                             { 'opacity-100': isDragging || canScrollRight },
                         )
@@ -209,6 +209,7 @@ onMounted(async () => {
                     )
                 "
                 @scroll.passive="onScroll"
+                @scrollend="isScrolling = false"
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
