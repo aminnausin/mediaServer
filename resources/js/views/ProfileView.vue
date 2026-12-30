@@ -115,7 +115,8 @@ watch(
     () => userProfile.value?.name,
     (name) => {
         if (!name) return;
-        router.replace(`/@${name}${activeProfileTab.value ? `/${activeProfileTab.value.name}` : ''}`);
+        const tabQuery = activeProfileTab.value ? `/${activeProfileTab.value.name}` : '';
+        router.replace(`/@${name}${tabQuery}`);
     },
     { immediate: true },
 );

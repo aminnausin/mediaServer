@@ -5,7 +5,6 @@ import { resetUserDependantQueries } from '@/service/vue-query';
 import { useContentStore } from '@/stores/ContentStore';
 import { useAuthStore } from '@/stores/AuthStore';
 import { toTitleCase } from '@/service/util';
-import { useAuth } from '@/composables/auth/useAuth';
 import { logout } from '@/service/authAPI';
 import { FLAGS } from '@/config/featureFlags';
 import { toast } from '@aminnausin/cedar-ui';

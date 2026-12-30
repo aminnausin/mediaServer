@@ -15,6 +15,6 @@ export async function getProfileById(id: number): Promise<{ data: ProfileResourc
     return data;
 }
 
-export async function getProfileActivity(username: string): Promise<{ data: UserActivityResource }> {
+export function getProfileActivity(username: string): Promise<{ data: UserActivityResource }> {
     return API.get(`/profiles/@${username}/activity`, { headers: { 'X-Skip-Toast': true } });
 }

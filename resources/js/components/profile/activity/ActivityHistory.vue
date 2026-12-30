@@ -10,7 +10,7 @@ import ResourceTab from '@/components/resources/ResourceTab.vue';
 const props = defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
 
 const activityDays = computed(() => props.data?.activity?.days ?? []);
-const totalActivity = computed(() => props.data?.activity?.days?.reduce((total, activity) => (total += activity.count), 0) ?? 0);
+const totalActivity = computed(() => props.data?.activity?.days?.reduce((total, activity) => total + activity.count, 0) ?? 0);
 const maxActivity = computed<UserActivityDay | null>(() =>
     activityDays.value.reduce<UserActivityDay | null>((max, day) => (day.count > 0 && day.count >= (max?.count ?? 0) ? day : max), null),
 );

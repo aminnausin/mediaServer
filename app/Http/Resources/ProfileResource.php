@@ -33,11 +33,6 @@ class ProfileResource extends JsonResource {
 
             'display_name' => $profile?->display_name,
             'bio' => $profile?->bio,
-
-            'profile' => $profile && false ? [
-                'id' => $profile->id,
-                'uuid' => $profile->uuid,
-            ] : null,
         ];
     }
 }
