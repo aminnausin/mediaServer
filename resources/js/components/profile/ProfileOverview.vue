@@ -19,6 +19,18 @@ const isOwnProfile = inject<ComputedRef<boolean>>('isOwnProfile')!;
 
 const { data, isLoading } = useUserActivity(() => profile.value.name);
 
+type Item = { media: { id: number } };
+
+const hideIfSame = <T extends Item>(most: T[] = [], recent: Item[] = []) => {
+    const recentIds = new Set(recent.map((item) => item.media.id));
+    const isSame = most.length === recent.length && most.every((item) => recentIds.has(item.media.id));
+
+    return isSame ? [] : most;
+};
+
+const mostPlayedVideos = computed(() => hideIfSame(data.value?.most_played, data.value?.recently_watched));
+const mostListenedMusic = computed(() => hideIfSame(data.value?.most_listened, data.value?.recently_listened));
+
 const stats = computed(() => [
     { label: 'Videos Watched', value: data.value?.overview?.videos_watched },
     { label: 'Songs Listened', value: data.value?.overview?.songs_listened },
@@ -69,9 +81,9 @@ const stats = computed(() => [
     </template>
 
     <ActivityHistory :is-loading="isLoading" :data="data" />
-    <MostPlayedVideos :is-loading="isLoading" :data="data" />
+    <MostPlayedVideos :is-loading="isLoading" :most-played="mostPlayedVideos" />
     <RecentlyPlayedVideos :is-loading="isLoading" :data="data" />
-    <MostPlayedMusic :is-loading="isLoading" :data="data" />
+    <MostPlayedMusic :is-loading="isLoading" :most-listened="mostListenedMusic" />
     <RecentlyPlayedMusic :is-loading="isLoading" :data="data" />
     <ProfileConnections :is-loading="isLoading" :data="data" :is-own-profile="isOwnProfile" />
 </template>

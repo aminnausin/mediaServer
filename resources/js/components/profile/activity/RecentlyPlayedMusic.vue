@@ -16,7 +16,7 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
             title="Recently Played Music"
             class="space-y-2"
             content-class="gap-2"
-            skeleton-class="w-40 aspect-square"
+            skeleton-class="w-30 sm:w-40 aspect-square"
             direction-button-class="h-6 px-2.5"
             :item-count="data?.recently_listened?.length"
             :is-loading="isLoading"
@@ -26,7 +26,7 @@ defineProps<{ data?: UserActivityResource; isLoading?: boolean }>();
             </template>
             <RecentlyWatchedCard
                 v-for="record in data?.recently_listened"
-                class="w-40"
+                class="w-30 sm:w-40"
                 verb="Played"
                 :key="record.media.id"
                 :media="record.media"
