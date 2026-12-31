@@ -46,7 +46,7 @@ class AppServiceProvider extends ServiceProvider {
     public function boot(): void {
         Pulse::user(fn ($user) => [
             'name' => $user->name,
-            'extra' => $user->email,
+            'extra' => Gate::allows('admin') ? $user->email : ('@' . $user->name),
         ]);
 
         Gate::define('admin', function (?User $user) {
