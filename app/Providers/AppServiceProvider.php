@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Pulse\EagerUsers;
 use App\Pulse\PulseDatabaseStorage;
 use App\Services\Hardware\HardwareDetectionService;
 use App\Services\Server\ServerConfigService;
@@ -11,6 +12,7 @@ use GuzzleHttp\Client;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Pulse\Contracts\ResolvesUsers;
 use Laravel\Pulse\Contracts\Storage;
 use Laravel\Pulse\Facades\Pulse;
 use Opcodes\LogViewer\Facades\LogViewer;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider {
         $this->app->singleton(ServerConfigService::class);
         $this->app->singleton(HardwareDetectionService::class);
         $this->app->singleton(Storage::class, PulseDatabaseStorage::class);
+        $this->app->singleton(ResolvesUsers::class, EagerUsers::class);
 
         Scramble::ignoreDefaultRoutes();
     }
@@ -41,7 +44,6 @@ class AppServiceProvider extends ServiceProvider {
      * Bootstrap any application services.
      */
     public function boot(): void {
-        //
         Pulse::user(fn ($user) => [
             'name' => $user->name,
             'extra' => $user->email,
