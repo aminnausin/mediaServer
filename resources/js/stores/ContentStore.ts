@@ -315,7 +315,7 @@ export const useContentStore = defineStore('Content', () => {
     //#region DATA UPDATES
 
     /**
-     * Adds a view to a video (and metadata)
+     * Adds a view to a media entry (and metadata)
      * @param id media id
      */
     async function updateViewCount(id: number): Promise<void> {
@@ -323,7 +323,9 @@ export const useContentStore = defineStore('Content', () => {
             await mediaAPI.viewVideo(id);
 
             // has default value of 0
-            stateVideo.value.view_count += 1;
+            const media = stateFolder.value.videos?.find((v) => v.id === id);
+            if (stateVideo.value.id === id) stateVideo.value.view_count += 1;
+            if (media && media !== stateVideo.value) media.view_count += 1; // updates the object in the list if it got unlinked from state video
         } catch (error: any) {
             const message = error?.message || 'Unknown error occurred';
             console.log(message);
@@ -338,14 +340,10 @@ export const useContentStore = defineStore('Content', () => {
     function updateVideoData(data: Partial<VideoResource>) {
         if (!data?.id) return;
 
-        if (data.id === stateVideo.value.id) stateVideo.value = { ...stateVideo.value, ...data };
+        const videos = (stateFolder.value.videos ?? []).map((video) => (video.id === data.id ? { ...video, ...data } : video));
+        stateFolder.value = { ...stateFolder.value, videos };
 
-        const updatedVideos = (stateFolder.value.videos ?? []).map((video) => (video.id === data.id ? { ...video, ...data } : video));
-
-        stateFolder.value = {
-            ...stateFolder.value,
-            videos: updatedVideos,
-        };
+        if (data.id === stateVideo.value.id) stateVideo.value = videos.find((video) => video.id === data.id) ?? { ...stateVideo.value, ...data };
     }
 
     /**
