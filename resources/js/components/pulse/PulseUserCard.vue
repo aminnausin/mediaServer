@@ -17,7 +17,7 @@ defineProps<{ user: { name: string; extra?: any; avatar?: string } }>();
             </div>
         </div>
 
-        <div class="text-xl font-bold tabular-nums">
+        <div class="text-base font-semibold tabular-nums">
             <slot name="stats"> </slot>
         </div>
     </div>
