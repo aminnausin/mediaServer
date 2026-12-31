@@ -389,33 +389,24 @@ export const useContentStore = defineStore('Content', () => {
         });
     }
 
-    function updatePlaybackProgress(id: number, data: { progress_offset: number; progress_percentage: number; completion_count: number }) {
+    function updatePlaybackProgress(id: number, data: { progress_offset: number; progress_percentage: number; completion_count: number; last_completed_at?: string }) {
         if (Number.isNaN(id)) return;
 
         const apply = (video: VideoResource) => {
-            const duration = video.duration ?? 0;
-
             if (data.completion_count == video.completion_count + 1 && data.progress_percentage === 100) {
-                video.last_completed_at = new Date().toISOString();
                 // TODO: trigger activity toast? This is a good point to save series watch activity. toast.add('Video Completed', { description: 'Save to Anilist?' });
             }
 
-            video.progress_offset = Math.min(data.progress_offset, duration);
+            video.progress_offset = data.progress_offset;
             video.progress_percentage = data.progress_percentage;
             video.completion_count = data.completion_count;
+            video.last_completed_at = data.last_completed_at ?? video.last_completed_at;
         };
 
-        if (stateVideo.value.metadata?.id === id) {
-            apply(stateVideo.value);
-            return;
-        }
+        const listVideo = stateFolder.value.videos?.find((v) => v.metadata?.id === id);
 
-        for (const video of stateFolder.value.videos ?? []) {
-            if (video.metadata?.id === id) {
-                apply(video);
-                return;
-            }
-        }
+        if (stateVideo.value.metadata?.id === id) apply(stateVideo.value);
+        if (listVideo && listVideo !== stateVideo.value) apply(listVideo);
     }
 
     //#endregion

@@ -56,7 +56,7 @@ class PlaybackProgressController extends Controller {
                 $progress->save();
 
                 return response()->json(
-                    $progress->only(['progress_offset', 'progress_percentage', 'completion_count'])
+                    $progress->only(['progress_offset', 'progress_percentage', 'completion_count', 'last_completed_at'])
                 );
             }
 
