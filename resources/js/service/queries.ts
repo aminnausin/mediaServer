@@ -1,7 +1,7 @@
 import type { CategoryResource, FolderResource, TaskResource, UserResource } from '@/types/resources';
 import type { AppManifest, TaskStatsResponse, WaitTimesResponse } from '@/types/types.ts';
+import type { PulseResponse, PulseUsageType } from '@/types/pulseTypes';
 import type { MaybeRefOrGetter, Ref } from 'vue';
-import type { PulseResponse } from '@/types/pulseTypes';
 import type { Session } from '@/types/model';
 
 import { getSiteAnalytics, getPulse, getUsers, getTasks, getTaskStats, getActiveSessions, getManifest, getTaskWaitTimes } from '@/service/siteAPI.ts';
@@ -32,11 +32,11 @@ export const useVideoPlayback = (idRef: Ref<number, number>) => {
     });
 };
 
-export const useGetPulse = (period: MaybeRefOrGetter<string>) => {
+export const useGetPulse = (period: MaybeRefOrGetter<string>, usage: MaybeRefOrGetter<PulseUsageType>) => {
     return useQuery<{ data: PulseResponse }>({
-        queryKey: computed(() => ['pulse', toValue(period)]),
+        queryKey: computed(() => ['pulse', toValue(period), toValue(usage)]),
         queryFn: async () => {
-            const { data: response } = await getPulse(toValue(period));
+            const { data: response } = await getPulse(toValue(period), toValue(usage));
             return response;
         },
         staleTime: 10000,

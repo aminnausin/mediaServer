@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import type { PulseResponse, PulseUsageType } from '@/types/pulseTypes';
 import type { BreadCrumbItem } from '@/types/types';
-import type { PulseResponse } from '@/types/pulseTypes';
 
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { ButtonText, ButtonBase } from '@/components/cedar-ui/button';
@@ -39,12 +39,13 @@ const validPeriods: { key: string; value: string }[] = [
     { key: '30d', value: '30_days' },
 ];
 
-const taskPopover = useTemplateRef('taskPopover');
+const usageType = ref<PulseUsageType>('requests');
 const period = ref<string>('1_hour');
 
-const { data: rawPulseData, isLoading: pulseLoading } = useGetPulse(period);
-
+const { data: rawPulseData, isLoading: pulseLoading } = useGetPulse(period, usageType);
 const { isAdmin } = useAuth();
+
+const taskPopover = useTemplateRef('taskPopover');
 
 const pulseData = computed<PulseResponse>(() => rawPulseData.value?.data as PulseResponse);
 const serverCount = computed(() => Object.keys(pulseData.value?.servers.servers ?? {}).length);
@@ -115,6 +116,7 @@ onMounted(() => {
         <PulseServers :pulseData="pulseData" :isLoading="pulseLoading" cols="6" :rows="1" />
         <ServerActivityCard :period="period" />
         <PulseUsage
+            v-model:usage="usageType"
             :pulseData="pulseData"
             :isLoading="pulseLoading"
             :period="period"

@@ -5,6 +5,8 @@
     Stats endpoints for counts and graphs
     Run and commit to database (store) -> ?? What does that mean?
 */
+import type { PulseUsageType } from '@/types/pulseTypes';
+
 import { API } from './api';
 
 export function getSiteAnalytics(period?: string) {
@@ -12,9 +14,8 @@ export function getSiteAnalytics(period?: string) {
     return API.get(`/analytics${parsedPeriod}`);
 }
 
-export function getPulse(period?: string) {
-    const parsedPeriod = period ? `?period=${period}` : '';
-    return API.get(`/pulse${parsedPeriod}`);
+export function getPulse(period?: string, usage?: PulseUsageType) {
+    return API.get('/pulse', { params: { period, usage } });
 }
 
 export function getUsers() {

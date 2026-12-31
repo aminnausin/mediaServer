@@ -5,26 +5,32 @@ namespace App\Pulse\Resources;
 use App\Http\Resources\Pulse\PulseResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Validation\Rule;
 use Laravel\Pulse\Facades\Pulse;
 use Laravel\Pulse\Recorders\SlowRequests;
 use Laravel\Pulse\Recorders\UserJobs;
 use Laravel\Pulse\Recorders\UserRequests;
 
 class UsageResource extends PulseResource {
+    private const USAGE_TYPES = [
+        'requests' => 'user_request',
+        'slow_requests' => 'slow_user_request',
+        'jobs' => 'user_job',
+    ];
+
     public string $usage = 'requests';
 
     public function toArray(Request $request): array {
-        $type = $this->type ?? $this->usage;
+        $validated = $request->validate([
+            'usage' => ['sometimes', 'string', Rule::in(array_keys(self::USAGE_TYPES))],
+        ]);
+
+        $type = $validated['usage'] ?? $this->type ?? $this->usage;
 
         [$userRequestCounts, $time, $runAt] = $this->remember(
             function () use ($type) {
                 $counts = $this->aggregate(
-                    match ($type) {
-                        'requests' => 'user_request',
-                        'slow_requests' => 'slow_user_request',
-                        'jobs' => 'user_job',
-                        default => null,
-                    },
+                    self::USAGE_TYPES[$type],
                     'count',
                     limit: 10,
                 );
