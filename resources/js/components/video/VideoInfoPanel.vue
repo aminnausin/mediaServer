@@ -5,7 +5,7 @@ import { handleStorageURL, toTimeSpan, formatFileSize, toPlural } from '@/servic
 import { getMediaDateDescription } from '@/service/media/mediaFormatter';
 import { handleEditFolderImages } from '@/service/folder/folderActions';
 import { ButtonIcon, ButtonText } from '@/components/cedar-ui/button';
-import { getUserViewCount } from '@/service/mediaAPI';
+import { usePersonalViewCount } from '@/service/media/queries';
 import { ContextMenuItem } from '@/components/cedar-ui/context-menu';
 import { useContentStore } from '@/stores/ContentStore';
 import { useModalStore } from '@/stores/ModalStore';
@@ -51,9 +51,13 @@ const popover = useTemplateRef('popover');
 const modal = useModalStore();
 const route = useRoute();
 
-const personalViewCount = ref<number | null>(null);
 const isOverflowing = ref(false);
 const isExpanded = ref(false);
+
+const { data: personalViewCount } = usePersonalViewCount(
+    () => stateVideo.value.metadata?.id,
+    () => userData.value?.id,
+);
 
 const popoverItems = computed(() => {
     return [
@@ -179,30 +183,8 @@ function checkOverflow() {
 }
 
 watch(
-    () => stateVideo.value,
-    async (current, prev) => {
-        if (current.id !== prev?.id) {
-            isExpanded.value = false;
-        }
-
-        if (!isAuthenticated.value || !stateVideo.value.metadata) {
-            personalViewCount.value = null;
-            return;
-        }
-
-        if (current.view_count !== prev?.view_count) {
-            const { data } = await getUserViewCount(stateVideo.value.metadata.id);
-            personalViewCount.value = Number.isNaN(Number.parseInt(data)) ? null : Number.parseInt(data);
-        }
-    },
-    { immediate: true, deep: true },
-);
-
-watch(
-    () => userData.value,
-    () => {
-        if (!isAuthenticated.value) personalViewCount.value = null;
-    },
+    () => stateVideo.value.id,
+    () => (isExpanded.value = false),
 );
 
 watch([() => stateVideo.value.description, () => isExpanded.value], (values, oldValues) => {
@@ -454,7 +436,7 @@ onMounted(() => {
                 <div class="flex w-full flex-1 items-end justify-between gap-2">
                     <div class="hidden h-5.5 items-center justify-start gap-1 *:cursor-default sm:flex">
                         <template v-if="personalViewCount">
-                            <HoverCard :content="`You have viewed this ${personalViewCount} time${personalViewCount == 1 ? '' : 's'}`">
+                            <HoverCard :content="`You have viewed this ${personalViewCount} time${toPlural(personalViewCount)}`">
                                 <template #trigger>
                                     <div class="hover:text-primary group/views flex cursor-default items-center justify-start gap-1 transition-colors">
                                         <span class="text-nowrap lowercase">{{ views }}</span>

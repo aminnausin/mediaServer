@@ -70,14 +70,17 @@ export function useRecord() {
                 if (!old) return [newRecord];
                 return [newRecord, ...old].slice(0, 10);
             });
+
+            queryClient.invalidateQueries({ queryKey: ['user-view-count'] });
         },
     });
 
     const deleteRecord = useMutation({
         mutationFn: api.deleteRecord,
         onSuccess: (_, deletedId) => {
-            queryClient.setQueryData<RecordResource[]>(['records', 'full'], (old) => old?.filter((record) => record.id !== deletedId) ?? []);
-            queryClient.setQueryData<RecordResource[]>(['records', 'limited'], (old) => old?.filter((record) => record.id !== deletedId) ?? []);
+            queryClient.setQueryData<RecordResource[]>(['records', 'full'], (old) => old?.filter((record) => record.id !== deletedId));
+            queryClient.setQueryData<RecordResource[]>(['records', 'limited'], (old) => old?.filter((record) => record.id !== deletedId));
+            queryClient.invalidateQueries({ queryKey: ['user-view-count'] });
         },
     });
 
