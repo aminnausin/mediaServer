@@ -396,6 +396,7 @@ export const useContentStore = defineStore('Content', () => {
             const duration = video.duration ?? 0;
 
             if (data.completion_count == video.completion_count + 1 && data.progress_percentage === 100) {
+                video.last_completed_at = new Date().toISOString();
                 // TODO: trigger activity toast? This is a good point to save series watch activity. toast.add('Video Completed', { description: 'Save to Anilist?' });
             }
 
