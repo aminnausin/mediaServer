@@ -5,16 +5,16 @@
     Stats endpoints for counts and graphs
     Run and commit to database (store) -> ?? What does that mean?
 */
-import { API } from './api';
+import type { PulseUsageType } from '@/types/pulseTypes';
+
+import { API } from '@/service/api';
 
 export function getSiteAnalytics(period?: string) {
-    const parsedPeriod = period ? `?period=${period}` : '';
-    return API.get(`/analytics${parsedPeriod}`);
+    return API.get('/analytics', { params: { period } });
 }
 
-export function getPulse(period?: string) {
-    const parsedPeriod = period ? `?period=${period}` : '';
-    return API.get(`/pulse${parsedPeriod}`);
+export function getPulse(period?: string, usage?: PulseUsageType) {
+    return API.get('/pulse', { params: { period, usage } });
 }
 
 export function getUsers() {

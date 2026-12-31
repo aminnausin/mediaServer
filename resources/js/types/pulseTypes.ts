@@ -203,3 +203,5 @@ export interface PulseExceptionsResponse {
     latest: string;
     location: string;
 }
+
+export type PulseUsageType = 'requests' | 'slow_requests' | 'jobs';
