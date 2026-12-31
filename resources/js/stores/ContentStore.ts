@@ -315,7 +315,7 @@ export const useContentStore = defineStore('Content', () => {
     //#region DATA UPDATES
 
     /**
-     * Adds a view to a video (and metadata)
+     * Adds a view to a media entry (and metadata)
      * @param id media id
      */
     async function updateViewCount(id: number): Promise<void> {
@@ -323,7 +323,9 @@ export const useContentStore = defineStore('Content', () => {
             await mediaAPI.viewVideo(id);
 
             // has default value of 0
-            stateVideo.value.view_count += 1;
+            const media = stateFolder.value.videos?.find((v) => v.id === id);
+            if (stateVideo.value.id === id) stateVideo.value.view_count += 1;
+            if (media && media !== stateVideo.value) media.view_count += 1; // updates the object in the list if it got unlinked from state video
         } catch (error: any) {
             const message = error?.message || 'Unknown error occurred';
             console.log(message);
@@ -338,14 +340,10 @@ export const useContentStore = defineStore('Content', () => {
     function updateVideoData(data: Partial<VideoResource>) {
         if (!data?.id) return;
 
-        if (data.id === stateVideo.value.id) stateVideo.value = { ...stateVideo.value, ...data };
+        const videos = (stateFolder.value.videos ?? []).map((video) => (video.id === data.id ? { ...video, ...data } : video));
+        stateFolder.value = { ...stateFolder.value, videos };
 
-        const updatedVideos = (stateFolder.value.videos ?? []).map((video) => (video.id === data.id ? { ...video, ...data } : video));
-
-        stateFolder.value = {
-            ...stateFolder.value,
-            videos: updatedVideos,
-        };
+        if (data.id === stateVideo.value.id) stateVideo.value = videos.find((video) => video.id === data.id) ?? { ...stateVideo.value, ...data };
     }
 
     /**
@@ -389,32 +387,24 @@ export const useContentStore = defineStore('Content', () => {
         });
     }
 
-    function updatePlaybackProgress(id: number, data: { progress_offset: number; progress_percentage: number; completion_count: number }) {
+    function updatePlaybackProgress(id: number, data: { progress_offset: number; progress_percentage: number; completion_count: number; last_completed_at?: string }) {
         if (Number.isNaN(id)) return;
 
         const apply = (video: VideoResource) => {
-            const duration = video.duration ?? 0;
-
             if (data.completion_count == video.completion_count + 1 && data.progress_percentage === 100) {
                 // TODO: trigger activity toast? This is a good point to save series watch activity. toast.add('Video Completed', { description: 'Save to Anilist?' });
             }
 
-            video.progress_offset = Math.min(data.progress_offset, duration);
+            video.progress_offset = data.progress_offset;
             video.progress_percentage = data.progress_percentage;
             video.completion_count = data.completion_count;
+            video.last_completed_at = data.last_completed_at ?? video.last_completed_at;
         };
 
-        if (stateVideo.value.metadata?.id === id) {
-            apply(stateVideo.value);
-            return;
-        }
+        const listVideo = stateFolder.value.videos?.find((v) => v.metadata?.id === id);
 
-        for (const video of stateFolder.value.videos ?? []) {
-            if (video.metadata?.id === id) {
-                apply(video);
-                return;
-            }
-        }
+        if (stateVideo.value.metadata?.id === id) apply(stateVideo.value);
+        if (listVideo && listVideo !== stateVideo.value) apply(listVideo);
     }
 
     //#endregion
