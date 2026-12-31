@@ -7,11 +7,10 @@
 */
 import type { PulseUsageType } from '@/types/pulseTypes';
 
-import { API } from './api';
+import { API } from '@/service/api';
 
 export function getSiteAnalytics(period?: string) {
-    const parsedPeriod = period ? `?period=${period}` : '';
-    return API.get(`/analytics${parsedPeriod}`);
+    return API.get('/analytics', { params: { period } });
 }
 
 export function getPulse(period?: string, usage?: PulseUsageType) {
