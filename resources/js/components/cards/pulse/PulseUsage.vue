@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PulseResponse } from '@/types/pulseTypes';
+import type { PulseResponse, PulseUsageType } from '@/types/pulseTypes';
 
 import { format_number, periodForHumans, validPeriods } from '@/service/pulseUtil';
 import { InputSelect } from '@/components/cedar-ui/select';
@@ -36,7 +36,7 @@ const props = withDefaults(
     },
 );
 
-const usage = defineModel<'requests' | 'slow_requests' | 'jobs'>('usage', { required: true });
+const usage = defineModel<PulseUsageType>('usage', { required: true });
 
 const userRequestCounts = computed(() => props.pulseData?.usage.userRequestCounts ?? []);
 
