@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{ user: { name: string; extra?: any; avatar?: string } }>();
+defineProps<{ user: { name: string; extra?: any; avatar?: string } }>();
 </script>
 <template>
     <div class="data-card pulse-card flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 overflow-hidden">
-            <img v-if="props.user?.avatar && props.user.extra !== ''" :src="props.user.avatar" :alt="props.user.name" loading="lazy" class="h-8 w-8 rounded-full object-cover" />
+            <img v-if="user?.avatar" :src="user.avatar" :alt="user.name" loading="lazy" class="size-8 rounded-full object-cover" />
 
             <div class="overflow-hidden">
                 <div class="truncate text-sm font-medium" :title="user.name">
@@ -12,7 +12,7 @@ const props = defineProps<{ user: { name: string; extra?: any; avatar?: string }
                 </div>
 
                 <div class="text-foreground-2 truncate text-xs" :title="user.name ?? user.extra">
-                    {{ props.user.avatar ? 'Deleted' : user.extra }}
+                    {{ !user.name ? 'Deleted' : user.extra }}
                 </div>
             </div>
         </div>
